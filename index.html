@@ -422,9 +422,11 @@
         <!-- Store Branding & Live Status -->
         <div class="flex items-center gap-3">
           <!-- Repository Logo Image (./BBW_LOGO.jpg) -->
-          <div class="w-11 h-11 rounded-2xl bg-[#005699] border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
-            <img src="./BBW_LOGO.jpg" alt="Bath and Body Works, Oberhausen Logo" class="w-full h-full object-cover" />
-          </div>
+          <!-- Repository Logo Image (switches between BBW_LOGO_WHITE.jpg & BBW_LOGO_BLACK.jpg) -->
+           <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+             <img id="headerLogo" src="./BBW_LOGO_WHITE.jpg" alt="Bath and Body Works, Oberhausen Logo" class="w-full h-full object-cover" />
+           </div>
+
 
           <div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -818,25 +820,28 @@
     };
 
     function applyTheme(theme) {
-      state.theme = theme;
-      localStorage.setItem("shift_theme", theme);
-      const htmlEl = document.documentElement;
-      const sunIcon = document.getElementById("sunIcon");
-      const moonIcon = document.getElementById("moonIcon");
-      const themeLabel = document.getElementById("themeLabel");
+  state.theme = theme;
+  localStorage.setItem("shift_theme", theme);
+  const htmlEl = document.documentElement;
+  const sunIcon = document.getElementById("sunIcon");
+  const moonIcon = document.getElementById("moonIcon");
+  const themeLabel = document.getElementById("themeLabel");
+  const headerLogo = document.getElementById("headerLogo");
 
-      if (theme === "dark") {
-        htmlEl.classList.add("dark");
-        sunIcon.classList.remove("hidden");
-        moonIcon.classList.add("hidden");
-        themeLabel.textContent = "Light";
-      } else {
-        htmlEl.classList.remove("dark");
-        sunIcon.classList.add("hidden");
-        moonIcon.classList.remove("hidden");
-        themeLabel.textContent = "Dark";
-      }
-    }
+  if (theme === "dark") {
+    htmlEl.classList.add("dark");
+    sunIcon.classList.remove("hidden");
+    moonIcon.classList.add("hidden");
+    themeLabel.textContent = "Light";
+    if (headerLogo) headerLogo.src = "./BBW_LOGO_WHITE.jpg";
+  } else {
+    htmlEl.classList.remove("dark");
+    sunIcon.classList.add("hidden");
+    moonIcon.classList.remove("hidden");
+    themeLabel.textContent = "Dark";
+    if (headerLogo) headerLogo.src = "./BBW_LOGO_BLACK.jpg";
+  }
+}
 
     /*************************************************************************
      * 3. PRIVACY SANITIZER, TAG FILTER & FORMULA-AWARE TIME UTILITIES
