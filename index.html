@@ -6,7 +6,10 @@
   <!-- Strict Search Engine & Crawler Prevention -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
-  <title>Team Shift Schedule</title>
+  <title>Bath and Body Works, Oberhausen — Shift Schedule</title>
+
+  <!-- Browser Tab Favicon: Stacked Bath & Body Works Logo -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23000000'/%3E%3Ctext x='19' y='38' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='27' font-weight='400' letter-spacing='-1'%3EBath%3C/text%3E%3Ctext x='19' y='61' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='25' font-weight='400' letter-spacing='-1'%3E%26amp;Body%3C/text%3E%3Ctext x='19' y='84' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='27' font-weight='400' letter-spacing='-1'%3EWorks%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -86,7 +89,7 @@
         print-color-adjust: exact !important;
       }
 
-      #appShell, #toast, #guideModal, #pdfModal {
+      #appShell, #toast, #pdfModal {
         display: none !important;
       }
 
@@ -152,49 +155,45 @@
     <!-- Top Navigation Header -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- App Brand & Active Source Status -->
+        <!-- Store Branding & Live Status -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="3" y="4" width="18" height="18" rx="3" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
+          <!-- Stacked Bath & Body Works SVG Logo -->
+          <div class="w-11 h-11 rounded-2xl bg-black border border-slate-800 dark:border-slate-700 flex items-center justify-center shadow-sm shrink-0 overflow-hidden" aria-label="Bath & Body Works Logo">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect width="100" height="100" fill="#000000" />
+              <text x="19" y="38" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="-1">Bath</text>
+              <text x="19" y="61" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="-1">&amp;Body</text>
+              <text x="19" y="84" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="-1">Works</text>
             </svg>
           </div>
+
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Team Shift Schedule</h1>
-              <span id="dataSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                Dec 2026 (5 Weeks)
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                Bath and Body Works, Oberhausen
+              </h1>
+              <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="dataSourceText">Live • Up to date</span>
               </span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">First-name privacy mode • Formula-ready reader</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Managed by Asmaa
+            </p>
           </div>
         </div>
 
-        <!-- Header Controls -->
+        <!-- Pro Mode Header Controls -->
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Sheet Selector (shown if loaded workbook has multiple schedule tabs) -->
+          <!-- Sheet Selector (shown only if live workbook has multiple schedule tabs) -->
           <div id="sheetSelectorWrap" class="hidden items-center gap-1.5">
             <label for="sheetSelect" class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Tab:</label>
             <select id="sheetSelect" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </select>
           </div>
 
-          <!-- Upload Manager Raw Excel or Clean Excel -->
-          <label for="xlsxUpload" id="dropZoneLabel" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
-            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            <span>Load .xlsx / .xls</span>
-          </label>
-          <input id="xlsxUpload" type="file" accept=".xlsx,.xls" class="hidden" />
-
           <!-- Light / Dark Theme Selector Button -->
-          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
             <!-- Sun Icon (shown in dark mode) -->
             <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="5" />
@@ -211,16 +210,18 @@
             <svg id="moonIcon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
-            <span id="themeLabel" class="hidden sm:inline">Dark</span>
+            <span id="themeLabel">Dark</span>
           </button>
 
-          <!-- GitHub Pages & Privacy Guide Button -->
-          <button id="openGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 transition">
-            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <!-- Export PDF Button -->
+          <button id="openPdfModalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
-            <span class="hidden sm:inline">GitHub & Privacy</span>
-            <span class="sm:hidden">Privacy</span>
+            <span>Export PDF</span>
           </button>
         </div>
       </div>
@@ -229,17 +230,54 @@
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-      <!-- Filter, Week Switcher & Export PDF Panel -->
-      <section id="dropZoneSection" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors">
-        <!-- Top Row: Week Switcher Pills & View Mode Toggle -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <!-- Week Pills -->
-          <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="weekSelectorContainer">
-            <!-- Populated dynamically -->
+      <!-- Filter, University-Style Week Navigator & Overlapping Holidays Status Panel -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors">
+        <!-- Top Row: University-Style ISO Week Navigator & View Mode Switcher -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- University-Style Calendar Week Bar: [ ← ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ → ] -->
+          <div class="flex items-center gap-1.5 w-full md:w-auto">
+            <button
+              id="prevWeekBtn"
+              type="button"
+              aria-label="Previous Calendar Week"
+              title="Previous Calendar Week"
+              class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 disabled:opacity-40 disabled:pointer-events-none transition shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            <div class="relative flex-1 md:min-w-[270px]">
+              <select
+                id="weekDropdown"
+                aria-label="Select Calendar Week"
+                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition cursor-pointer"
+              >
+                <!-- Populated dynamically with CW 49 .. CW 53 -->
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-500 dark:text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
+            </div>
+
+            <button
+              id="nextWeekBtn"
+              type="button"
+              aria-label="Next Calendar Week"
+              title="Next Calendar Week"
+              class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 disabled:opacity-40 disabled:pointer-events-none transition shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
           </div>
 
           <!-- View Mode Switcher -->
-          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 self-start lg:self-auto shrink-0">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 self-start md:self-auto shrink-0">
             <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
               <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -247,7 +285,7 @@
                 <rect x="3" y="14" width="7" height="7" rx="1.5" />
                 <rect x="14" y="14" width="7" height="7" rx="1.5" />
               </svg>
-              <span>Daily Cards</span>
+              <span>Cards View</span>
             </button>
             <button id="btnMatrixView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
               <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -255,13 +293,13 @@
                 <line x1="3" y1="9" x2="21" y2="9" />
                 <line x1="9" y1="3" x2="9" y2="21" />
               </svg>
-              <span>Matrix Table</span>
+              <span>Matrix View</span>
             </button>
           </div>
         </div>
 
-        <!-- Second Row: My Name, Compare with Friend, Filter Toggle & Export PDF -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <!-- Second Row: My Name, Compare with Friend & Show Only Selected People Toggle -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
           <!-- My Name -->
           <div>
             <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
@@ -275,7 +313,7 @@
           <!-- Compare With Friend -->
           <div>
             <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-              Compare With Friend
+              Compare With (Friend)
             </label>
             <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
               <option value="">— None —</option>
@@ -284,27 +322,14 @@
 
           <!-- Show Only Selected People Toggle -->
           <div class="flex flex-col justify-end">
-            <label class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 select-none transition">
+            <label id="onlySelectedWrap" class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 select-none transition">
               <input id="onlySelectedToggle" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-600" />
-              <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Show only selected people</span>
+              <span id="onlySelectedLabel" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Only Me &amp; Friend</span>
             </label>
-          </div>
-
-          <!-- Export PDF Button (Opens Week Range Modal) -->
-          <div class="flex flex-col justify-end">
-            <button id="openPdfModalBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
-              <span>Export PDF</span>
-            </button>
           </div>
         </div>
 
-        <!-- Dynamic Personal & Friend Overlap Summary Banner -->
+        <!-- Dynamic Personal & Overlapping Holidays (Shared Days Off) Status Banner -->
         <div id="summaryBanner" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
           <!-- Populated dynamically -->
         </div>
@@ -332,7 +357,7 @@
       <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Export Clean Schedule PDF</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Landscape A4 layout • First names & shift hours only</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Landscape A4 layout • First names &amp; shift hours only</p>
         </div>
         <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -349,14 +374,14 @@
             <input type="radio" name="pdfScope" value="current" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
             <div>
               <div class="font-semibold text-slate-900 dark:text-white">Current Week Only</div>
-              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-500 dark:text-slate-400">Week 2 • 07.12 – 13.12</div>
+              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-500 dark:text-slate-400">CW 50: 07.12 – 13.12.2026</div>
             </div>
           </label>
 
           <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 cursor-pointer">
             <input type="radio" name="pdfScope" value="range" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
             <div class="w-full space-y-2">
-              <div class="font-semibold text-slate-900 dark:text-white">Custom Week Range</div>
+              <div class="font-semibold text-slate-900 dark:text-white">Week Range</div>
               <div id="pdfRangeSelectors" class="grid grid-cols-2 gap-2 pt-1 opacity-60 pointer-events-none transition">
                 <div>
                   <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">From</label>
@@ -375,7 +400,7 @@
         <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 cursor-pointer">
           <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
           <span class="text-xs font-medium text-emerald-950 dark:text-emerald-200">
-            Include only selected people (My Name / Friend filter)
+            My Name &amp; Friend Only (uncheck for All Team)
           </span>
         </label>
       </div>
@@ -385,63 +410,7 @@
           Cancel
         </button>
         <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-          Generate & Print PDF
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- GitHub Pages & Privacy Guide Modal -->
-  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">GitHub Pages & Privacy Setup</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Host your clean multi-week schedule for free without Google indexing.</p>
-        </div>
-        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
-        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
-          <p class="font-semibold text-emerald-900 dark:text-emerald-200 mb-1">1. Direct Manager Sheet Formula Support</p>
-          <p class="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
-            You can drag-and-drop or load your manager's raw <code>.xlsx</code> / <code>.xls</code> file directly—even with complex Excel formulas (<code>=IF(...)</code>, break deductions, or uncached formula cells). The viewer extracts every weekly block, strips full surnames and contracted hours, and computes exact working hours automatically.
-          </p>
-        </div>
-
-        <div class="space-y-2">
-          <p class="font-semibold text-slate-900 dark:text-white">2. Block Search Engines (<code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">robots.txt</code>)</p>
-          <p class="text-xs text-slate-600 dark:text-slate-400">
-            This HTML file already includes <code class="text-xs">noindex, nofollow</code> meta tags. Also upload a plain text file named <code class="text-xs font-semibold">robots.txt</code> to your GitHub repository root:
-          </p>
-          <div class="relative">
-            <pre id="robotsContent" class="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-100 text-xs font-mono border border-slate-800 overflow-x-auto">User-agent: *
-Disallow: /</pre>
-            <button id="copyRobotsBtn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">
-              Copy robots.txt
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <p class="font-semibold text-slate-900 dark:text-white">3. Fast GitHub Pages Steps</p>
-          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            <li>Create a public repository with an unlisted, non-guessable name (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">shift-plan-8492x</code>).</li>
-            <li>Upload <code class="font-mono">index.html</code>, <code class="font-mono">robots.txt</code>, and your schedule file as <code class="font-mono">schedule.xlsx</code> (note: for maximum privacy on a public GitHub repo, remove surnames from the uploaded file).</li>
-            <li>Open <strong>Settings → Pages → Build and deployment</strong>, choose <strong>Branch: main / (root)</strong>, and click <strong>Save</strong>.</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-        <button id="closeGuideBtnBottom" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white transition">
-          Close Guide
+          Generate &amp; Print PDF
         </button>
       </div>
     </div>
@@ -452,8 +421,63 @@ Disallow: /</pre>
 
   <script>
     /*************************************************************************
-     * 1. PRE-LOADED DECEMBER 2026 DATA (ALL 5 STACKED WEEKS — FIRST NAMES ONLY)
+     * 1. ISO CALENDAR WEEK UTILITIES & PRE-LOADED DECEMBER 2026 DATA (CW 49–53)
      *************************************************************************/
+    function parseDotDate(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return null;
+      const parts = dateStr.trim().split(".");
+      if (parts.length < 3) return null;
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10);
+      let year = parseInt(parts[2], 10);
+      if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+      if (year < 100) year += 2000;
+      return new Date(Date.UTC(year, month - 1, day));
+    }
+
+    function getISOWeekNumber(dateObj) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
+      const d = new Date(Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function formatIsoWeekLabel(days, fallbackIndex = 1) {
+      if (!days || days.length === 0) return `CW ${fallbackIndex}`;
+      const firstDateStr = days[0].date || "";
+      const lastDateStr = days[days.length - 1].date || "";
+      const firstDateObj = parseDotDate(firstDateStr);
+      const lastDateObj = parseDotDate(lastDateStr);
+      const cw = firstDateObj ? getISOWeekNumber(firstDateObj) : null;
+
+      const startShort = firstDateStr.slice(0, 5);
+      const endShort = lastDateStr.slice(0, 5);
+      const endYear = lastDateObj
+        ? lastDateObj.getUTCFullYear()
+        : (firstDateObj ? firstDateObj.getUTCFullYear() : "2026");
+
+      return cw
+        ? `CW ${cw}: ${startShort} – ${endShort}.${endYear}`
+        : `Week ${fallbackIndex}: ${startShort} – ${endShort}.${endYear}`;
+    }
+
+    function formatRelativeUpdatedLabel(lastModifiedHeader) {
+      if (!lastModifiedHeader) return "Live. last updated today";
+      const modDate = new Date(lastModifiedHeader);
+      if (isNaN(modDate.getTime())) return "Live. last updated today";
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfMod = new Date(modDate.getFullYear(), modDate.getMonth(), modDate.getDate());
+      const diffDays = Math.max(0, Math.round((startOfToday - startOfMod) / 86400000));
+
+      if (diffDays === 0) return "Live. last updated today";
+      if (diffDays === 1) return "Live. last updated 1 day ago";
+      return `Live. last updated ${diffDays} days ago`;
+    }
+
     const SAMPLE_SCHEDULE = {
       employees: [
         "Asmaa", "Vivian", "Shabnam", "Ralaha", "Sebastian",
@@ -462,9 +486,9 @@ Disallow: /</pre>
       ],
       weeks: [
         {
-          id: "w1",
+          id: "cw49",
           tabName: "30.11 - 06.12",
-          label: "Week 1 • 30.11 – 06.12",
+          label: "CW 49: 30.11 – 06.12.2026",
           days: [
             {
               date: "30.11.26", dayName: "Monday", shortDay: "Mon", tag: "",
@@ -552,9 +576,9 @@ Disallow: /</pre>
           ]
         },
         {
-          id: "w2",
+          id: "cw50",
           tabName: "07.12 - 13.12",
-          label: "Week 2 • 07.12 – 13.12",
+          label: "CW 50: 07.12 – 13.12.2026",
           days: [
             {
               date: "07.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
@@ -648,9 +672,9 @@ Disallow: /</pre>
           ]
         },
         {
-          id: "w3",
+          id: "cw51",
           tabName: "14.12 - 20.12",
-          label: "Week 3 • 14.12 – 20.12",
+          label: "CW 51: 14.12 – 20.12.2026",
           days: [
             {
               date: "14.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
@@ -737,9 +761,9 @@ Disallow: /</pre>
           ]
         },
         {
-          id: "w4",
+          id: "cw52",
           tabName: "21.12 - 27.12",
-          label: "Week 4 • 21.12 – 27.12",
+          label: "CW 52: 21.12 – 27.12.2026",
           days: [
             {
               date: "21.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
@@ -825,9 +849,9 @@ Disallow: /</pre>
           ]
         },
         {
-          id: "w5",
+          id: "cw53",
           tabName: "28.12 - 03.01",
-          label: "Week 5 • 28.12 – 03.01",
+          label: "CW 53: 28.12 – 03.01.2027",
           days: [
             {
               date: "28.12.26", dayName: "Monday", shortDay: "Mon", tag: "Umbau",
@@ -903,17 +927,19 @@ Disallow: /</pre>
     /*************************************************************************
      * 2. APPLICATION STATE & THEME CONTROLLER
      *************************************************************************/
+    const defaultViewMode = window.innerWidth >= 768 ? "matrix" : "cards";
+
     const state = {
       workbook: null,
       activeSheetName: "",
       scheduleData: SAMPLE_SCHEDULE,
-      selectedWeekIndex: 1, // Default to 07.12 - 13.12
+      selectedWeekIndex: 1, // Default to CW 50 (07.12 – 13.12.2026)
       myName: localStorage.getItem("shift_myName") || "",
       friendName: localStorage.getItem("shift_friendName") || "",
-      viewMode: localStorage.getItem("shift_viewMode") || (window.innerWidth < 768 ? "cards" : "matrix"),
+      viewMode: localStorage.getItem("shift_viewMode") || defaultViewMode,
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-      sourceLabel: "Dec 2026 (5 Weeks)"
+      sourceLabel: "Live • Up to date"
     };
 
     function applyTheme(theme) {
@@ -961,7 +987,6 @@ Disallow: /</pre>
 
     function cleanDayTag(rawTag) {
       const txt = String(rawTag || "").trim();
-      // Remove noisy DELIVERY / Officeday / Late Night tags
       if (!txt || /^(delivery|officeday|late night shopping)$/i.test(txt)) {
         return "";
       }
@@ -990,22 +1015,20 @@ Disallow: /</pre>
 
     /**
      * Exact replica of Manager's Excel Break Formula:
-     * =IF(OR(start="",finish=""),"",(finish-start)-IF((finish-start)>=9/24,60/1440,IF((finish-start)>6/24,60/1440,0)))
+     * Deducts 60 minutes break if shift span >= 9 hours (540 mins) or > 6 hours (360 mins)
      */
     function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
       const s = timeToMinutes(startStr);
       const e = timeToMinutes(endStr);
       if (s === null || e === null || e <= s) return "";
       const span = e - s;
-      // Deduct 60 mins break if shift duration > 6 hours (360 mins)
-      const net = span > 360 ? span - 60 : span;
+      const net = span >= 540 ? span - 60 : (span > 360 ? span - 60 : span);
       return net > 0 ? minutesToDuration(net) : "";
     }
 
     function formatExcelTime(val) {
       if (val === null || val === undefined || val === "") return "";
       if (typeof val === "number") {
-        // Handle Excel serial time fraction (0..1.5) or decimal hours
         if (val > 0 && val < 1.5) {
           const totalMins = Math.round(val * 24 * 60);
           if (totalMins <= 0) return "";
@@ -1047,7 +1070,6 @@ Disallow: /</pre>
       const str = String(cellText).trim();
       if (!str) return null;
 
-      // Special leave note e.g. "Urlaub (4:00)"
       const noteMatch = str.match(/^([A-Za-zÄÖÜäöüß]+)(?:\s*\((\d{1,2}:\d{2})\))?$/);
       if (noteMatch) {
         return {
@@ -1058,7 +1080,6 @@ Disallow: /</pre>
         };
       }
 
-      // Standard "HH:MM - HH:MM (H:MM)"
       const match = str.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\((\d{1,2}:\d{2})\))?/);
       if (!match) return null;
       const start = match[1].padStart(5, "0");
@@ -1106,7 +1127,6 @@ Disallow: /</pre>
      * 4. FORMULA-AWARE SINGLE-SHEET & MULTI-TAB EXCEL PARSER
      *************************************************************************/
     function extractSheetCellMatrix(sheet) {
-      // Reads both cached formula results (cell.v) AND handles uncached formula cells (cell.f)
       if (!sheet || !sheet["!ref"]) return [];
       const range = XLSX.utils.decode_range(sheet["!ref"]);
       const matrix = [];
@@ -1119,12 +1139,10 @@ Disallow: /</pre>
           if (!cell) {
             rowArr.push("");
           } else if (cell.v !== undefined && cell.v !== null) {
-            // Cached formula value or direct value
             rowArr.push(cell.v);
           } else if (cell.w !== undefined && cell.w !== null) {
             rowArr.push(cell.w);
           } else {
-            // Uncached formula cell (cell.f exists, cell.v is undefined)
             rowArr.push("");
           }
         }
@@ -1134,7 +1152,6 @@ Disallow: /</pre>
     }
 
     function parseWorkbookToSchedule(workbook, preferredSheetName = null) {
-      // 1. Check if this is a clean multi-week schedule.xlsx (each tab has Date | Day | FirstNames...)
       if (!preferredSheetName) {
         const cleanWeeks = [];
         const cleanEmployeesSet = new Set();
@@ -1161,7 +1178,6 @@ Disallow: /</pre>
         }
       }
 
-      // 2. Otherwise parse Manager's Raw Single-Sheet Format (supports multiple stacked weekly blocks & uncached formulas)
       const scheduleSheets = workbook.SheetNames.filter(name => {
         const rows = extractSheetCellMatrix(workbook.Sheets[name]);
         return rows.some(r => String(r[0] || "").trim().toUpperCase() === "NAME");
@@ -1186,7 +1202,7 @@ Disallow: /</pre>
         };
       }
 
-      throw new Error("No valid weekly shift tables found in this Excel sheet.");
+      throw new Error("No valid weekly shift tables found in schedule.xlsx.");
     }
 
     function parseCleanTeamTabs(rows, sheetName, idx) {
@@ -1234,11 +1250,11 @@ Disallow: /</pre>
           }
 
           if (days.length > 0) {
-            const shortRange = `${days[0].date.slice(0, 5)} – ${days[days.length - 1].date.slice(0, 5)}`;
+            const weekNum = results.length + idx + 1;
             results.push({
               id: `w${idx + 1}_${results.length + 1}`,
               tabName: `${days[0].date.slice(0, 5)} - ${days[days.length - 1].date.slice(0, 5)}`,
-              label: `Week ${results.length + idx + 1} • ${shortRange}`,
+              label: formatIsoWeekLabel(days, weekNum),
               days,
               _employees: safeNames
             });
@@ -1257,7 +1273,6 @@ Disallow: /</pre>
         if (String(row[0] || "").trim().toUpperCase() === "NAME") {
           const tagRow = r > 0 ? rows[r - 1] : [];
 
-          // Extract 7 day columns (Cols C, F, I, L, O, R, U -> indices 2, 5, 8, 11, 14, 17, 20)
           const daySpecs = [];
           for (let c = 2; c <= 20; c += 3) {
             const dayName = String(row[c] || "").trim();
@@ -1277,7 +1292,6 @@ Disallow: /</pre>
             }
           }
 
-          // Skip 'start | finish | hours' subheader row
           let empStartRow = r + 1;
           if (
             empStartRow < rows.length &&
@@ -1292,7 +1306,6 @@ Disallow: /</pre>
           for (let er = empStartRow; er < rows.length; er++) {
             const eRow = rows[er];
             const firstCell = String(eRow[0] || "").trim();
-            // Stop at empty row, total row, or next header block
             if (!firstCell || /^(total|name|officeday|delivery|umbau|feinschliff|late night)/i.test(firstCell)) {
               break;
             }
@@ -1319,7 +1332,6 @@ Disallow: /</pre>
               const finishStr = formatExcelTime(rawFinish);
               let hoursStr = formatExcelTime(rawHours);
 
-              // Special leave text like "Urlaub" in start cell
               if (startStr && !startStr.includes(":") && /[a-zA-Z]/.test(startStr)) {
                 shifts[empName] = {
                   start: "",
@@ -1328,7 +1340,6 @@ Disallow: /</pre>
                   note: startStr
                 };
               } else if (startStr && finishStr && startStr.includes(":") && finishStr.includes(":")) {
-                // If Excel formula wasn't cached yet (hoursStr is empty), compute using manager's exact break rule!
                 if (!hoursStr) {
                   hoursStr = computeShiftHoursWithManagerBreakRule(startStr, finishStr);
                 }
@@ -1356,7 +1367,7 @@ Disallow: /</pre>
             weeks.push({
               id: `w${weekNum}`,
               tabName: `${startShort} - ${endShort}`,
-              label: `Week ${weekNum} • ${startShort} – ${endShort}`,
+              label: formatIsoWeekLabel(days, weekNum),
               days
             });
           }
@@ -1437,7 +1448,6 @@ Disallow: /</pre>
         exportEmployees.forEach(e => (weekTotals[e] = 0));
 
         const rowsHtml = week.days.map(day => {
-          // Calculate cumulative store hours across ALL employees for that day
           let dayStoreMins = 0;
           employees.forEach(emp => {
             if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
@@ -1483,8 +1493,8 @@ Disallow: /</pre>
         return `
           <div class="print-week-block">
             <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-              <div style="font-size:14px;font-weight:700;color:#0f172a;">Team Shift Schedule • ${week.label}</div>
-              <div style="font-size:10px;color:#475569;">First Names Only • Total Store Hours: ${minutesToDuration(grandStoreMins)}h</div>
+              <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+              <div style="font-size:10px;color:#475569;">Managed by Asmaa • Total Store Hours: ${minutesToDuration(grandStoreMins)}h</div>
             </div>
             <table class="print-table">
               <thead>
@@ -1514,7 +1524,7 @@ Disallow: /</pre>
     }
 
     /*************************************************************************
-     * 6. UI RENDERING (WEEK SWITCHER, SUMMARY BANNER, CARDS & MATRIX)
+     * 6. UI RENDERING (ISO WEEK NAV, OVERLAPPING HOLIDAYS BAR, CARDS & MATRIX)
      *************************************************************************/
     function showToast(msg, icon = "✓") {
       const toast = document.getElementById("toast");
@@ -1524,7 +1534,7 @@ Disallow: /</pre>
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.classList.add("hidden");
-      }, 3600);
+      }, 3400);
     }
 
     function populateControls() {
@@ -1533,23 +1543,17 @@ Disallow: /</pre>
         state.selectedWeekIndex = 0;
       }
 
-      // Render Week Switcher Pills
-      const weekContainer = document.getElementById("weekSelectorContainer");
-      weekContainer.innerHTML = "";
-      weeks.forEach((w, idx) => {
-        const active = idx === state.selectedWeekIndex;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = w.label;
-        btn.className = active
-          ? "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-emerald-600 text-white shadow-sm transition"
-          : "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition";
-        btn.addEventListener("click", () => {
-          state.selectedWeekIndex = idx;
-          renderAll();
-        });
-        weekContainer.appendChild(btn);
-      });
+      // University-Style Calendar Week Dropdown + Left/Right Arrow Buttons
+      const weekDropdown = document.getElementById("weekDropdown");
+      const prevBtn = document.getElementById("prevWeekBtn");
+      const nextBtn = document.getElementById("nextWeekBtn");
+
+      weekDropdown.innerHTML = weeks
+        .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
+        .join("");
+
+      prevBtn.disabled = state.selectedWeekIndex <= 0;
+      nextBtn.disabled = state.selectedWeekIndex >= weeks.length - 1;
 
       // Validate saved names against current roster
       if (state.myName && !employees.includes(state.myName)) state.myName = "";
@@ -1566,6 +1570,22 @@ Disallow: /</pre>
         `<option value="">— None —</option>` +
         employees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
 
+      // Update filter toggle label & availability
+      const onlyToggle = document.getElementById("onlySelectedToggle");
+      const onlyLabel = document.getElementById("onlySelectedLabel");
+      const onlyWrap = document.getElementById("onlySelectedWrap");
+      const hasAnySelection = Boolean(state.myName || state.friendName);
+
+      onlyToggle.checked = state.onlySelected;
+      onlyToggle.disabled = !hasAnySelection;
+      if (!hasAnySelection) {
+        onlyWrap.classList.add("opacity-50", "pointer-events-none");
+        onlyLabel.textContent = "Only Me & Friend";
+      } else {
+        onlyWrap.classList.remove("opacity-50", "pointer-events-none");
+        onlyLabel.textContent = (state.myName && state.friendName) ? "Only Me & Friend" : "Only Selected";
+      }
+
       // View mode toggle buttons
       const btnCards = document.getElementById("btnCardsView");
       const btnMatrix = document.getElementById("btnMatrixView");
@@ -1575,8 +1595,7 @@ Disallow: /</pre>
       btnCards.className = state.viewMode === "cards" ? activeClass : inactiveClass;
       btnMatrix.className = state.viewMode === "matrix" ? activeClass : inactiveClass;
 
-      document.getElementById("onlySelectedToggle").checked = state.onlySelected;
-      document.getElementById("dataSourceBadge").textContent = state.sourceLabel;
+      document.getElementById("dataSourceText").textContent = state.sourceLabel;
     }
 
     function renderSummaryBanner(week) {
@@ -1590,7 +1609,7 @@ Disallow: /</pre>
 
       banner.classList.remove("hidden");
       const badges = [];
-      const overlapDetails = [];
+      const sharedDaysOff = [];
 
       if (myName) {
         let shiftCount = 0;
@@ -1598,14 +1617,14 @@ Disallow: /</pre>
         week.days.forEach(d => {
           const sh = d.shifts[myName];
           if (sh) {
-            shiftCount++;
+            if (!sh.note) shiftCount++;
             totalMins += getShiftMinutes(sh);
           }
         });
         badges.push(`
           <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-medium">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <span><strong>${myName}:</strong> ${shiftCount} day${shiftCount === 1 ? "" : "s"} • <strong>${minutesToDuration(totalMins)}h</strong></span>
+            <span><strong>You (${myName}):</strong> ${shiftCount} day${shiftCount === 1 ? "" : "s"} • <strong>${minutesToDuration(totalMins)}h</strong></span>
           </span>
         `);
       }
@@ -1616,13 +1635,17 @@ Disallow: /</pre>
         week.days.forEach(d => {
           const sh = d.shifts[friendName];
           if (sh) {
-            fCount++;
+            if (!sh.note) fCount++;
             fMins += getShiftMinutes(sh);
           }
-          if (myName && myName !== friendName && d.shifts[myName] && sh) {
-            const ov = calculateOverlap(d.shifts[myName], sh);
-            if (ov) {
-              overlapDetails.push(`${d.shortDay} ${d.date.slice(0, 5)}: ${ov.start}–${ov.end}`);
+
+          // Compute Overlapping Holidays (Shared Days Off): neither user nor friend has a working shift
+          if (myName && myName !== friendName) {
+            const mySh = d.shifts[myName];
+            const myOff = !mySh || Boolean(mySh.note);
+            const friendOff = !sh || Boolean(sh.note);
+            if (myOff && friendOff) {
+              sharedDaysOff.push(`${d.shortDay} ${d.date.slice(0, 5)}`);
             }
           }
         });
@@ -1630,28 +1653,32 @@ Disallow: /</pre>
         badges.push(`
           <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium">
             <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-            <span><strong>${friendName}:</strong> ${fCount} day${fCount === 1 ? "" : "s"} • <strong>${minutesToDuration(fMins)}h</strong></span>
+            <span><strong>Friend (${friendName}):</strong> ${fCount} day${fCount === 1 ? "" : "s"} • <strong>${minutesToDuration(fMins)}h</strong></span>
           </span>
         `);
 
         if (myName && myName !== friendName) {
           badges.push(`
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-medium">
-              <span>🤝 <strong>Shared Shifts:</strong> ${overlapDetails.length} day${overlapDetails.length === 1 ? "" : "s"}</span>
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm font-medium">
+              <span>🤝 <strong>Shared Days Off:</strong> ${sharedDaysOff.length} day${sharedDaysOff.length === 1 ? "" : "s"}</span>
             </span>
           `);
         }
       }
 
+      const overlappingHolidaysBanner = (myName && friendName && myName !== friendName)
+        ? `<div class="text-xs text-sky-900 dark:text-sky-200 bg-sky-50/75 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/70 rounded-xl px-3 py-2">
+            ${
+              sharedDaysOff.length > 0
+                ? `<strong>Overlapping holidays (both off):</strong> ${sharedDaysOff.join(" • ")}`
+                : `<strong>Overlapping holidays (both off):</strong> No overlapping days off this week`
+            }
+          </div>`
+        : "";
+
       banner.innerHTML = `
         <div class="flex flex-wrap items-center gap-2">${badges.join("")}</div>
-        ${
-          overlapDetails.length > 0
-            ? `<div class="text-xs text-amber-800 dark:text-amber-200 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/70 rounded-xl px-3 py-2">
-                <strong>Overlapping hours:</strong> ${overlapDetails.join(" • ")}
-              </div>`
-            : ""
-        }
+        ${overlappingHolidaysBanner}
       `;
     }
 
@@ -1677,7 +1704,7 @@ Disallow: /</pre>
         employees.forEach(emp => {
           const sh = day.shifts[emp];
           if (sh) {
-            totalWorkingCount++;
+            if (!sh.note) totalWorkingCount++;
             totalStoreMins += getShiftMinutes(sh);
           }
         });
@@ -1718,12 +1745,12 @@ Disallow: /</pre>
                   <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">${day.date}</p>
                 </div>
 
-                <!-- Right Side: Working Count + Cumulative Store Hours Directly Underneath -->
+                <!-- Right Side: Working Count / Overlap + Cumulative Store Hours Directly Underneath -->
                 <div class="text-right flex flex-col items-end gap-1">
                   ${
                     overlap
                       ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
-                          Overlap ${overlap.start}–${overlap.end}
+                          🤝 ${overlap.start}–${overlap.end}
                         </span>`
                       : myShift
                       ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200">
@@ -1797,7 +1824,6 @@ Disallow: /</pre>
         ? employees.filter(e => e === myName || e === friendName)
         : employees;
 
-      // Calculate weekly total hours per employee
       const weekTotals = {};
       visibleEmployees.forEach(emp => {
         let mins = 0;
@@ -1914,7 +1940,7 @@ Disallow: /</pre>
               <tfoot>
                 <tr>
                   <td class="sticky-col px-3 py-2.5 text-xs font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-r border-slate-200 dark:border-slate-700">
-                    Total (${minutesToDuration(totalWeekStoreMins)}h)
+                    Week Total (${minutesToDuration(totalWeekStoreMins)}h)
                   </td>
                   ${totalCells}
                 </tr>
@@ -1937,47 +1963,34 @@ Disallow: /</pre>
     }
 
     /*************************************************************************
-     * 7. EVENT LISTENERS, DRAG & DROP, AND GITHUB PAGES AUTO-LOADER
+     * 7. EVENT LISTENERS & GITHUB PAGES LIVE SCHEDULE AUTO-LOADER
      *************************************************************************/
-    async function handleExcelFile(file) {
-      if (!file) return;
-      try {
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: "array", cellFormula: true, cellNF: true });
-        state.workbook = workbook;
-        const parsed = parseWorkbookToSchedule(workbook);
-        state.scheduleData = parsed;
-        state.activeSheetName = parsed.selectedSheet;
-        state.selectedWeekIndex = 0;
-        state.sourceLabel = `${file.name} (${parsed.weeks.length}w)`;
-
-        // Show tab selector if multiple schedule tabs exist
-        const sheetWrap = document.getElementById("sheetSelectorWrap");
-        const sheetSelect = document.getElementById("sheetSelect");
-        if (parsed.scheduleSheets && parsed.scheduleSheets.length > 1) {
-          sheetWrap.classList.remove("hidden");
-          sheetWrap.classList.add("flex");
-          sheetSelect.innerHTML = parsed.scheduleSheets
-            .map(s => `<option value="${s}" ${s === parsed.selectedSheet ? "selected" : ""}>${s}</option>`)
-            .join("");
-        } else {
-          sheetWrap.classList.add("hidden");
-          sheetWrap.classList.remove("flex");
-        }
-
-        renderAll();
-        showToast(`Loaded ${parsed.weeks.length} week(s) from "${file.name}"`);
-      } catch (err) {
-        showToast(err.message || "Could not parse Excel file", "⚠");
-      }
-    }
-
     document.addEventListener("DOMContentLoaded", async () => {
       // Initialize Theme
       applyTheme(state.theme);
 
       document.getElementById("themeToggleBtn").addEventListener("click", () => {
         applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      // University-Style Week Navigation Controls
+      document.getElementById("weekDropdown").addEventListener("change", e => {
+        state.selectedWeekIndex = Number(e.target.value);
+        renderAll();
+      });
+
+      document.getElementById("prevWeekBtn").addEventListener("click", () => {
+        if (state.selectedWeekIndex > 0) {
+          state.selectedWeekIndex--;
+          renderAll();
+        }
+      });
+
+      document.getElementById("nextWeekBtn").addEventListener("click", () => {
+        if (state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
+          state.selectedWeekIndex++;
+          renderAll();
+        }
       });
 
       // View mode toggle
@@ -2012,7 +2025,7 @@ Disallow: /</pre>
         renderAll();
       });
 
-      // Sheet tab switcher when raw multi-tab manager workbook is loaded
+      // Sheet tab switcher when live workbook has multiple schedule tabs
       document.getElementById("sheetSelect").addEventListener("change", e => {
         if (!state.workbook) return;
         try {
@@ -2020,32 +2033,11 @@ Disallow: /</pre>
           state.scheduleData = parsed;
           state.activeSheetName = e.target.value;
           state.selectedWeekIndex = 0;
-          state.sourceLabel = `${e.target.value} (${parsed.weeks.length}w)`;
           renderAll();
           showToast(`Switched to tab "${e.target.value}"`);
         } catch (err) {
           showToast(err.message || "Could not parse tab", "⚠");
         }
-      });
-
-      // File Input & Drag-and-Drop support
-      document.getElementById("xlsxUpload").addEventListener("change", e => {
-        handleExcelFile(e.target.files?.[0]);
-      });
-
-      const dropZone = document.getElementById("dropZoneSection");
-      dropZone.addEventListener("dragover", e => {
-        e.preventDefault();
-        dropZone.classList.add("ring-2", "ring-emerald-500");
-      });
-      dropZone.addEventListener("dragleave", () => {
-        dropZone.classList.remove("ring-2", "ring-emerald-500");
-      });
-      dropZone.addEventListener("drop", e => {
-        e.preventDefault();
-        dropZone.classList.remove("ring-2", "ring-emerald-500");
-        const file = e.dataTransfer?.files?.[0];
-        if (file) handleExcelFile(file);
       });
 
       // PDF Export Modal Events
@@ -2069,55 +2061,53 @@ Disallow: /</pre>
         if (e.target === document.getElementById("pdfModal")) closePdfExportModal();
       });
 
-      // GitHub & Privacy Guide Modal
-      const guideModal = document.getElementById("guideModal");
-      const openGuide = () => {
-        guideModal.classList.remove("hidden");
-        guideModal.classList.add("flex");
-      };
-      const closeGuide = () => {
-        guideModal.classList.add("hidden");
-        guideModal.classList.remove("flex");
-      };
-      document.getElementById("openGuideBtn").addEventListener("click", openGuide);
-      document.getElementById("closeGuideBtn").addEventListener("click", closeGuide);
-      document.getElementById("closeGuideBtnBottom").addEventListener("click", closeGuide);
-      guideModal.addEventListener("click", e => {
-        if (e.target === guideModal) closeGuide();
-      });
+      // Match current real-world ISO week in pre-loaded schedule if present (defaults to CW 50)
+      const initialTodayCw = getISOWeekNumber(new Date());
+      const initialMatchIdx = state.scheduleData.weeks.findIndex(w => w.label.startsWith(`CW ${initialTodayCw}:`));
+      if (initialMatchIdx !== -1) {
+        state.selectedWeekIndex = initialMatchIdx;
+      }
 
-      // Clipboard helper for robots.txt
-      document.getElementById("copyRobotsBtn").addEventListener("click", () => {
-        const text = document.getElementById("robotsContent").textContent;
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Copied robots.txt to clipboard");
-      });
-
-      // Render pre-loaded 5-week December schedule right away
+      // Render pre-loaded CW 49–53 December schedule immediately
       renderAll();
 
-      // Automatically fetch ./schedule.xlsx if deployed alongside index.html on GitHub Pages
+      // Automatically fetch ./schedule.xlsx when hosted on GitHub Pages
       try {
         const res = await fetch("./schedule.xlsx", { cache: "no-store" });
         if (res.ok) {
+          const lastMod = res.headers.get("Last-Modified");
           const buf = await res.arrayBuffer();
           const wb = XLSX.read(buf, { type: "array", cellFormula: true, cellNF: true });
           const parsed = parseWorkbookToSchedule(wb);
           state.workbook = wb;
           state.scheduleData = parsed;
-          state.selectedWeekIndex = 0;
-          state.sourceLabel = `Live schedule.xlsx (${parsed.weeks.length}w)`;
+          state.activeSheetName = parsed.selectedSheet;
+
+          const todayCw = getISOWeekNumber(new Date());
+          const matchingIdx = parsed.weeks.findIndex(w => w.label.startsWith(`CW ${todayCw}:`));
+          if (matchingIdx !== -1) {
+            state.selectedWeekIndex = matchingIdx;
+          } else if (state.selectedWeekIndex >= parsed.weeks.length) {
+            state.selectedWeekIndex = 0;
+          }
+
+          state.sourceLabel = formatRelativeUpdatedLabel(lastMod);
+
+          // Show tab selector only if live workbook has multiple schedule tabs
+          const sheetWrap = document.getElementById("sheetSelectorWrap");
+          const sheetSelect = document.getElementById("sheetSelect");
+          if (parsed.scheduleSheets && parsed.scheduleSheets.length > 1) {
+            sheetWrap.classList.remove("hidden");
+            sheetWrap.classList.add("flex");
+            sheetSelect.innerHTML = parsed.scheduleSheets
+              .map(s => `<option value="${s}" ${s === parsed.selectedSheet ? "selected" : ""}>${s}</option>`)
+              .join("");
+          }
+
           renderAll();
         }
       } catch (_) {
-        // Fallback to built-in 5-week schedule when run standalone
+        // Standalone fallback when ./schedule.xlsx is not present
       }
     });
   </script>
