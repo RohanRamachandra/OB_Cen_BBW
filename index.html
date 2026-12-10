@@ -9,7 +9,7 @@
   <title>Bath and Body Works, Oberhausen — Shift Schedule</title>
 
   <!-- Browser Tab Favicon: Royal Blue Stacked Bath & Body Works Logo -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23005699'/%3E%3Ctext x='18' y='37' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EBath%3C/text%3E%3Ctext x='18' y='60' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='26' font-weight='400' letter-spacing='-1'%3E%26amp;Body%3C/text%3E%3Ctext x='18' y='83' fill='%23ffffff' font-family='Helvetica Neue',Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EWorks%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23005699'/%3E%3Ctext x='18' y='37' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EBath%3C/text%3E%3Ctext x='18' y='60' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='26' font-weight='400' letter-spacing='-1'%3E%26amp;Body%3C/text%3E%3Ctext x='18' y='83' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EWorks%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -174,7 +174,7 @@
               </h1>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="dataSourceText">Live • Up to date</span>
+                <span id="dataSourceText">Live. last updated today</span>
               </span>
             </div>
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -223,7 +223,7 @@
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-      <!-- Filter, University-Style Week Navigator & Overlapping Holidays Status Panel -->
+      <!-- Filter, University-Style Week Navigator & Comparison Status Panel -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors">
         <!-- Top Row: University-Style ISO Week Navigator & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -322,8 +322,8 @@
           </div>
         </div>
 
-        <!-- Dynamic Personal & Overlapping Holidays (Shared Days Off) Status Banner -->
-        <div id="summaryBanner" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+        <!-- Dynamic Personal, Shared Shifts & Shared Days Off Status Banner -->
+        <div id="summaryBanner" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <!-- Populated dynamically -->
         </div>
       </section>
@@ -932,7 +932,7 @@
       viewMode: localStorage.getItem("shift_viewMode") || defaultViewMode,
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-      sourceLabel: "Live • Up to date"
+      sourceLabel: "Live. last updated today"
     };
 
     function applyTheme(theme) {
@@ -1517,7 +1517,7 @@
     }
 
     /*************************************************************************
-     * 6. UI RENDERING (ISO WEEK NAV, OVERLAPPING HOLIDAYS BAR, CARDS & MATRIX)
+     * 6. UI RENDERING (ISO WEEK NAV, MERGED SHARED DAYS OFF BADGE, CARDS & MATRIX)
      *************************************************************************/
     function showToast(msg, icon = "✓") {
       const toast = document.getElementById("toast");
@@ -1597,6 +1597,7 @@
 
       if (!myName && !friendName) {
         banner.classList.add("hidden");
+        banner.innerHTML = "";
         return;
       }
 
@@ -1643,7 +1644,7 @@
             const myOff = !mySh || Boolean(mySh.note);
             const friendOff = !sh || Boolean(sh.note);
             if (myOff && friendOff) {
-              sharedDaysOff.push(`${d.shortDay} ${d.date.slice(0, 5)}`);
+              sharedDaysOff.push(`${d.shortDay} ${d.date}`);
             }
           }
         });
@@ -1661,28 +1662,19 @@
               <span>🤝 <strong>Shared Shifts:</strong> ${sharedShiftDays.length} day${sharedShiftDays.length === 1 ? "" : "s"}</span>
             </span>
           `);
+
+          // Merge date detail only when shared days off <= 2; omit dates when > 2
+          const offCount = sharedDaysOff.length;
+          const dateSuffix = (offCount > 0 && offCount <= 2) ? ` (${sharedDaysOff.join(", ")})` : "";
           badges.push(`
             <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm font-medium">
-              <span>🏖️ <strong>Shared Days Off:</strong> ${sharedDaysOff.length} day${sharedDaysOff.length === 1 ? "" : "s"}</span>
+              <span>🏖️ <strong>Shared Days Off:</strong> ${offCount} day${offCount === 1 ? "" : "s"}${dateSuffix}</span>
             </span>
           `);
         }
       }
 
-      const overlappingHolidaysBanner = (myName && friendName && myName !== friendName)
-        ? `<div class="text-xs text-sky-900 dark:text-sky-200 bg-sky-50/75 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/70 rounded-xl px-3 py-2">
-            ${
-              sharedDaysOff.length > 0
-                ? `🏖️ <strong>Overlapping holidays:</strong> ${sharedDaysOff.join(" • ")}`
-                : `🏖️ <strong>Overlapping holidays:</strong> No overlapping days off this week`
-            }
-          </div>`
-        : "";
-
-      banner.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2">${badges.join("")}</div>
-        ${overlappingHolidaysBanner}
-      `;
+      banner.innerHTML = `<div class="flex flex-wrap items-center gap-2">${badges.join("")}</div>`;
     }
 
     function renderCardsView(week) {
