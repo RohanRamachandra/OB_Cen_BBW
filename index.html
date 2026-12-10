@@ -121,7 +121,8 @@
       background-color: #071327;
       background-image:
         linear-gradient(135deg, rgba(0, 86, 153, 0.35) 0%, rgba(15, 23, 42, 0.78) 100%),
-        url('./BBW_BG.jpg');
+        url('./BBW_BG.jpg'),
+        url('./BBW_BG.webp');
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
@@ -918,6 +919,13 @@
             if (!hCell) continue;
             parsedDate = parseDateCandidate(hCell.v, 2026) || parseDateCandidate(hCell.w, 2026);
             if (parsedDate) break;
+            // Also check text like "Monday 07.12" or "Mon 07.12.26"
+            const combinedStr = String(hCell.w ?? hCell.v ?? '').trim();
+            const embeddedDate = combinedStr.match(/(\d{1,2}\.\d{1,2}(?:\.\d{2,4})?)/);
+            if (embeddedDate) {
+              parsedDate = parseDateCandidate(embeddedDate[1], 2026);
+              if (parsedDate) break;
+            }
           }
           if (parsedDate) {
             dayColumns.push({
@@ -939,15 +947,18 @@
       for (let r = headerRowIdx + 2; r < grid.length; r++) {
         const row = grid[r] || [];
         const colA = String(row[0]?.v ?? row[0]?.w ?? '').trim();
-        const colB = row[1]?.v;
 
         // Stop when reaching bottom totals row (empty name or Total/Summe) or next week block
-        if (!colA || /^(summe|total|gesamt|name)$/i.test(colA)) {
+        if (!colA || /^(summe|total|gesamt|name|mitarbeiter|delivery|umbau|feinschliff)$/i.test(colA)) {
+          break;
+        }
+        // Stop if this row is another "start | finish | hours" subheader row
+        if (row.some(c => String(c?.v ?? c?.w ?? '').trim().toLowerCase() === 'start')) {
           break;
         }
 
         const firstName = extractFirstName(colA);
-        if (!firstName) continue;
+        if (!firstName || /^\d/.test(firstName)) continue;
         employees.push(firstName);
 
         dayColumns.forEach((dc, dIdx) => {
@@ -1033,22 +1044,18 @@
             w: cell ? cell.w : null,
             f: cell ? cell.f : null,
             t: cell ? cell.t : null
-          });
-        }
-        grid.push(rowItems);
-      }
-
-      // 1. First check for Manager's Horizontal Layout ("NAME" + "start | finish | hours" subheaders)
+      // 1. Detect Manager's Horizontal Layout ("start | finish | hours" subheaders regardless of Column A header text)
       const horizontalWeeks = [];
       for (let r = 0; r < grid.length - 2; r++) {
-        const firstCellVal = String(grid[r][0]?.v ?? grid[r][0]?.w ?? '').trim().toLowerCase();
-        const hasStartSubheader = (grid[r + 1] || []).some(
+        const subRow = grid[r + 1] || [];
+        const startCount = subRow.filter(
           c => String(c?.v ?? c?.w ?? '').trim().toLowerCase() === 'start'
-        );
-        if ((firstCellVal === 'name' || firstCellVal === 'mitarbeiter') && hasStartSubheader) {
+        ).length;
+        if (startCount >= 3) {
           const parsedWeek = parseHorizontalStartFinishBlock(grid, r);
           if (parsedWeek && parsedWeek.days.length > 0) {
             horizontalWeeks.push(parsedWeek);
+            r += parsedWeek.employees.length + 1;
           }
         }
       }
@@ -1064,13 +1071,17 @@
       function isIgnoredHeader(label) {
         const low = String(label || '').trim().toLowerCase();
         if (!low) return true;
+        if (/^\d/.test(low)) return true; // Reject times (10:00), numbers, or dates
         return [
           'datum', 'date', 'tag', 'day', 'wochentag', 'stunden', 'hours', 'summe',
           'total', 'soll', 'ist', 'diff', 'differenz', 'pause', 'break', 'notes',
           'bemerkung', 'kommentar', 'store', 'filiale', 'oberhausen', 'cw', 'kw',
           'week', 'kalenderwoche', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun',
           'mo', 'di', 'mi', 'do', 'fr', 'sa', 'so', 'montag', 'dienstag',
-          'mittwoch', 'donnerstag', 'freitag', 'samstag', 'sonntag'
+          'mittwoch', 'donnerstag', 'freitag', 'samstag', 'sonntag',
+          'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+          'start', 'finish', 'name', 'mitarbeiter', 'urlaub', 'krank', 'frei', 'off',
+          'delivery', 'umbau', 'feinschliff'
         ].includes(low);
       }
 
