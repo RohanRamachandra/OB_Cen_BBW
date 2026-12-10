@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="antialiased">
 <head>
@@ -41,6 +40,166 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
+    /* =====================================================================
+       1. FULL-BLEED BACKGROUND & LIQUID GLASS DESIGN SYSTEM
+       ===================================================================== */
+    body.bbw-wallpaper {
+      background-color: #07223d;
+      background-image:
+        url('./BBW_BG.webp'),
+        linear-gradient(135deg, #07223d 0%, #0d4b82 50%, #166cb5 100%);
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    /* Adaptive Scrim Overlay for Ultra-Legible Contrast */
+    .wallpaper-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 15%,
+        rgba(240, 248, 255, 0.24) 0%,
+        rgba(224, 240, 255, 0.42) 100%
+      );
+      transition: background 0.3s ease;
+    }
+    html.dark .wallpaper-scrim {
+      background: radial-gradient(
+        circle at 50% 15%,
+        rgba(5, 14, 28, 0.42) 0%,
+        rgba(3, 10, 22, 0.72) 100%
+      );
+    }
+
+    /* Primary Liquid Glass Surface (Panels, Cards, Modal) */
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 12px 36px rgba(0, 18, 42, 0.14);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+    html.dark .liquid-glass {
+      background: rgba(15, 28, 48, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 12px 36px rgba(0, 12, 28, 0.36);
+    }
+
+    /* Elevated Sticky Header Glass */
+    .liquid-glass-header {
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+        0 8px 28px rgba(0, 18, 42, 0.12);
+    }
+    html.dark .liquid-glass-header {
+      background: rgba(11, 22, 40, 0.58);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 10px 32px rgba(0, 10, 24, 0.42);
+    }
+
+    /* Interactive Glass Controls (Inputs, Dropdowns, Buttons, Sub-rows) */
+    .liquid-glass-control {
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(16px) saturate(165%);
+      -webkit-backdrop-filter: blur(16px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: all 0.2s ease;
+    }
+    .liquid-glass-control:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(255, 255, 255, 0.9);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 4px 14px rgba(0, 32, 68, 0.1);
+    }
+    html.dark .liquid-glass-control {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    html.dark .liquid-glass-control:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.17);
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 6px 18px rgba(0, 10, 26, 0.28);
+    }
+
+    /* Native Select Option Readability in Dark/Light */
+    select.liquid-glass-control option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    html.dark select.liquid-glass-control option {
+      background-color: #0f1c30;
+      color: #f8fafc;
+    }
+
+    /* Glass Pill & Semantic Tint Variants */
+    .glass-pill-neutral {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    html.dark .glass-pill-neutral {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .glass-tint-emerald {
+      background: rgba(16, 185, 129, 0.18) !important;
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      border-color: rgba(16, 185, 129, 0.48) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 10px 30px rgba(6, 78, 59, 0.16);
+    }
+    html.dark .glass-tint-emerald {
+      background: rgba(16, 185, 129, 0.20) !important;
+      border-color: rgba(52, 211, 153, 0.42) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 12px 32px rgba(2, 44, 34, 0.35);
+    }
+
+    .glass-tint-amber {
+      background: rgba(245, 158, 11, 0.20) !important;
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      border-color: rgba(245, 158, 11, 0.52) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 10px 30px rgba(120, 53, 15, 0.16);
+    }
+    html.dark .glass-tint-amber {
+      background: rgba(245, 158, 11, 0.22) !important;
+      border-color: rgba(251, 191, 36, 0.44) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 12px 32px rgba(69, 26, 3, 0.35);
+    }
+
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
@@ -54,10 +213,10 @@
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.7);
+      background: rgba(148, 163, 184, 0.75);
     }
 
-    /* Sticky calendar table positioning */
+    /* Sticky Calendar Table Positioning */
     .sticky-corner {
       position: sticky;
       left: 0;
@@ -75,6 +234,18 @@
       z-index: 20;
     }
 
+    /* Sticky Glass Headers/Columns need slightly higher opacity so scrolled text doesn't clash */
+    .glass-sticky-surface {
+      background: rgba(244, 249, 255, 0.86);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+    html.dark .glass-sticky-surface {
+      background: rgba(14, 27, 46, 0.86);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+
     /* Dedicated Print / PDF Export Styles */
     #printOutputRoot {
       display: none;
@@ -86,8 +257,9 @@
         margin: 10mm;
       }
 
-      html, body {
+      html, body, body.bbw-wallpaper {
         background: #ffffff !important;
+        background-image: none !important;
         color: #0f172a !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -95,7 +267,7 @@
         print-color-adjust: exact !important;
       }
 
-      #appShell, #toast, #pdfModal {
+      .wallpaper-scrim, #appShell, #toast, #pdfModal {
         display: none !important;
       }
 
@@ -153,18 +325,21 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-100 selection:text-emerald-900">
+<body class="bbw-wallpaper text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- Adaptive Wallpaper Scrim -->
+  <div class="wallpaper-scrim" aria-hidden="true"></div>
 
   <!-- Main Interactive App Shell (hidden during PDF print) -->
-  <div id="appShell">
+  <div id="appShell" class="relative z-10">
 
-    <!-- Top Navigation Header -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
+    <!-- Top Liquid Glass Navigation Header -->
+    <header class="sticky top-0 z-40 liquid-glass-header transition-colors">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Store Branding & Live Status -->
         <div class="flex items-center gap-3">
           <!-- Stacked Bath & Body Works Royal Blue SVG Logo -->
-          <div class="w-11 h-11 rounded-2xl bg-[#005699] border border-[#00447a] flex items-center justify-center shadow-sm shrink-0 overflow-hidden" aria-label="Bath & Body Works Logo">
+          <div class="w-11 h-11 rounded-2xl bg-[#005699] border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden" aria-label="Bath & Body Works Logo">
             <svg viewBox="0 0 100 100" class="w-full h-full">
               <rect width="100" height="100" fill="#005699" />
               <text x="18" y="37" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="-1">Bath</text>
@@ -175,15 +350,15 @@
 
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-2xs">
                 Bath and Body Works, Oberhausen
               </h1>
-              <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold glass-tint-emerald text-emerald-900 dark:text-emerald-200">
                 <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span id="dataSourceText">Connecting to schedule.xlsx…</span>
               </span>
             </div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p class="text-xs font-medium text-slate-700 dark:text-slate-300">
               Managed by Asmaa
             </p>
           </div>
@@ -192,7 +367,7 @@
         <!-- Pro Mode Header Controls -->
         <div class="flex items-center gap-2 flex-wrap">
           <!-- Light / Dark Theme Selector Button -->
-          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold liquid-glass-control text-slate-800 dark:text-slate-100">
             <!-- Sun Icon (shown in dark mode) -->
             <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="5" />
@@ -206,14 +381,14 @@
               <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
             </svg>
             <!-- Moon Icon (shown in light mode) -->
-            <svg id="moonIcon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg id="moonIcon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
             <span id="themeLabel">Dark</span>
           </button>
 
           <!-- Export PDF Button -->
-          <button id="openPdfModalBtn" type="button" disabled class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:pointer-events-none text-white shadow-sm transition">
+          <button id="openPdfModalBtn" type="button" disabled class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#005699]/90 hover:bg-[#00447a] disabled:opacity-45 disabled:pointer-events-none text-white border border-white/35 shadow-md backdrop-blur-md transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
@@ -229,8 +404,8 @@
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-      <!-- Filter, University-Style Week Navigator & Comparison Status Panel -->
-      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors">
+      <!-- Liquid Glass Control Panel: University-Style Week Navigator, View Toggle & Filters -->
+      <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
         <!-- Top Row: University-Style ISO Week Navigator & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <!-- University-Style Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] -->
@@ -241,7 +416,7 @@
               aria-label="Previous Calendar Week"
               title="Previous Calendar Week"
               disabled
-              class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 disabled:opacity-40 disabled:pointer-events-none transition shrink-0"
+              class="p-2.5 rounded-xl liquid-glass-control text-slate-800 dark:text-slate-100 disabled:opacity-40 disabled:pointer-events-none shrink-0"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <polyline points="15 18 9 12 15 6" />
@@ -253,11 +428,11 @@
                 id="weekDropdown"
                 aria-label="Select Calendar Week"
                 disabled
-                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 transition cursor-pointer"
+                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold liquid-glass-control text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400 disabled:opacity-50 cursor-pointer"
               >
                 <option value="">Loading weeks…</option>
               </select>
-              <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-500 dark:text-slate-400">
+              <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-600 dark:text-slate-300">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
@@ -270,7 +445,7 @@
               aria-label="Next Calendar Week"
               title="Next Calendar Week"
               disabled
-              class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 disabled:opacity-40 disabled:pointer-events-none transition shrink-0"
+              class="p-2.5 rounded-xl liquid-glass-control text-slate-800 dark:text-slate-100 disabled:opacity-40 disabled:pointer-events-none shrink-0"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <polyline points="9 18 15 12 9 6" />
@@ -279,9 +454,9 @@
           </div>
 
           <!-- View Mode Switcher: Cards View / Calendar View -->
-          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 self-start md:self-auto shrink-0">
-            <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
-              <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="inline-flex p-1 rounded-2xl liquid-glass-control self-start md:self-auto shrink-0">
+            <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white/90 dark:bg-white/20 text-slate-900 dark:text-white shadow-sm border border-white/60 dark:border-white/25">
+              <svg class="w-3.5 h-3.5 text-[#005699] dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="3" y="3" width="7" height="7" rx="1.5" />
                 <rect x="14" y="3" width="7" height="7" rx="1.5" />
                 <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -289,8 +464,8 @@
               </svg>
               <span>Cards View</span>
             </button>
-            <button id="btnCalendarView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-              <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="btnCalendarView" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white">
+              <svg class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="3" y="4" width="18" height="18" rx="2" />
                 <line x1="16" y1="2" x2="16" y2="6" />
                 <line x1="8" y1="2" x2="8" y2="6" />
@@ -302,27 +477,27 @@
         </div>
 
         <!-- Second Row: Solo-First My Name, Optional "+ Compare with friend" & Dynamic Solo/Pair Toggle -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 items-end">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/35 dark:border-white/15 items-end">
           <!-- My Name -->
           <div>
-            <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               My Name
             </label>
-            <select id="myNameSelect" disabled class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 transition">
+            <select id="myNameSelect" disabled class="w-full px-3 py-2 rounded-xl text-sm font-medium liquid-glass-control text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-50">
               <option value="">— All Team Members —</option>
             </select>
           </div>
 
-          <!-- Compare With Friend (Solo-First Button OR Active Friend Selector) -->
+          <!-- Compare With Friend (Solo-First Glass Button OR Active Friend Selector) -->
           <div>
             <!-- Shown when in Solo Mode -->
             <button
               id="addFriendBtn"
               type="button"
               disabled
-              class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none transition"
+              class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold liquid-glass-control border-dashed text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
             >
-              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 text-amber-500 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                 <circle cx="8.5" cy="7" r="4" />
                 <line x1="20" y1="8" x2="20" y2="14" />
@@ -334,19 +509,19 @@
             <!-- Shown when Compare Mode is opened -->
             <div id="friendSelectContainer" class="hidden">
               <div class="flex items-center justify-between mb-1">
-                <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   Compare With (Friend)
                 </label>
                 <button
                   id="removeFriendBtn"
                   type="button"
                   title="Close friend comparison"
-                  class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition flex items-center gap-0.5"
+                  class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition flex items-center gap-0.5"
                 >
                   <span>× Remove</span>
                 </button>
               </div>
-              <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+              <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium liquid-glass-control text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
                 <option value="">— None —</option>
               </select>
             </div>
@@ -354,15 +529,15 @@
 
           <!-- Show Only Me / Only Me & Friend Toggle -->
           <div class="flex flex-col justify-end">
-            <label id="onlySelectedWrap" class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 select-none opacity-50 pointer-events-none transition">
-              <input id="onlySelectedToggle" type="checkbox" disabled class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-600" />
-              <span id="onlySelectedLabel" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Only Me</span>
+            <label id="onlySelectedWrap" class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl liquid-glass-control select-none opacity-50 pointer-events-none">
+              <input id="onlySelectedToggle" type="checkbox" disabled class="w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60 dark:border-white/30" />
+              <span id="onlySelectedLabel" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">Only Me</span>
             </label>
           </div>
         </div>
 
         <!-- Dynamic Personal, Shared Shifts & Shared Days Off Status Banner -->
-        <div id="summaryBanner" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div id="summaryBanner" class="hidden pt-3 border-t border-white/35 dark:border-white/15">
           <!-- Populated dynamically -->
         </div>
       </section>
@@ -370,37 +545,37 @@
       <!-- Active Week Schedule Display -->
       <section id="scheduleContainer">
         <!-- Loading / Error / Cards / Calendar View rendered here -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-10 text-center shadow-sm">
-          <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mb-3 animate-spin">
+        <div class="liquid-glass rounded-3xl p-10 text-center">
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-full glass-pill-neutral text-[#005699] dark:text-sky-300 mb-3 animate-spin">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path d="M21 12a9 9 0 1 1-6.219-8.56" />
             </svg>
           </div>
-          <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">Loading store schedule from schedule.xlsx…</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Parsing active weeks and team rosters</p>
+          <p class="text-sm font-bold text-slate-900 dark:text-white">Loading store schedule from schedule.xlsx…</p>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-1">Parsing active weeks and team rosters</p>
         </div>
       </section>
 
     </main>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Liquid Glass Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300">
-    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 text-sm font-medium">
-      <span id="toastIcon" class="text-emerald-400 font-bold">✓</span>
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
+      <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
       <span id="toastText">Ready</span>
     </div>
   </div>
 
-  <!-- Export PDF Week Range Modal -->
-  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl p-5 sm:p-6 space-y-5">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+  <!-- Export PDF Week Range Liquid Glass Modal -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Export Clean Schedule PDF</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Landscape A4 Calendar View • First names &amp; shift hours only</p>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Landscape A4 Calendar View • First names &amp; shift hours only</p>
         </div>
-        <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-xl liquid-glass-control text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -411,26 +586,26 @@
       <div class="space-y-4 text-sm">
         <!-- Scope Options -->
         <div class="space-y-2.5">
-          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 cursor-pointer">
-            <input type="radio" name="pdfScope" value="current" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+          <label class="flex items-start gap-3 p-3 rounded-2xl liquid-glass-control cursor-pointer">
+            <input type="radio" name="pdfScope" value="current" checked class="mt-0.5 text-[#005699] focus:ring-sky-400" />
             <div>
               <div class="font-semibold text-slate-900 dark:text-white">Current Week Only</div>
-              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-500 dark:text-slate-400">—</div>
+              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-700 dark:text-slate-300">—</div>
             </div>
           </label>
 
-          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 cursor-pointer">
-            <input type="radio" name="pdfScope" value="range" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+          <label class="flex items-start gap-3 p-3 rounded-2xl liquid-glass-control cursor-pointer">
+            <input type="radio" name="pdfScope" value="range" class="mt-0.5 text-[#005699] focus:ring-sky-400" />
             <div class="w-full space-y-2">
               <div class="font-semibold text-slate-900 dark:text-white">Week Range</div>
               <div id="pdfRangeSelectors" class="grid grid-cols-2 gap-2 pt-1 opacity-60 pointer-events-none transition">
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">From</label>
-                  <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100"></select>
+                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From</label>
+                  <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium liquid-glass-control text-slate-900 dark:text-white"></select>
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">To</label>
-                  <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100"></select>
+                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To</label>
+                  <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium liquid-glass-control text-slate-900 dark:text-white"></select>
                 </div>
               </div>
             </div>
@@ -438,19 +613,19 @@
         </div>
 
         <!-- Filter Checkbox -->
-        <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 cursor-pointer">
-          <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
-          <span id="pdfFilterLabel" class="text-xs font-medium text-emerald-950 dark:text-emerald-200">
+        <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl glass-tint-emerald cursor-pointer">
+          <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-white/60" />
+          <span id="pdfFilterLabel" class="text-xs font-semibold text-emerald-950 dark:text-emerald-100">
             Only Me (uncheck for All Team)
           </span>
         </label>
       </div>
 
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
-        <button id="cancelPdfBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
+        <button id="cancelPdfBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold liquid-glass-control text-slate-800 dark:text-slate-100">
           Cancel
         </button>
-        <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+        <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
           Generate &amp; Print PDF
         </button>
       </div>
@@ -1035,7 +1210,6 @@
 
       const printRoot = document.getElementById("printOutputRoot");
       printRoot.innerHTML = selectedWeeks.map(week => {
-        // Use strictly the employees listed in THIS specific week
         const weekEmployees = week.employees || [];
         const exportEmployees = (applyFilter && (state.myName || state.friendName))
           ? weekEmployees.filter(e => e === state.myName || e === state.friendName)
@@ -1121,7 +1295,7 @@
     }
 
     /*************************************************************************
-     * 6. UI RENDERING (PER-WEEK ROSTER, SOLO-FIRST FRIEND BUTTON, GREEN DAYS OFF)
+     * 6. UI RENDERING (LIQUID GLASS WIDGETS, PER-WEEK ROSTER, SOLO-FIRST)
      *************************************************************************/
     function showToast(msg, icon = "✓") {
       const toast = document.getElementById("toast");
@@ -1223,8 +1397,8 @@
       // View mode toggle buttons (Cards View vs Calendar View)
       const btnCards = document.getElementById("btnCardsView");
       const btnCalendar = document.getElementById("btnCalendarView");
-      const activeClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
-      const inactiveClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+      const activeClass = "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white/90 dark:bg-white/20 text-slate-900 dark:text-white shadow-sm border border-white/60 dark:border-white/25";
+      const inactiveClass = "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white";
 
       btnCards.className = state.viewMode === "cards" ? activeClass : inactiveClass;
       btnCalendar.className = state.viewMode === "calendar" ? activeClass : inactiveClass;
@@ -1256,8 +1430,8 @@
           }
         });
         badges.push(`
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-medium">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glass-tint-emerald text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs"></span>
             <span><strong>${myName}:</strong> ${shiftCount} day${shiftCount === 1 ? "" : "s"} • <strong>${minutesToDuration(totalMins)}h</strong></span>
           </span>
         `);
@@ -1289,15 +1463,15 @@
         });
 
         badges.push(`
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium">
-            <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glass-pill-neutral text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shadow-xs"></span>
             <span><strong>${friendName}:</strong> ${fCount} day${fCount === 1 ? "" : "s"} • <strong>${minutesToDuration(fMins)}h</strong></span>
           </span>
         `);
 
         if (myName && myName !== friendName) {
           badges.push(`
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-medium">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glass-tint-amber text-amber-950 dark:text-amber-100 text-xs sm:text-sm font-medium">
               <span>🤝 <strong>Shared Shifts:</strong> ${sharedShiftDays.length} day${sharedShiftDays.length === 1 ? "" : "s"}</span>
             </span>
           `);
@@ -1305,14 +1479,14 @@
           const offCount = sharedDaysOff.length;
           const dateSuffix = (offCount > 0 && offCount <= 2) ? ` (${sharedDaysOff.join(", ")})` : "";
           badges.push(`
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-medium">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glass-tint-emerald text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm font-medium">
               <span>🏖️ <strong>Shared Days Off:</strong> ${offCount} day${offCount === 1 ? "" : "s"}${dateSuffix}</span>
             </span>
           `);
         }
       }
 
-      banner.innerHTML = `<div class="flex flex-wrap items-center gap-2">${badges.join("")}</div>`;
+      banner.innerHTML = `<div class="flex flex-wrap items-center gap-2.5">${badges.join("")}</div>`;
     }
 
     function renderCardsView(week) {
@@ -1361,49 +1535,49 @@
 
         const cleanTag = cleanDayTag(day.tag);
 
-        const cardBorder = overlap
-          ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-200/70 dark:ring-amber-800/50 bg-amber-50/20 dark:bg-amber-950/15"
+        const cardGlassModifier = overlap
+          ? "glass-tint-amber"
           : isSharedDayOff
-          ? "border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-200/70 dark:ring-emerald-800/50 bg-emerald-50/25 dark:bg-emerald-950/20"
+          ? "glass-tint-emerald"
           : myShift
-          ? "border-emerald-300 dark:border-emerald-700"
-          : "border-slate-200/90 dark:border-slate-800";
+          ? "ring-1 ring-emerald-400/60 dark:ring-emerald-400/40"
+          : "";
 
         return `
-          <article class="bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} p-4 shadow-sm flex flex-col justify-between transition">
+          <article class="liquid-glass ${cardGlassModifier} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
             <div>
               <!-- Day Card Header -->
-              <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-white/35 dark:border-white/15">
                 <div>
                   <div class="flex items-center gap-2">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
                     ${
                       cleanTag
-                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">${cleanTag}</span>`
+                        ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide glass-pill-neutral text-slate-700 dark:text-slate-200">${cleanTag}</span>`
                         : ""
                     }
                   </div>
-                  <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">${day.date}</p>
+                  <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-0.5">${day.date}</p>
                 </div>
 
                 <!-- Right Side: Status Badge + Cumulative Store Hours Directly Underneath -->
                 <div class="text-right flex flex-col items-end gap-1">
                   ${
                     overlap
-                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold glass-tint-amber text-amber-950 dark:text-amber-100">
                           🤝 ${overlap.start}–${overlap.end}
                         </span>`
                       : isSharedDayOff
-                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold glass-tint-emerald text-emerald-950 dark:text-emerald-100">
                           🏖️ Both off
                         </span>`
                       : myShift
-                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200">
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold glass-tint-emerald text-emerald-950 dark:text-emerald-100">
                           Your Shift
                         </span>`
-                      : `<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${totalWorkingCount} working</span>`
+                      : `<span class="text-xs font-bold text-slate-800 dark:text-slate-200">${totalWorkingCount} working</span>`
                   }
-                  <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-slate-700/80" title="Cumulative store hours across all working employees">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 glass-pill-neutral px-2 py-0.5 rounded-lg" title="Cumulative store hours across all working employees">
                     Store: ${totalStoreHrsFormatted}h
                   </span>
                 </div>
@@ -1412,21 +1586,21 @@
               <!-- Shift Items -->
               ${
                 activeShifts.length === 0
-                  ? `<div class="py-7 text-center text-xs text-slate-400 dark:text-slate-500 italic">No shifts scheduled</div>`
+                  ? `<div class="py-7 text-center text-xs text-slate-600 dark:text-slate-300 italic">No shifts scheduled</div>`
                   : `<div class="space-y-2">
                       ${activeShifts.map(({ emp, shift }) => {
                         const isMe = emp === myName;
                         const isFriend = emp === friendName;
 
-                        let rowStyle = "bg-slate-50/90 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100";
+                        let rowStyle = "liquid-glass-control text-slate-900 dark:text-slate-100";
                         let roleTag = "";
 
                         if (isMe) {
-                          rowStyle = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100";
-                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">You</span>`;
+                          rowStyle = "glass-tint-emerald text-emerald-950 dark:text-emerald-100";
+                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white shadow-2xs">You</span>`;
                         } else if (isFriend) {
-                          rowStyle = "bg-amber-50/80 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-100";
-                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-600 text-white">Friend</span>`;
+                          rowStyle = "glass-tint-amber text-amber-950 dark:text-amber-100";
+                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-600 text-white shadow-2xs">Friend</span>`;
                         }
 
                         const timeLabel = shift.note
@@ -1434,7 +1608,7 @@
                           : `${shift.start} – ${shift.end}`;
 
                         return `
-                          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${rowStyle}">
+                          <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${rowStyle}">
                             <div class="flex items-center">
                               <span class="text-sm font-semibold">${emp}</span>
                               ${roleTag}
@@ -1443,7 +1617,7 @@
                               <span class="text-xs sm:text-sm font-mono font-semibold">${timeLabel}</span>
                               ${
                                 !shift.note && shift.hours
-                                  ? `<span class="ml-1 text-[11px] text-slate-500 dark:text-slate-400">(${shift.hours})</span>`
+                                  ? `<span class="ml-1 text-[11px] text-slate-600 dark:text-slate-300">(${shift.hours})</span>`
                                   : ""
                               }
                             </div>
@@ -1482,16 +1656,16 @@
         const isMe = emp === myName;
         const isFriend = emp === friendName;
         const thStyle = isMe
-          ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200"
+          ? "bg-emerald-500/25 text-emerald-950 dark:text-emerald-100"
           : isFriend
-          ? "bg-amber-100 dark:bg-amber-950 text-amber-950 dark:text-amber-200"
-          : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100";
+          ? "bg-amber-500/25 text-amber-950 dark:text-amber-100"
+          : "text-slate-900 dark:text-white";
 
         return `
-          <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${thStyle}">
+          <th class="sticky-header glass-sticky-surface px-3 py-3 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${thStyle}">
             <div>${emp}</div>
-            ${isMe ? `<div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">YOU</div>` : ""}
-            ${isFriend ? `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-400">FRIEND</div>` : ""}
+            ${isMe ? `<div class="text-[10px] font-bold text-emerald-800 dark:text-emerald-300">YOU</div>` : ""}
+            ${isFriend ? `<div class="text-[10px] font-bold text-amber-800 dark:text-amber-300">FRIEND</div>` : ""}
           </th>
         `;
       }).join("");
@@ -1525,54 +1699,54 @@
           const isFriend = emp === friendName;
 
           let tdStyle = overlap
-            ? "bg-amber-50/35 dark:bg-amber-950/20 text-slate-800 dark:text-slate-100"
+            ? "bg-amber-400/18 dark:bg-amber-400/15 text-slate-900 dark:text-slate-100"
             : isSharedDayOff
-            ? "bg-emerald-50/45 dark:bg-emerald-950/25 text-slate-800 dark:text-slate-100"
-            : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100";
+            ? "bg-emerald-400/18 dark:bg-emerald-400/15 text-slate-900 dark:text-slate-100"
+            : "bg-transparent text-slate-900 dark:text-slate-100";
 
-          if (isMe && shift) tdStyle = "bg-emerald-50 dark:bg-emerald-950/60 font-semibold text-emerald-950 dark:text-emerald-100";
-          else if (isFriend && shift) tdStyle = "bg-amber-50 dark:bg-amber-950/50 font-semibold text-amber-950 dark:text-amber-100";
-          else if (isSharedDayOff && (isMe || isFriend)) tdStyle = "bg-emerald-50/75 dark:bg-emerald-950/45 font-medium text-emerald-900 dark:text-emerald-200";
-          else if (isMe) tdStyle = "bg-emerald-50/35 dark:bg-emerald-950/20";
-          else if (isFriend) tdStyle = "bg-amber-50/35 dark:bg-amber-950/20";
+          if (isMe && shift) tdStyle = "bg-emerald-500/22 dark:bg-emerald-400/22 font-semibold text-emerald-950 dark:text-emerald-100";
+          else if (isFriend && shift) tdStyle = "bg-amber-500/22 dark:bg-amber-400/22 font-semibold text-amber-950 dark:text-amber-100";
+          else if (isSharedDayOff && (isMe || isFriend)) tdStyle = "bg-emerald-500/26 dark:bg-emerald-400/24 font-medium text-emerald-950 dark:text-emerald-100";
+          else if (isMe) tdStyle = "bg-emerald-500/10 dark:bg-emerald-400/10";
+          else if (isFriend) tdStyle = "bg-amber-500/10 dark:bg-amber-400/10";
 
-          let content = `<span class="text-slate-300 dark:text-slate-600">—</span>`;
+          let content = `<span class="text-slate-400 dark:text-slate-500">—</span>`;
           if (shift) {
             if (shift.note) {
-              content = `<span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/70 text-amber-900 dark:text-amber-200 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
+              content = `<span class="px-2 py-0.5 rounded-lg glass-tint-amber text-amber-950 dark:text-amber-100 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
             } else {
-              content = `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 font-sans">${shift.hours}h</div>` : ""}`;
+              content = `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] text-slate-600 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
             }
           }
 
           return `
-            <td class="px-2.5 py-2.5 text-center border-b border-r border-slate-200/80 dark:border-slate-800 whitespace-nowrap text-xs font-mono ${tdStyle}">
+            <td class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle}">
               ${content}
             </td>
           `;
         }).join("");
 
-        const stickyDayCellBg = overlap
-          ? "bg-amber-50 dark:bg-amber-950/70"
+        const stickyDayCellTint = overlap
+          ? "bg-amber-500/22 dark:bg-amber-400/20"
           : isSharedDayOff
-          ? "bg-emerald-50 dark:bg-emerald-950/70"
-          : "bg-slate-50 dark:bg-slate-800/95";
+          ? "bg-emerald-500/22 dark:bg-emerald-400/20"
+          : "";
 
         return `
           <tr>
-            <td class="sticky-col px-3 py-2.5 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${stickyDayCellBg}">
+            <td class="sticky-col glass-sticky-surface px-3 py-2.5 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${stickyDayCellTint}">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
-                  ${cleanTag ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${cleanTag}</span>` : ""}
+                  ${cleanTag ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-pill-neutral text-slate-700 dark:text-slate-200">${cleanTag}</span>` : ""}
                 </div>
-                <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${minutesToDuration(dayStoreMins)}h</span>
+                <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</span>
               </div>
               ${
                 overlap
-                  ? `<div class="text-[10px] font-semibold text-amber-800 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
+                  ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
                   : isSharedDayOff
-                  ? `<div class="text-[10px] font-semibold text-emerald-800 dark:text-emerald-300 mt-0.5">🏖️ Both off</div>`
+                  ? `<div class="text-[10px] font-bold text-emerald-900 dark:text-emerald-300 mt-0.5">🏖️ Both off</div>`
                   : ""
               }
             </td>
@@ -1582,18 +1756,18 @@
       }).join("");
 
       const totalCells = visibleEmployees.map(emp => `
-        <td class="px-3 py-2.5 text-center text-xs font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-700">
+        <td class="glass-sticky-surface px-3 py-2.5 text-center text-xs font-bold font-mono text-slate-900 dark:text-white border-r border-white/35 dark:border-white/15">
           ${weekTotals[emp]}
         </td>
       `).join("");
 
       container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="liquid-glass rounded-3xl overflow-hidden">
           <div class="overflow-x-auto max-h-[72vh]">
             <table class="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th class="sticky-corner px-3 py-3 text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                  <th class="sticky-corner glass-sticky-surface px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
                     Date / Store Hrs
                   </th>
                   ${headerCells}
@@ -1604,7 +1778,7 @@
               </tbody>
               <tfoot>
                 <tr>
-                  <td class="sticky-col px-3 py-2.5 text-xs font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-r border-slate-200 dark:border-slate-700">
+                  <td class="sticky-col glass-sticky-surface px-3 py-2.5 text-xs font-bold uppercase text-slate-900 dark:text-white border-r border-white/35 dark:border-white/15">
                     Week Total (${minutesToDuration(totalWeekStoreMins)}h)
                   </td>
                   ${totalCells}
@@ -1624,13 +1798,13 @@
         if (state.loadError) {
           const badge = document.getElementById("dataSourceBadge");
           const dot = document.getElementById("dataSourceDot");
-          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800";
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-900 dark:text-rose-200 border border-rose-400/50 backdrop-blur-md";
           dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500";
           document.getElementById("dataSourceText").textContent = "schedule.xlsx unavailable";
 
           container.innerHTML = `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-800/70 p-8 text-center shadow-sm max-w-lg mx-auto">
-              <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 mb-3">
+            <div class="liquid-glass rounded-3xl p-8 text-center max-w-lg mx-auto">
+              <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-700 dark:text-rose-300 mb-3">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
@@ -1638,8 +1812,8 @@
                 </svg>
               </div>
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Could not load schedule.xlsx</h2>
-              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5">${state.loadError}</p>
-              <p class="text-xs text-slate-400 dark:text-slate-500 mt-2">Ensure <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">schedule.xlsx</code> is placed in the same directory as <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">index.html</code>.</p>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5">${state.loadError}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Ensure <code class="font-mono glass-pill-neutral px-1.5 py-0.5 rounded">schedule.xlsx</code> is placed in the same directory as <code class="font-mono glass-pill-neutral px-1.5 py-0.5 rounded">index.html</code>.</p>
             </div>
           `;
         }
@@ -1793,4 +1967,3 @@
   </script>
 </body>
 </html>
-```
