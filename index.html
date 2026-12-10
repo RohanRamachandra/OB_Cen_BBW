@@ -280,316 +280,92 @@
       background-color: rgba(14, 26, 46, 0.94);
     }
 
-    /* Print Rules: Supports both "Print in Theme" and Clean High-Contrast Sheet */
-    @page {
-      size: A4 landscape;
-      margin: 10mm;
+    /* Dedicated Print / PDF Export Styles */
+    #printOutputRoot {
+      display: none;
     }
 
     @media print {
-      .no-print {
-        display: none !important;
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
       }
 
-      body {
-        padding: 0 !important;
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
         margin: 0 !important;
-        min-height: auto !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
-      body.print-clean-sheet {
-        background: #ffffff !important;
-        color: #0f172a !important;
-      }
-
-      body.print-clean-sheet #bg-stage,
-      body.print-clean-sheet #bg-scrim {
+      #bg-stage, #bg-scrim, #appShell, #toast, #pdfModal {
         display: none !important;
       }
 
-      body.print-clean-sheet .liquid-panel,
-      body.print-clean-sheet .liquid-card,
-      body.print-clean-sheet .shift-row-item,
-      body.print-clean-sheet .matrix-table th,
-      body.print-clean-sheet .matrix-table td {
-        background: #ffffff !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        box-shadow: none !important;
+      #printOutputRoot {
+        display: block !important;
+        width: 100%;
+      }
+
+      .print-week-block {
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 16px;
+      }
+      .print-week-block:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9px;
+      }
+      .print-table th,
+      .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 4px 5px;
+        text-align: center;
+      }
+      .print-table th {
+        background-color: #f1f5f9 !important;
+        font-weight: 700;
         color: #0f172a !important;
-        border-color: #cbd5e1 !important;
       }
-
-      body.print-clean-sheet .matrix-row-shared td {
-        background: #fef3c7 !important;
+      .print-table td.print-day-col {
+        text-align: left;
+        background-color: #f8fafc !important;
+        font-weight: 600;
+        white-space: nowrap;
       }
-
-      body.print-clean-sheet .matrix-row-holiday td,
-      body.print-clean-sheet .matrix-col-me {
-        background: #dcfce7 !important;
+      .print-table tr.print-total-row td {
+        background-color: #f1f5f9 !important;
+        font-weight: 700;
       }
-
-      body.print-themed-glass {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+      .print-highlight-me {
+        background-color: #d1fae5 !important;
+        color: #065f46 !important;
+        font-weight: 700;
       }
-
-      body.print-themed-glass #bg-stage,
-      body.print-themed-glass #bg-scrim {
-        position: fixed !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+      .print-highlight-friend {
+        background-color: #fef3c7 !important;
+        color: #92400e !important;
+        font-weight: 700;
       }
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-blue-500 selection:text-white">
+<body class="text-slate-900 dark:text-slate-100 min-h-screen selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- Mobile-Locked Full-Bleed Wallpaper Stage & Scrim -->
   <div id="bg-stage" aria-hidden="true"></div>
   <div id="bg-scrim" aria-hidden="true"></div>
 
-  <!-- Sticky Glass Top Header -->
-  <header class="sticky top-0 z-30 liquid-panel border-x-0 border-t-0 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <!-- Royal Blue Bath & Body Works Stacked Store Mark -->
-        <div class="w-11 h-11 rounded-xl overflow-hidden shadow-md shrink-0 bg-[#005699] border border-white/25 flex items-center justify-center" title="Bath &amp; Body Works, Oberhausen">
-          <svg viewBox="0 0 64 64" class="w-full h-full" role="img" aria-label="Bath and Body Works logo">
-            <rect width="64" height="64" fill="#005699" />
-            <g fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="700" letter-spacing="-0.02em">
-              <text x="6.5" y="22.5" font-size="18.5">Bath</text>
-              <text x="5.5" y="39.5" font-size="15.2">&amp;Body</text>
-              <text x="6.5" y="56.5" font-size="17">Works</text>
-            </g>
-          </svg>
-        </div>
-
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-theme-primary truncate">
-              Bath and Body Works, Oberhausen
-            </h1>
-            <span id="live-status-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span id="live-status-text">Live. last updated today</span>
-            </span>
-          </div>
-          <p class="text-xs text-theme-secondary mt-0.5">
-            Managed by Asmaa
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <!-- Light / Dark Glass Theme Toggle -->
-        <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" class="liquid-control inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer" title="Toggle glass appearance">
-          <span id="theme-icon">☀️</span>
-          <span id="theme-label">Light</span>
-        </button>
-
-        <!-- Export PDF / Print Menu Button -->
-        <button id="export-pdf-btn" type="button" onclick="openExportModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white shadow-sm border border-emerald-300/30 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8.414a2 2 0 00-.586-1.414l-4.414-4.414A2 2 0 0013.586 2H6a2 2 0 00-2 2v14a2 2 0 002 2z" />
-          </svg>
-          <span>Export PDF</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-    <!-- Week Navigation & View Switcher Bar -->
-    <section class="liquid-panel rounded-2xl p-4 sm:p-5 space-y-4 no-print">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <!-- University-style ISO Calendar Week Bar: [ < ] [ CW 50: 07.12 – 13.12.2026 v ] [ > ] -->
-        <div class="flex items-center gap-2 w-full md:w-auto">
-          <button id="prev-week-btn" type="button" onclick="stepWeek(-1)" class="liquid-control w-10 h-10 rounded-xl flex items-center justify-center text-base font-semibold cursor-pointer shrink-0" title="Previous calendar week">
-            &lt;
-          </button>
-
-          <div class="relative flex-1 md:min-w-[270px]">
-            <select id="week-select" onchange="selectWeekById(this.value)" aria-label="Select Calendar Week" class="liquid-select w-full h-10 pl-3.5 pr-9 rounded-xl text-sm font-semibold appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400/60">
-              <!-- Populated dynamically -->
-            </select>
-            <svg class="w-4 h-4 text-theme-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-
-          <button id="next-week-btn" type="button" onclick="stepWeek(1)" class="liquid-control w-10 h-10 rounded-xl flex items-center justify-center text-base font-semibold cursor-pointer shrink-0" title="Next calendar week">
-            &gt;
-          </button>
-        </div>
-
-        <!-- Cards View vs Calendar View Toggle -->
-        <div class="inline-flex rounded-xl p-1 liquid-control self-start md:self-auto">
-          <button id="view-cards-btn" type="button" onclick="setViewMode('cards')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-            <span>Cards View</span>
-          </button>
-          <button id="view-calendar-btn" type="button" onclick="setViewMode('calendar')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span>Calendar View</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Solo-First Filter Row: My Name + Optional "+ Compare with friend" + Smart Filter Checkbox -->
-      <div class="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-        <div class="sm:col-span-5">
-          <label for="me-select" class="block text-[11px] font-bold uppercase tracking-wider text-theme-muted mb-1.5">
-            My Name
-          </label>
-          <div class="relative">
-            <select id="me-select" onchange="onMeChange(this.value)" class="liquid-select w-full h-11 pl-3.5 pr-9 rounded-xl text-sm font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400/60">
-              <option value="">— All Team Members —</option>
-            </select>
-            <svg class="w-4 h-4 text-theme-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-        </div>
-
-        <div id="friend-slot" class="sm:col-span-4">
-          <div id="add-friend-container">
-            <button id="add-friend-btn" type="button" onclick="enableFriendCompare()" class="liquid-control w-full h-11 px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
-              <span class="text-base leading-none font-bold text-amber-300">+</span>
-              <span>Compare with friend</span>
-            </button>
-          </div>
-
-          <div id="friend-select-container" class="hidden">
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="friend-select" class="block text-[11px] font-bold uppercase tracking-wider text-theme-muted">
-                Compare With (Friend)
-              </label>
-              <button type="button" onclick="disableFriendCompare()" class="text-[11px] font-semibold text-theme-muted hover:text-amber-300 cursor-pointer">
-                × Remove
-              </button>
-            </div>
-            <div class="relative">
-              <select id="friend-select" onchange="onFriendChange(this.value)" class="liquid-select w-full h-11 pl-3.5 pr-9 rounded-xl text-sm font-medium appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400/60">
-                <option value="">— None —</option>
-              </select>
-              <svg class="w-4 h-4 text-theme-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="sm:col-span-3">
-          <label id="only-filter-label" class="liquid-control h-11 px-3.5 rounded-xl flex items-center gap-2.5 text-sm font-medium cursor-pointer select-none">
-            <input id="only-selected-checkbox" type="checkbox" onchange="onOnlyFilterChange(this.checked)" class="w-4 h-4 rounded accent-blue-500 cursor-pointer" />
-            <span id="only-filter-text">Only Me</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Status Summary Pills Row (My Days/Hours, Friend Days/Hours, Shared Shifts, Shared Days Off) -->
-      <div id="status-summary-bar" class="flex flex-wrap items-center gap-2.5 pt-1">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-
-    <!-- Active Week Banner & Error/Status Message -->
-    <div id="week-banner" class="liquid-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-theme-primary" id="active-week-heading">CW 50</span>
-        <span class="text-theme-muted">•</span>
-        <span class="text-theme-secondary" id="active-week-dates">07.12 – 13.12.2026</span>
-      </div>
-      <div class="flex items-center gap-3 text-xs text-theme-muted">
-        <span id="store-weekly-hours-badge" class="font-semibold text-theme-secondary">Store Weekly Total: 0:00h</span>
-        <span id="roster-count-badge" class="hidden sm:inline">0 team members</span>
-      </div>
-    </div>
-
-    <div id="data-feedback-box" class="hidden liquid-panel rounded-2xl p-4 text-sm border-amber-400/50">
-      <p id="data-feedback-text" class="font-medium"></p>
-    </div>
-
-    <!-- Main Schedule Container (Cards View or Calendar View) -->
-    <section id="schedule-view-container">
-      <!-- Populated dynamically -->
-    </section>
-  </main>
-
-  <!-- Export PDF Modal (Full Week vs Single Day + Themed Date Picker + Print in Theme) -->
-  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm no-print">
-    <div class="liquid-panel w-full max-w-md rounded-2xl p-5 sm:p-6 space-y-5">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-theme-primary">Export Schedule PDF</h2>
-          <p class="text-xs text-theme-secondary mt-0.5">Choose full week or a single day, then print or save as PDF.</p>
-        </div>
-        <button type="button" onclick="closeExportModal()" class="liquid-control w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold cursor-pointer" aria-label="Close modal">
-          ×
-        </button>
-      </div>
-
-      <!-- Scope Selector: Full Week vs Single Day -->
-      <div class="space-y-2">
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-theme-muted">
-          Print Scope
-        </label>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="scope-week-btn" type="button" onclick="setExportScope('week')" class="liquid-control py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-center cursor-pointer border-blue-400/70">
-            📅 Full Week (7 Days)
-          </button>
-          <button id="scope-day-btn" type="button" onclick="setExportScope('day')" class="liquid-control py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-center cursor-pointer">
-            🗓️ Single Day
-          </button>
-        </div>
-      </div>
-
-      <!-- Themed Date Picker for Single Day Print -->
-      <div id="single-day-picker-wrap" class="hidden space-y-2">
-        <label for="export-single-date" class="block text-[11px] font-bold uppercase tracking-wider text-theme-muted">
-          Select Date to Print
-        </label>
-        <input id="export-single-date" type="date" onchange="onExportDateChange(this.value)" class="liquid-date w-full h-11 px-3.5 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
-        <p id="export-day-preview" class="text-xs text-theme-secondary"></p>
-      </div>
-
-      <!-- Format Selector (Cards vs Calendar) -->
-      <div class="space-y-2">
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-theme-muted">
-          Layout Style
-        </label>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="export-layout-cards-btn" type="button" onclick="setExportLayout('cards')" class="liquid-control py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
-            Cards View
-          </button>
-          <button id="export-layout-calendar-btn" type="button" onclick="setExportLayout('calendar')" class="liquid-control py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
-            Calendar View
-          </button>
-        </div>
-      </div>
-
-      <!-- Print in Theme Option -->
-      <label class="liquid-control p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer select-none">
-        <div>
-          <div class="text-sm font-semibold text-theme-primary">Print in Theme</div>
-          <div class="text-[11px] text-theme-muted">Keep the active Liquid Glass theme &amp; colors on the printed page</div>
-        </div>
-        <input id="print-in-theme-checkbox" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
-      </label>
-
-      <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button type="button" onclick="closeExportModal()" class="liquid-control px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
-          Cancel
-        </button>
-        <button type="button" onclick="executePrintExport()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer">
-          Print / Save PDF
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- Main Interactive App Shell (hidden during PDF print) -->
+  <div id="appShell" class="relative z-10">
 
     <!-- Top Liquid Glass Navigation Header -->
     <header class="sticky top-0 z-40 liquid-glass-header transition-colors">
