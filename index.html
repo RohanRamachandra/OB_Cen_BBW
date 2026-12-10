@@ -275,9 +275,11 @@
     /* Solid-enough opaque sticky headers/columns inside the glass table wrapper (no nested blur) */
     .sticky-cell-surface {
       background-color: rgba(244, 249, 255, 0.94);
+      color: #0f172a;
     }
     html.dark .sticky-cell-surface {
       background-color: rgba(14, 26, 46, 0.94);
+      color: #f8fafc;
     }
 
     /* Native Date Input theming */
@@ -299,47 +301,31 @@
     }
 
     /* Print in Theme: Keep the Liquid Glass theme */
-    html.print-themed-glass body {
-      background: #071327 !important;
-      color: #f8fafc !important;
+    html.print-themed-glass #appShell,
+    html.print-themed-glass #toast,
+    html.print-themed-glass #pdfModal {
+      display: none !important;
     }
-    html.print-themed-glass body #bg-stage,
-    html.print-themed-glass body #bg-scrim {
-      position: fixed !important;
+    
+    /* Fix for sticky columns in print theme: ensure readable background/text */
+    html.print-themed-glass .sticky-cell-surface {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    html.print-themed-glass .sticky-col, 
+    html.print-themed-glass .sticky-corner {
+      background-color: #f8fafc !important;
     }
 
     /* Print Clean Sheet: High contrast white background */
-    html.print-clean-sheet body {
-      background: #ffffff !important;
-      color: #0f172a !important;
-    }
-    html.print-clean-sheet body #bg-stage,
-    html.print-clean-sheet body #bg-scrim {
+    html.print-clean-sheet #appShell,
+    html.print-clean-sheet #toast,
+    html.print-clean-sheet #pdfModal {
       display: none !important;
     }
-    html.print-clean-sheet body .liquid-glass,
-    html.print-clean-sheet body .glass-subcontrol,
-    html.print-clean-sheet body .glass-subpill,
-    html.print-clean-sheet body .subtint-emerald,
-    html.print-clean-sheet body .subtint-amber {
-      background: #ffffff !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      box-shadow: none !important;
+    html.print-clean-sheet .sticky-cell-surface {
+      background-color: #ffffff !important;
       color: #0f172a !important;
-      border-color: #cbd5e1 !important;
-    }
-    html.print-clean-sheet body .card-accent-me {
-      background: #dcfce7 !important;
-      border-color: #059669 !important;
-    }
-    html.print-clean-sheet body .card-accent-shared-shift {
-      background: #fef3c7 !important;
-      border-color: #d97706 !important;
-    }
-    html.print-clean-sheet body .card-accent-shared-off {
-      background: #dcfce7 !important;
-      border-color: #059669 !important;
     }
 
     @media print {
@@ -353,25 +339,12 @@
         print-color-adjust: exact !important;
       }
 
-      html.print-themed-glass {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
       html.print-themed-glass body {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        background: #ffffff !important; /* Force white for print to ensure readability of glass elements if they break */
       }
 
       /* Hide interactive app shell when printing */
-      html.print-themed-glass #appShell,
-      html.print-themed-glass #toast,
-      html.print-themed-glass #pdfModal {
-        display: none !important;
-      }
-
-      html.print-clean-sheet #appShell,
-      html.print-clean-sheet #toast,
-      html.print-clean-sheet #pdfModal {
+      .no-print {
         display: none !important;
       }
 
@@ -411,6 +384,7 @@
         background-color: #f8fafc !important;
         font-weight: 600;
         white-space: nowrap;
+        color: #0f172a !important;
       }
       .print-table tr.print-total-row td {
         background-color: #f1f5f9 !important;
@@ -438,6 +412,8 @@
         border-radius: 8px;
         padding: 10px;
         break-inside: avoid;
+        background: #fff;
+        color: #0f172a;
       }
       .print-card-item h3 {
         font-size: 12px;
@@ -469,7 +445,7 @@
   <div id="appShell" class="relative z-10">
 
     <!-- Top Liquid Glass Navigation Header -->
-    <header class="sticky top-0 z-40 liquid-glass-header transition-colors">
+    <header class="sticky top-0 z-40 liquid-glass-header transition-colors no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Store Branding & Live Status -->
         <div class="flex items-center gap-3">
@@ -540,7 +516,7 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
       <!-- Liquid Glass Control Panel: University-Style Week Navigator, View Toggle & Filters -->
-      <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
+      <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4 no-print">
         <!-- Top Row: University-Style ISO Week Navigator & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <!-- University-Style Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] -->
@@ -695,7 +671,7 @@
   </div>
 
   <!-- Liquid Glass Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 no-print">
     <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
       <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
       <span id="toastText">Ready</span>
@@ -703,7 +679,7 @@
   </div>
 
   <!-- Export PDF Liquid Glass Modal (Merged with Date Picker & Theme Print) -->
-  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
     <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-5">
       <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
         <div>
@@ -720,15 +696,33 @@
 
       <div class="space-y-4 text-sm">
         
-        <!-- 1. Print Scope: Full Week Range OR Single Day Date Picker -->
+        <!-- 1. Print Scope: Single Week, Week Range, or Single Day -->
         <div class="space-y-2.5">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Print Scope</label>
-          <div class="space-y-2">
-            <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
-              <input type="radio" name="pdfScope" value="range" checked class="mt-0.5 text-[#005699] focus:ring-sky-400" id="scopeRangeRadio" />
-              <div class="w-full space-y-2">
-                <div class="font-semibold text-slate-900 dark:text-white">Week Range (All Days)</div>
-                <div id="pdfRangeSelectors" class="grid grid-cols-2 gap-2 pt-1 transition">
+          
+          <div class="grid grid-cols-3 gap-2 mb-2">
+             <button id="scopeBtnSingleWeek" type="button" class="text-xs py-2 rounded-lg glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+               Single Week
+             </button>
+             <button id="scopeBtnRange" type="button" class="text-xs py-2 rounded-lg glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+               Range
+             </button>
+             <button id="scopeBtnSingleDay" type="button" class="text-xs py-2 rounded-lg glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+               Single Day
+             </button>
+          </div>
+
+          <!-- Content Area for Scope -->
+          <div id="scopeContentArea" class="space-y-2">
+             <!-- Default: Single Week -->
+             <div id="scopeSingleWeekContent" class="hidden">
+                <div class="text-xs text-slate-600 dark:text-slate-300">
+                  Prints the currently selected week in the main navigation.
+                </div>
+             </div>
+
+             <div id="scopeRangeContent" class="hidden">
+               <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From</label>
                     <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
@@ -737,20 +731,17 @@
                     <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To</label>
                     <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
                   </div>
-                </div>
-              </div>
-            </label>
+               </div>
+             </div>
 
-            <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
-              <input type="radio" name="pdfScope" value="singleDay" class="mt-0.5 text-[#005699] focus:ring-sky-400" id="scopeSingleDayRadio" />
-              <div class="w-full space-y-2">
-                <div class="font-semibold text-slate-900 dark:text-white">Single Day (Date Picker)</div>
-                <div id="singleDayPickerWrap" class="hidden space-y-1 opacity-60 transition">
-                  <input type="date" id="exportSingleDate" class="glass-date w-full px-3 py-2 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
-                  <p id="exportDayPreview" class="text-[10px] text-slate-600 dark:text-slate-400"></p>
+             <div id="scopeSingleDayContent" class="hidden">
+                <div class="space-y-2">
+                   <div class="text-xs text-slate-600 dark:text-slate-300">Select a date from the active week:</div>
+                   <select id="pdfDaySelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
+                      <!-- Populated dynamically -->
+                   </select>
                 </div>
-              </div>
-            </label>
+             </div>
           </div>
         </div>
 
@@ -758,10 +749,10 @@
         <div class="space-y-2">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Layout Style</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="exportLayoutCardsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent">
+            <button id="exportLayoutCardsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
               📄 Cards View
             </button>
-            <button id="exportLayoutCalendarBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent">
+            <button id="exportLayoutCalendarBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
               📅 Calendar View
             </button>
           </div>
@@ -880,9 +871,9 @@
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       sourceLabel: "Connecting to schedule.xlsx…",
       // Export State
-      exportScope: 'range', // 'range' | 'singleDay'
+      exportScope: 'singleWeek', // 'singleWeek' | 'range' | 'singleDay'
       exportLayout: 'calendar', // 'cards' | 'calendar'
-      exportSingleDateISO: '',
+      exportSingleDayIndex: 0, // Index in the selected week's days array
       printInTheme: true
     };
 
@@ -957,10 +948,6 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    /**
-     * Retail break deduction fallback when Excel cached formula value is absent:
-     * Deducts 30 mins if shift > 6h (360 mins), and 45 mins if shift > 9h (540 mins)
-     */
     function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
       const s = timeToMinutes(startStr);
       const e = timeToMinutes(endStr);
@@ -1334,19 +1321,17 @@
         .map((w, idx) => `<option value="${idx}" ${idx === weeks.length - 1 ? "selected" : ""}>${w.label}</option>`)
         .join("");
 
-      // Initialize Single Day Date Picker
-      const dateInput = document.getElementById("exportSingleDate");
-      const previewEl = document.getElementById("exportDayPreview");
-      
-      // Default to current week's first day if not set
-      if (!state.exportSingleDateISO || !currentWeek.days.some(d => d.date === state.exportSingleDateISO)) {
-        state.exportSingleDateISO = currentWeek.days[0].date;
-      }
-      dateInput.value = state.exportSingleDateISO;
-      updateExportDayPreview(currentWeek);
+      // Initialize Single Day Select (Dropdown of days in current week)
+      const daySelect = document.getElementById("pdfDaySelect");
+      daySelect.innerHTML = currentWeek.days.map((d, idx) => {
+          return `<option value="${idx}" ${idx === 0 ? "selected" : ""}>${d.dayName} (${d.date})</option>`;
+      }).join("");
 
       // Initialize Layout Buttons
       setExportLayout(state.exportLayout);
+
+      // Set default scope
+      setExportScope('singleWeek');
 
       // Initialize Filter
       const hasSelection = Boolean(state.myName || state.friendName);
@@ -1370,22 +1355,33 @@
       modal.classList.add("flex");
     }
 
-    function updateExportDayPreview(activeWeek) {
-      const previewEl = document.getElementById("exportDayPreview");
-      const iso = state.exportSingleDateISO;
-      if (!activeWeek) return;
-      const day = activeWeek.days.find(d => d.date === iso);
-      if (day) {
-        previewEl.textContent = `Selected: ${day.dayName}, ${day.date}`;
-      } else {
-        previewEl.textContent = `Selected: ${iso} (Not in active week)`;
-      }
-    }
+    function setExportScope(scope) {
+        state.exportScope = scope;
+        
+        // Update Button Styles
+        const btnSingle = document.getElementById("scopeBtnSingleWeek");
+        const btnRange = document.getElementById("scopeBtnRange");
+        const btnDay = document.getElementById("scopeBtnSingleDay");
+        
+        const activeCls = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
+        const inactiveCls = "border-transparent text-slate-700 dark:text-slate-200";
 
-    function closePdfExportModal() {
-      const modal = document.getElementById("pdfModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+        btnSingle.className = `text-xs py-2 rounded-lg glass-subcontrol font-semibold transition ${scope === 'singleWeek' ? activeCls : inactiveCls}`;
+        btnRange.className = `text-xs py-2 rounded-lg glass-subcontrol font-semibold transition ${scope === 'range' ? activeCls : inactiveCls}`;
+        btnDay.className = `text-xs py-2 rounded-lg glass-subcontrol font-semibold transition ${scope === 'singleDay' ? activeCls : inactiveCls}`;
+
+        // Toggle Content Visibility
+        document.getElementById("scopeSingleWeekContent").classList.add("hidden");
+        document.getElementById("scopeRangeContent").classList.add("hidden");
+        document.getElementById("scopeSingleDayContent").classList.add("hidden");
+
+        if (scope === 'singleWeek') {
+            document.getElementById("scopeSingleWeekContent").classList.remove("hidden");
+        } else if (scope === 'range') {
+            document.getElementById("scopeRangeContent").classList.remove("hidden");
+        } else if (scope === 'singleDay') {
+            document.getElementById("scopeSingleDayContent").classList.remove("hidden");
+        }
     }
 
     function setExportLayout(layout) {
@@ -1400,31 +1396,44 @@
       calBtn.className = `px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === 'calendar' ? activeStyle : inactiveStyle}`;
     }
 
+    function closePdfExportModal() {
+      const modal = document.getElementById("pdfModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
     function executePdfExport() {
       if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
       
-      const scopeRadio = document.querySelector('input[name="pdfScope"]:checked');
-      state.exportScope = scopeRadio ? scopeRadio.value : 'range';
+      const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
       state.printInTheme = document.getElementById("printInThemeCheckbox").checked;
 
-      const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
-
       let selectedWeeks = [];
-      let singleDayISO = null;
+      let singleDayFilter = null;
 
-      if (state.exportScope === "range") {
+      if (state.exportScope === "singleWeek") {
+          // Just print the currently active week in the main UI
+          selectedWeeks = [weeks[state.selectedWeekIndex] || weeks[0]];
+      } else if (state.exportScope === "range") {
         const fromIdx = Number(document.getElementById("pdfFromSelect").value);
         const toIdx = Number(document.getElementById("pdfToSelect").value);
         const startIdx = Math.min(fromIdx, toIdx);
         const endIdx = Math.max(fromIdx, toIdx);
         selectedWeeks = weeks.slice(startIdx, endIdx + 1);
       } else if (state.exportScope === "singleDay") {
-        singleDayISO = document.getElementById("exportSingleDate").value;
-        // Find the week containing this date
-        const targetWeekIdx = weeks.findIndex(w => w.days.some(d => d.date === singleDayISO));
-        if (targetWeekIdx !== -1) {
-            selectedWeeks = [weeks[targetWeekIdx]];
+        // Find the week containing the selected day
+        // We are using the day from the CURRENTLY ACTIVE WEEK in the main UI for simplicity 
+        // unless we wanted to add a separate week picker for single day, but the user asked for simple options.
+        // The "Single Day" option usually implies picking a day from the context of the current view or a specific date.
+        // Here we assume the day is picked from the active week via the dropdown in the modal.
+        
+        const activeWeek = weeks[state.selectedWeekIndex] || weeks[0];
+        const dayIdx = Number(document.getElementById("pdfDaySelect").value) || 0;
+        
+        if (activeWeek && activeWeek.days[dayIdx]) {
+            singleDayFilter = activeWeek.days[dayIdx].date;
+            selectedWeeks = [activeWeek];
         }
       }
 
@@ -1442,16 +1451,17 @@
           ? weekEmployees.filter(e => e === state.myName || e === state.friendName)
           : weekEmployees;
 
-        const weekTotals = {};
-        exportEmployees.forEach(e => (weekTotals[e] = 0));
+        // If singleDayFilter is active, filter the days
+        const daysToRender = singleDayFilter 
+            ? week.days.filter(d => d.date === singleDayFilter) 
+            : week.days;
 
-        // Filter days if single day export
-        const daysToRender = singleDayISO ? week.days.filter(d => d.date === singleDayISO) : week.days;
+        if (daysToRender.length === 0) return ""; // Skip if no matching day
 
         if (state.exportLayout === 'cards') {
-            return generatePrintCards(week, daysToRender, exportEmployees, applyFilter);
+            return generatePrintCards(week, daysToRender, exportEmployees, applyFilter, singleDayFilter);
         } else {
-            return generatePrintTable(week, daysToRender, exportEmployees, weekTotals, applyFilter);
+            return generatePrintTable(week, daysToRender, exportEmployees, applyFilter, singleDayFilter);
         }
       }).join("");
 
@@ -1475,7 +1485,10 @@
       }, 150);
     }
 
-    function generatePrintTable(week, daysToRender, exportEmployees, weekTotals, applyFilter) {
+    function generatePrintTable(week, daysToRender, exportEmployees, applyFilter, singleDayFilter) {
+        const weekTotals = {};
+        exportEmployees.forEach(e => (weekTotals[e] = 0));
+
         const rowsHtml = daysToRender.map(day => {
           let dayStoreMins = 0;
           week.employees.forEach(emp => {
@@ -1498,6 +1511,12 @@
           }).join("");
 
           const cleanTag = cleanDayTag(day.tag);
+          // If single day, hide the total row logic or keep it consistent? 
+          // Standard is to keep week totals even if printing 1 day? 
+          // Usually printing 1 day just prints that day row.
+          // Let's adjust: if singleDayFilter is active, we probably don't need "Week Total" row unless it's the whole week.
+          // But for simplicity and consistency with "Table", we'll show totals if it's the full week.
+          
           return `
             <tr>
               <td class="print-day-col">
@@ -1510,20 +1529,44 @@
           `;
         }).join("");
 
-        let grandStoreMins = 0;
-        daysToRender.forEach(d => {
-          week.employees.forEach(emp => {
-            if (d.shifts[emp]) grandStoreMins += getShiftMinutes(d.shifts[emp]);
-          });
-        });
+        // Calculate grand total for the week (or just the day if filtering?)
+        // If we are printing a single day, "Week Total" is misleading. 
+        // Let's only show "Week Total" if we are printing the full week (no singleDayFilter).
+        let totalRowHtml = "";
+        if (!singleDayFilter) {
+             let grandStoreMins = 0;
+             week.employees.forEach(emp => {
+               if (week.days.find(d => d.shifts[emp])) {
+                 // Recalculate for full week
+               }
+             });
+             // Simpler: sum up the dayStoreMins we just calculated? No, that's per day.
+             // Let's recalculate for full week if !singleDayFilter
+             let fullWeekMins = 0;
+             week.days.forEach(d => {
+                 week.employees.forEach(emp => {
+                     if (d.shifts[emp]) fullWeekMins += getShiftMinutes(d.shifts[emp]);
+                 });
+             });
 
-        const totalRowHtml = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp] || 0)}</td>`).join("");
+             const totalCells = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp] || 0)}</td>`).join("");
+             
+             totalRowHtml = `
+                <tr class="print-total-row">
+                  <td style="text-align:left;">Week Total</td>
+                  <td>${minutesToDuration(fullWeekMins)}</td>
+                  ${totalCells}
+                </tr>
+             `;
+        }
+
+        const titleSuffix = singleDayFilter ? `• ${daysToRender[0].dayName}` : week.label;
 
         return `
           <div class="print-week-block">
             <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-              <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
-              <div style="font-size:10px;color:#475569;">Managed by Asmaa • Total Store Hours: ${minutesToDuration(grandStoreMins)}h</div>
+              <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${titleSuffix}</div>
+              <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
             </div>
             <table class="print-table">
               <thead>
@@ -1535,18 +1578,14 @@
               </thead>
               <tbody>
                 ${rowsHtml}
-                <tr class="print-total-row">
-                  <td style="text-align:left;">Week Total</td>
-                  <td>${minutesToDuration(grandStoreMins)}</td>
-                  ${totalRowHtml}
-                </tr>
+                ${totalRowHtml}
               </tbody>
             </table>
           </div>
         `;
     }
 
-    function generatePrintCards(week, daysToRender, exportEmployees, applyFilter) {
+    function generatePrintCards(week, daysToRender, exportEmployees, applyFilter, singleDayFilter) {
         const cardsHtml = daysToRender.map(day => {
             const myShift = state.myName ? day.shifts[state.myName] : null;
             const friendShift = state.friendName ? day.shifts[state.friendName] : null;
@@ -1583,10 +1622,12 @@
             `;
         }).join("");
 
+        const titleSuffix = singleDayFilter ? `• ${daysToRender[0].dayName}` : week.label;
+
         return `
             <div class="print-week-block">
                 <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-                    <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+                    <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${titleSuffix}</div>
                     <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
                 </div>
                 <div class="print-card-list">
@@ -2235,34 +2276,10 @@
       document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
 
-      // Scope Radio Buttons
-      document.querySelectorAll('input[name="pdfScope"]').forEach(radio => {
-        radio.addEventListener("change", e => {
-            const rangeBox = document.getElementById("pdfRangeSelectors");
-            const singleDayBox = document.getElementById("singleDayPickerWrap");
-            const dateInput = document.getElementById("exportSingleDate");
-            
-            if (e.target.value === "range") {
-                rangeBox.classList.remove("opacity-60", "pointer-events-none");
-                rangeBox.classList.add("opacity-100");
-                singleDayBox.classList.add("hidden", "opacity-60", "pointer-events-none");
-            } else {
-                rangeBox.classList.add("opacity-60", "pointer-events-none");
-                singleDayBox.classList.remove("hidden");
-                singleDayBox.classList.remove("opacity-60", "pointer-events-none");
-                
-                // Sync date picker with active week
-                const activeWeek = state.scheduleData?.weeks[state.selectedWeekIndex];
-                if (activeWeek) {
-                    if (!dateInput.value || !activeWeek.days.some(d => d.date === dateInput.value)) {
-                        dateInput.value = activeWeek.days[0].date;
-                        state.exportSingleDateISO = activeWeek.days[0].date;
-                    }
-                    updateExportDayPreview(activeWeek);
-                }
-            }
-        });
-      });
+      // Scope Buttons
+      document.getElementById("scopeBtnSingleWeek").addEventListener("click", () => setExportScope('singleWeek'));
+      document.getElementById("scopeBtnRange").addEventListener("click", () => setExportScope('range'));
+      document.getElementById("scopeBtnSingleDay").addEventListener("click", () => setExportScope('singleDay'));
 
       // Layout Buttons
       document.getElementById("exportLayoutCardsBtn").addEventListener("click", () => setExportLayout('cards'));
