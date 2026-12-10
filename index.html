@@ -1,300 +1,283 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="antialiased">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Strict Search Engine & Crawler Prevention -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive" />
   <title>Bath and Body Works, Oberhausen — Shift Schedule</title>
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23005699'/%3E%3Cg fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif' font-weight='700' letter-spacing='-0.02em'%3E%3Ctext x='7' y='23' font-size='18'%3EBath%3C/text%3E%3Ctext x='6' y='40' font-size='15'%3E%26amp;Body%3C/text%3E%3Ctext x='7' y='57' font-size='17'%3EWorks%3C/text%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Browser Tab Favicon: Royal Blue (#005699) Stacked Bath & Body Works Logo -->
+  <link
+    id="app-favicon"
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23005699'/%3E%3Ctext x='18' y='37' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EBath%3C/text%3E%3Ctext x='18' y='60' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='26' font-weight='400' letter-spacing='-1'%3E%26amp;Body%3C/text%3E%3Ctext x='18' y='83' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EWorks%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-            }
-          }
-        }
-      }
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
     };
   </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- SheetJS for Client-Side Excel (.xlsx / .xls) Parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
   <style>
-    :root {
-      color-scheme: dark;
-      --glass-bg: rgba(11, 24, 48, 0.56);
-      --glass-bg-elevated: rgba(16, 34, 66, 0.64);
-      --glass-bg-subtle: rgba(255, 255, 255, 0.06);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --glass-border-strong: rgba(147, 197, 253, 0.34);
-      --glass-highlight: rgba(255, 255, 255, 0.18);
-      --glass-shadow: 0 12px 30px rgba(2, 8, 23, 0.42), inset 0 1px 0 var(--glass-highlight);
-      --glass-blur: blur(11px) saturate(145%);
-      --scrim-bg: radial-gradient(circle at 20% 12%, rgba(29, 78, 216, 0.24), rgba(6, 14, 30, 0.56) 62%, rgba(4, 10, 22, 0.72) 100%);
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent-green-border: rgba(16, 185, 129, 0.72);
-      --accent-green-bg: rgba(16, 185, 129, 0.16);
-      --accent-green-col: rgba(16, 185, 129, 0.12);
-      --accent-green-text: #6ee7b7;
-      --accent-orange-border: rgba(245, 158, 11, 0.76);
-      --accent-orange-bg: rgba(245, 158, 11, 0.17);
-      --accent-orange-col: rgba(245, 158, 11, 0.11);
-      --accent-orange-text: #fcd34d;
-    }
-
-    html.light-glass {
-      color-scheme: light;
-      --glass-bg: rgba(255, 255, 255, 0.62);
-      --glass-bg-elevated: rgba(255, 255, 255, 0.74);
-      --glass-bg-subtle: rgba(15, 23, 42, 0.045);
-      --glass-border: rgba(255, 255, 255, 0.68);
-      --glass-border-strong: rgba(37, 99, 235, 0.34);
-      --glass-highlight: rgba(255, 255, 255, 0.85);
-      --glass-shadow: 0 10px 26px rgba(15, 23, 42, 0.14), inset 0 1px 0 var(--glass-highlight);
-      --glass-blur: blur(11px) saturate(145%);
-      --scrim-bg: linear-gradient(180deg, rgba(239, 246, 255, 0.50) 0%, rgba(219, 234, 254, 0.62) 100%);
-      --text-primary: #0f172a;
-      --text-secondary: #1e293b;
-      --text-muted: #475569;
-      --accent-green-border: rgba(5, 150, 105, 0.72);
-      --accent-green-bg: rgba(16, 185, 129, 0.18);
-      --accent-green-col: rgba(16, 185, 129, 0.14);
-      --accent-green-text: #047857;
-      --accent-orange-border: rgba(217, 119, 6, 0.76);
-      --accent-orange-bg: rgba(245, 158, 11, 0.20);
-      --accent-orange-col: rgba(245, 158, 11, 0.14);
-      --accent-orange-text: #b45309;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
+    /* =====================================================================
+       1. MOBILE-LOCKED FULL-BLEED BACKGROUND & GLITCH-FREE LIQUID GLASS
+       ===================================================================== */
+    body {
+      background-color: #06213c;
+      min-height: 100vh;
       overflow-x: hidden;
-      color: var(--text-primary);
-      background-color: #071327;
     }
 
-    /* Locked mobile-safe full-bleed background stage (prevents mobile scroll jitter) */
+    /* GPU-Promoted Fixed Wallpaper Stage (prevents mobile URL-bar scroll jump) */
     #bg-stage {
       position: fixed;
-      inset: 0;
-      width: 100vw;
+      top: 0;
+      left: 0;
+      width: 100%;
       height: 100lvh;
+      min-height: 100vh;
+      background-color: #003a6b;
+      background-image:
+        url('./BBW_BG.webp'),
+        linear-gradient(135deg, #003a6b 0%, #005699 50%, #081c38 100%);
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
       z-index: -2;
-      pointer-events: none;
       transform: translate3d(0, 0, 0);
       will-change: transform;
-      background-color: #071327;
-      background-image:
-        linear-gradient(135deg, rgba(0, 86, 153, 0.45) 0%, rgba(15, 23, 42, 0.85) 100%),
-        url('./BBW_BG.webp');
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
+      pointer-events: none;
     }
 
+    /* Adaptive Contrast Scrim over Wallpaper */
     #bg-scrim {
       position: fixed;
-      inset: 0;
-      width: 100vw;
+      top: 0;
+      left: 0;
+      width: 100%;
       height: 100lvh;
+      min-height: 100vh;
       z-index: -1;
       pointer-events: none;
       transform: translate3d(0, 0, 0);
-      background: var(--scrim-bg);
+      background: radial-gradient(
+        circle at 50% 15%,
+        rgba(240, 248, 255, 0.28) 0%,
+        rgba(219, 237, 255, 0.48) 100%
+      );
+      transition: background 0.25s ease;
+    }
+    html.dark #bg-scrim {
+      background: radial-gradient(
+        circle at 50% 15%,
+        rgba(5, 15, 30, 0.48) 0%,
+        rgba(3, 10, 22, 0.76) 100%
+      );
     }
 
-    /* Liquid Glass Surfaces — no nested backdrop-filter on children to prevent GPU flicker */
-    .liquid-panel {
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      color: var(--text-primary);
+    /* Outer Liquid Glass Panels (ONLY outer surfaces use backdrop-filter) */
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 12px 34px rgba(0, 18, 42, 0.14);
+      isolation: isolate;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    html.dark .liquid-glass {
+      background: rgba(13, 25, 45, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 14px 36px rgba(0, 10, 26, 0.38);
     }
 
-    .liquid-card {
-      background: var(--glass-bg-elevated);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      color: var(--text-primary);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    /* Elevated Sticky Header Glass */
+    .liquid-glass-header {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.45),
+        0 8px 26px rgba(0, 18, 42, 0.12);
+    }
+    html.dark .liquid-glass-header {
+      background: rgba(10, 20, 38, 0.68);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 10px 30px rgba(0, 10, 24, 0.42);
     }
 
-    .liquid-card:hover {
-      border-color: var(--glass-border-strong);
-      transform: translateY(-1px);
+    /* Inner Controls & Rows: NO nested backdrop-filter to eliminate GPU compositing seams */
+    .glass-subcontrol {
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-subcontrol:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.80);
+      border-color: rgba(255, 255, 255, 0.95);
+    }
+    html.dark .glass-subcontrol {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html.dark .glass-subcontrol:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.30);
     }
 
-    .liquid-card.card-me-active {
-      border-color: var(--accent-green-border);
-      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.16), inset 0 1px 0 var(--glass-highlight);
-    }
-
-    .liquid-card.card-shared-shift {
-      border-color: var(--accent-orange-border);
-      background: linear-gradient(165deg, rgba(245, 158, 11, 0.15) 0%, var(--glass-bg-elevated) 55%);
-      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.18), inset 0 1px 0 var(--glass-highlight);
-    }
-
-    .liquid-card.card-shared-off {
-      border-color: var(--accent-green-border);
-      background: linear-gradient(165deg, rgba(16, 185, 129, 0.15) 0%, var(--glass-bg-elevated) 55%);
-      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.16), inset 0 1px 0 var(--glass-highlight);
-    }
-
-    .liquid-control {
-      background: var(--glass-bg-subtle);
-      border: 1px solid var(--glass-border);
-      color: var(--text-primary);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .liquid-control:hover {
-      background: rgba(255, 255, 255, 0.11);
-      border-color: var(--glass-border-strong);
-    }
-
-    html.light-glass .liquid-control:hover {
-      background: rgba(15, 23, 42, 0.08);
-    }
-
-    select.liquid-select {
-      background-color: rgba(10, 23, 46, 0.84);
-      border: 1px solid var(--glass-border);
-      color: #f8fafc;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    html.light-glass select.liquid-select {
-      background-color: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(15, 23, 42, 0.18);
-      color: #0f172a;
-    }
-
-    select.liquid-select option {
-      background-color: #0b1932;
-      color: #f8fafc;
-    }
-
-    html.light-glass select.liquid-select option {
+    /* Native Select Option Readability in Dark/Light */
+    select.glass-subcontrol option {
       background-color: #ffffff;
       color: #0f172a;
     }
-
-    input[type="date"].liquid-date {
-      background-color: rgba(10, 23, 46, 0.84);
-      border: 1px solid var(--glass-border);
+    html.dark select.glass-subcontrol option {
+      background-color: #0f1c30;
       color: #f8fafc;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    html.light-glass input[type="date"].liquid-date {
-      background-color: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(15, 23, 42, 0.18);
-      color: #0f172a;
+    /* Inner Neutral Pill (no nested backdrop-filter) */
+    .glass-subpill {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+    }
+    html.dark .glass-subpill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
-    .text-theme-primary { color: var(--text-primary); }
-    .text-theme-secondary { color: var(--text-secondary); }
-    .text-theme-muted { color: var(--text-muted); }
-
-    /* Calendar Matrix Table with Green ("Me") & Orange ("Shared") Accents */
-    .matrix-table th,
-    .matrix-table td {
-      border-color: rgba(148, 163, 184, 0.22);
+    /* Inner Semantic Row / Badge Tints (no nested backdrop-filter) */
+    .subtint-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+    }
+    html.dark .subtint-emerald {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.48);
     }
 
-    html.light-glass .matrix-table th,
-    html.light-glass .matrix-table td {
-      border-color: rgba(15, 23, 42, 0.14);
+    .subtint-amber {
+      background: rgba(245, 158, 11, 0.20);
+      border: 1px solid rgba(245, 158, 11, 0.62);
+    }
+    html.dark .subtint-amber {
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.52);
     }
 
-    .matrix-col-me {
-      background-color: var(--accent-green-col) !important;
-      box-shadow: inset 2px 0 0 var(--accent-green-border), inset -2px 0 0 var(--accent-green-border);
+    /* Outer Day Card Accent Borders & Glows */
+    .card-accent-me {
+      border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(167, 243, 208, 0.55),
+        0 10px 30px rgba(6, 78, 59, 0.18) !important;
+    }
+    html.dark .card-accent-me {
+      border: 1.5px solid rgba(52, 211, 153, 0.72) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(52, 211, 153, 0.30),
+        0 12px 32px rgba(2, 44, 34, 0.42) !important;
     }
 
-    .matrix-th-me {
-      background-color: rgba(16, 185, 129, 0.22) !important;
-      box-shadow: inset 2px 0 0 var(--accent-green-border), inset -2px 0 0 var(--accent-green-border), inset 0 2px 0 var(--accent-green-border);
+    .card-accent-shared-shift {
+      background: rgba(255, 251, 235, 0.72) !important;
+      border: 1.5px solid rgba(245, 158, 11, 0.85) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(253, 230, 138, 0.65),
+        0 10px 30px rgba(120, 53, 15, 0.20) !important;
+    }
+    html.dark .card-accent-shared-shift {
+      background: rgba(46, 30, 14, 0.64) !important;
+      border: 1.5px solid rgba(251, 191, 36, 0.78) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(251, 191, 36, 0.32),
+        0 12px 32px rgba(69, 26, 3, 0.44) !important;
     }
 
-    .matrix-total-me {
-      background-color: rgba(16, 185, 129, 0.24) !important;
-      box-shadow: inset 2px 0 0 var(--accent-green-border), inset -2px 0 0 var(--accent-green-border), inset 0 -2px 0 var(--accent-green-border);
-      color: var(--accent-green-text) !important;
+    .card-accent-shared-off {
+      background: rgba(236, 253, 245, 0.72) !important;
+      border: 1.5px solid rgba(16, 185, 129, 0.82) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(167, 243, 208, 0.65),
+        0 10px 30px rgba(6, 78, 59, 0.18) !important;
+    }
+    html.dark .card-accent-shared-off {
+      background: rgba(12, 42, 34, 0.64) !important;
+      border: 1.5px solid rgba(52, 211, 153, 0.75) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(52, 211, 153, 0.32),
+        0 12px 32px rgba(2, 44, 34, 0.42) !important;
     }
 
-    .matrix-col-friend {
-      background-color: rgba(59, 130, 246, 0.11) !important;
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    .matrix-row-shared td {
-      background-color: var(--accent-orange-bg) !important;
-      border-top-color: var(--accent-orange-border) !important;
-      border-bottom-color: var(--accent-orange-border) !important;
+    ::-webkit-scrollbar-track {
+      background: transparent;
     }
-
-    .matrix-row-shared td.matrix-col-me {
-      background-color: rgba(245, 158, 11, 0.24) !important;
-    }
-
-    .matrix-row-holiday td {
-      background-color: var(--accent-green-bg) !important;
-      border-top-color: var(--accent-green-border) !important;
-      border-bottom-color: var(--accent-green-border) !important;
-    }
-
-    /* Shift rows inside Cards View */
-    .shift-row-item {
-      background: var(--glass-bg-subtle);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-    }
-
-    html.light-glass .shift-row-item {
-      background: rgba(255, 255, 255, 0.45);
-      border: 1px solid rgba(15, 23, 42, 0.11);
-    }
-
-    .shift-row-me {
-      background: rgba(16, 185, 129, 0.22) !important;
-      border-color: var(--accent-green-border) !important;
-    }
-
-    .shift-row-friend {
-      background: rgba(59, 130, 246, 0.16) !important;
-      border-color: rgba(59, 130, 246, 0.55) !important;
-    }
-
-    .shift-row-shared {
-      background: rgba(245, 158, 11, 0.24) !important;
-      border-color: var(--accent-orange-border) !important;
-    }
-
-    .custom-scroll::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.25);
-      border-radius: 9999px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
+    ::-webkit-scrollbar-thumb {
       background: rgba(148, 163, 184, 0.45);
       border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.75);
+    }
+
+    /* Sticky Calendar Table Positioning */
+    .sticky-corner {
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 30;
+    }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+    }
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    /* Solid-enough opaque sticky headers/columns inside the glass table wrapper (no nested blur) */
+    .sticky-cell-surface {
+      background-color: rgba(244, 249, 255, 0.94);
+    }
+    html.dark .sticky-cell-surface {
+      background-color: rgba(14, 26, 46, 0.94);
     }
 
     /* Print Rules: Supports both "Print in Theme" and Clean High-Contrast Sheet */
@@ -608,971 +591,1459 @@
     </div>
   </div>
 
+    <!-- Top Liquid Glass Navigation Header -->
+    <header class="sticky top-0 z-40 liquid-glass-header transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Store Branding & Live Status -->
+        <div class="flex items-center gap-3">
+          <!-- Stacked Bath & Body Works Royal Blue SVG Logo -->
+          <div class="w-11 h-11 rounded-2xl bg-[#005699] border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden" aria-label="Bath & Body Works Logo">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <rect width="100" height="100" fill="#005699" />
+              <text x="18" y="37" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="-1">Bath</text>
+              <text x="18" y="60" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="-1">&amp;Body</text>
+              <text x="18" y="83" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="-1">Works</text>
+            </svg>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                Bath and Body Works, Oberhausen
+              </h1>
+              <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200">
+                <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="dataSourceText">Connecting to schedule.xlsx…</span>
+              </span>
+            </div>
+            <p class="text-xs font-medium text-slate-700 dark:text-slate-300">
+              Managed by Asmaa
+            </p>
+          </div>
+        </div>
+
+        <!-- Pro Mode Header Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Light / Dark Theme Selector Button -->
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span id="themeLabel">Dark</span>
+          </button>
+
+          <!-- Export PDF Button -->
+          <button id="openPdfModalBtn" type="button" disabled class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#005699] hover:bg-[#00447a] disabled:opacity-45 disabled:pointer-events-none text-white border border-white/35 shadow-md transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span>Export PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+      <!-- Liquid Glass Control Panel: University-Style Week Navigator, View Toggle & Filters -->
+      <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
+        <!-- Top Row: University-Style ISO Week Navigator & View Mode Switcher -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- University-Style Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] -->
+          <div class="flex items-center gap-1.5 w-full md:w-auto">
+            <button
+              id="prevWeekBtn"
+              type="button"
+              aria-label="Previous Calendar Week"
+              title="Previous Calendar Week"
+              disabled
+              class="p-2.5 rounded-xl glass-subcontrol text-slate-800 dark:text-slate-100 disabled:opacity-40 disabled:pointer-events-none shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            <div class="relative flex-1 md:min-w-[275px]">
+              <select
+                id="weekDropdown"
+                aria-label="Select Calendar Week"
+                disabled
+                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400 disabled:opacity-50 cursor-pointer"
+              >
+                <option value="">Loading weeks…</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-600 dark:text-slate-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
+            </div>
+
+            <button
+              id="nextWeekBtn"
+              type="button"
+              aria-label="Next Calendar Week"
+              title="Next Calendar Week"
+              disabled
+              class="p-2.5 rounded-xl glass-subcontrol text-slate-800 dark:text-slate-100 disabled:opacity-40 disabled:pointer-events-none shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- View Mode Switcher: Cards View / Calendar View -->
+          <div class="inline-flex p-1 rounded-2xl glass-subcontrol self-start md:self-auto shrink-0">
+            <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-white/20 text-slate-900 dark:text-white shadow-sm">
+              <svg class="w-3.5 h-3.5 text-[#005699] dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span>Cards View</span>
+            </button>
+            <button id="btnCalendarView" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white">
+              <svg class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>Calendar View</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Second Row: Solo-First My Name, Optional "+ Compare with friend" & Dynamic Solo/Pair Toggle -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/35 dark:border-white/15 items-end">
+          <!-- My Name -->
+          <div>
+            <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+              My Name
+            </label>
+            <select id="myNameSelect" disabled class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-50">
+              <option value="">— All Team Members —</option>
+            </select>
+          </div>
+
+          <!-- Compare With Friend (Solo-First Button OR Active Friend Selector) -->
+          <div>
+            <!-- Shown when in Solo Mode -->
+            <button
+              id="addFriendBtn"
+              type="button"
+              disabled
+              class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol border-dashed text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <svg class="w-4 h-4 text-amber-500 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <line x1="20" y1="8" x2="20" y2="14" />
+                <line x1="23" y1="11" x2="17" y2="11" />
+              </svg>
+              <span>+ Compare with friend</span>
+            </button>
+
+            <!-- Shown when Compare Mode is opened -->
+            <div id="friendSelectContainer" class="hidden">
+              <div class="flex items-center justify-between mb-1">
+                <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Compare With (Friend)
+                </label>
+                <button
+                  id="removeFriendBtn"
+                  type="button"
+                  title="Close friend comparison"
+                  class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition flex items-center gap-0.5"
+                >
+                  <span>× Remove</span>
+                </button>
+              </div>
+              <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <option value="">— None —</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Show Only Me / Only Me & Friend Toggle -->
+          <div class="flex flex-col justify-end">
+            <label id="onlySelectedWrap" class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl glass-subcontrol select-none opacity-50 pointer-events-none">
+              <input id="onlySelectedToggle" type="checkbox" disabled class="w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60 dark:border-white/30" />
+              <span id="onlySelectedLabel" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">Only Me</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Personal, Shared Shifts & Shared Days Off Status Banner -->
+        <div id="summaryBanner" class="hidden pt-3 border-t border-white/35 dark:border-white/15">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Active Week Schedule Display -->
+      <section id="scheduleContainer">
+        <!-- Loading / Error / Cards / Calendar View rendered here -->
+        <div class="liquid-glass rounded-3xl p-10 text-center">
+          <div class="inline-flex items-center justify-center w-11 h-11 rounded-full glass-subpill text-[#005699] dark:text-sky-300 mb-3 animate-spin">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-900 dark:text-white">Loading store schedule from schedule.xlsx…</p>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-1">Parsing active weeks and team rosters</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Liquid Glass Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
+      <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
+      <span id="toastText">Ready</span>
+    </div>
+  </div>
+
+  <!-- Export PDF Week Range Liquid Glass Modal -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Export Clean Schedule PDF</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Landscape A4 Calendar View • First names &amp; shift hours only</p>
+        </div>
+        <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <!-- Scope Options -->
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
+            <input type="radio" name="pdfScope" value="current" checked class="mt-0.5 text-[#005699] focus:ring-sky-400" />
+            <div>
+              <div class="font-semibold text-slate-900 dark:text-white">Current Week Only</div>
+              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-700 dark:text-slate-300">—</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
+            <input type="radio" name="pdfScope" value="range" class="mt-0.5 text-[#005699] focus:ring-sky-400" />
+            <div class="w-full space-y-2">
+              <div class="font-semibold text-slate-900 dark:text-white">Week Range</div>
+              <div id="pdfRangeSelectors" class="grid grid-cols-2 gap-2 pt-1 opacity-60 pointer-events-none transition">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From</label>
+                  <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To</label>
+                  <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                </div>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Filter Checkbox -->
+        <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl subtint-emerald cursor-pointer">
+          <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-white/60" />
+          <span id="pdfFilterLabel" class="text-xs font-semibold text-emerald-950 dark:text-emerald-100">
+            Only Me (uncheck for All Team)
+          </span>
+        </label>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
+        <button id="cancelPdfBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+          Cancel
+        </button>
+        <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
+          Generate &amp; Print PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Vector Print Container (Only visible during Print / Save as PDF) -->
+  <div id="printOutputRoot"></div>
+
   <script>
-    // =========================================================================
-    // STATE (Zero hardcoded demo rosters; dynamically populated from schedule.xlsx)
-    // =========================================================================
-    const state = {
-      weeks: [],
-      selectedWeekId: null,
-      viewMode: 'cards', // 'cards' | 'calendar'
-      me: '',
-      friendEnabled: false,
-      friend: '',
-      onlyFilter: false,
-      theme: 'dark', // 'dark' | 'light'
-      exportScope: 'week', // 'week' | 'day'
-      exportLayout: 'cards', // 'cards' | 'calendar'
-      exportSingleDateISO: ''
-    };
-
-    const DAY_NAMES_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const DAY_NAMES_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-    // =========================================================================
-    // THEME & APPEARANCE CONTROLS
-    // =========================================================================
-    function applyTheme(theme) {
-      state.theme = theme === 'light' ? 'light' : 'dark';
-      const root = document.documentElement;
-      const iconEl = document.getElementById('theme-icon');
-      const labelEl = document.getElementById('theme-label');
-
-      if (state.theme === 'light') {
-        root.classList.add('light-glass');
-        root.classList.remove('dark');
-        if (iconEl) iconEl.textContent = '🌙';
-        if (labelEl) labelEl.textContent = 'Dark';
-      } else {
-        root.classList.remove('light-glass');
-        root.classList.add('dark');
-        if (iconEl) iconEl.textContent = '☀️';
-        if (labelEl) labelEl.textContent = 'Light';
-      }
-      try {
-        localStorage.setItem('bbw_oberhausen_theme', state.theme);
-      } catch (_) {}
+    /*************************************************************************
+     * 1. ISO CALENDAR WEEK UTILITIES & TIMESTAMP FORMATTERS
+     *************************************************************************/
+    function parseDotDate(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return null;
+      const parts = dateStr.trim().split(".");
+      if (parts.length < 3) return null;
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10);
+      let year = parseInt(parts[2], 10);
+      if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+      if (year < 100) year += 2000;
+      return new Date(Date.UTC(year, month - 1, day));
     }
 
-    function toggleTheme() {
-      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-    }
-
-    // =========================================================================
-    // TIME & FORMULA PARSING HELPERS (Formula-ready Excel reader)
-    // =========================================================================
-    function pad2(n) {
-      return String(Math.floor(Math.abs(n))).padStart(2, '0');
-    }
-
-    function formatMinutesToHM(totalMinutes) {
-      const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      return `${h}:${pad2(m)}h`;
-    }
-
-    function formatMinutesToCompactHM(totalMinutes) {
-      const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      return m === 0 ? `${h}h` : `${h}:${pad2(m)}h`;
-    }
-
-    function parseClockToMinutes(token) {
-      if (!token) return null;
-      const clean = String(token).trim().replace(/\./g, ':');
-      const match = clean.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
-      if (!match) return null;
-      const hours = parseInt(match[1], 10);
-      const minutes = parseInt(match[2], 10);
-      if (hours > 29 || minutes > 59) return null;
-      return hours * 60 + minutes;
-    }
-
-    function minutesToClock(mins) {
-      const norm = ((mins % 1440) + 1440) % 1440;
-      return `${pad2(Math.floor(norm / 60))}:${pad2(norm % 60)}`;
-    }
-
-    function parseFormulaBreakMinutes(expr) {
-      if (!expr) return 0;
-      const str = String(expr);
-      let breakMins = 0;
-      // Match explicit break deductions like -0.5, -0:30, -30m, - 0,75
-      const decimalMinus = str.match(/-\s*(\d+(?:[.,]\d+)?)/g);
-      if (decimalMinus) {
-        for (const item of decimalMinus) {
-          const numStr = item.replace('-', '').trim().replace(',', '.');
-          const val = parseFloat(numStr);
-          if (!Number.isNaN(val) && val > 0 && val <= 6) {
-            breakMins += Math.round(val * 60);
-          }
-        }
-      }
-      const timeMinus = str.match(/-\s*(\d{1,2}):(\d{2})/g);
-      if (timeMinus) {
-        for (const item of timeMinus) {
-          const mMatch = item.match(/(\d{1,2}):(\d{2})/);
-          if (mMatch) {
-            breakMins += parseInt(mMatch[1], 10) * 60 + parseInt(mMatch[2], 10);
-          }
-        }
-      }
-      return breakMins;
-    }
-
-    function parseShiftCell(rawValue, formulaStr) {
-      if (rawValue === null || rawValue === undefined) return null;
-      const text = String(rawValue).trim();
-      if (!text || text === '-' || text === '—' || /^(frei|off|urlaub|krank|vac|vacation|day\s*off)$/i.test(text)) {
-        return null;
-      }
-
-      // Match shift ranges like "10:00 - 15:00", "11.30-20.30", "09:00–18:00"
-      const rangeMatch = text.match(/(\d{1,2}[:.]\d{2})\s*[-–—to]+\s*(\d{1,2}[:.]\d{2})/);
-      if (rangeMatch) {
-        const startMin = parseClockToMinutes(rangeMatch[1]);
-        const endMin = parseClockToMinutes(rangeMatch[2]);
-        if (startMin !== null && endMin !== null) {
-          let span = endMin - startMin;
-          if (span <= 0) span += 1440;
-          const formulaBreak = parseFormulaBreakMinutes(formulaStr || text);
-          // Standard retail break rule fallback if formula wasn't explicit
-          let autoBreak = 0;
-          if (!formulaBreak && span >= 360) {
-            autoBreak = span > 540 ? 45 : 30;
-          }
-          const netMinutes = Math.max(0, span - (formulaBreak || autoBreak));
-          return {
-            startMin,
-            endMin,
-            label: `${minutesToClock(startMin)} – ${minutesToClock(endMin)}`,
-            minutes: netMinutes
-          };
-        }
-      }
-
-      // If cell already has a numeric hour value or duration string
-      if (typeof rawValue === 'number' && rawValue > 0 && rawValue < 24) {
-        const mins = Math.round(rawValue * 60);
-        return {
-          startMin: null,
-          endMin: null,
-          label: `${formatMinutesToCompactHM(mins)}`,
-          minutes: mins
-        };
-      }
-
-      const durMatch = text.match(/^(\d{1,2}):(\d{2})h?$/i);
-      if (durMatch) {
-        const mins = parseInt(durMatch[1], 10) * 60 + parseInt(durMatch[2], 10);
-        if (mins > 0) {
-          return {
-            startMin: null,
-            endMin: null,
-            label: `${parseInt(durMatch[1], 10)}:${durMatch[2]}h`,
-            minutes: mins
-          };
-        }
-      }
-
-      return null;
-    }
-
-    function extractFirstName(fullName) {
-      const cleaned = String(fullName || '').trim();
-      if (!cleaned) return '';
-      // Strip surname if space-separated, while preserving privacy
-      return cleaned.split(/\s+/)[0];
-    }
-
-    // =========================================================================
-    // DATE & ISO CALENDAR WEEK HELPERS
-    // =========================================================================
-    function getISOWeekInfo(dateObj) {
-      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+    function getISOWeekNumber(dateObj) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
+      const d = new Date(Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate()));
       const dayNum = d.getUTCDay() || 7;
       d.setUTCDate(d.getUTCDate() + 4 - dayNum);
       const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-      return { week: weekNo, isoYear: d.getUTCFullYear() };
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
     }
 
-    function excelSerialToDate(serial) {
-      const utcDays = Math.floor(serial - 25569);
-      return new Date(utcDays * 86400 * 1000);
+    function formatIsoWeekLabel(days, fallbackIndex = 1) {
+      if (!days || days.length === 0) return `CW ${fallbackIndex}`;
+      const firstDateStr = days[0].date || "";
+      const lastDateStr = days[days.length - 1].date || "";
+      const firstDateObj = parseDotDate(firstDateStr);
+      const lastDateObj = parseDotDate(lastDateStr);
+      const cw = firstDateObj ? getISOWeekNumber(firstDateObj) : null;
+
+      const startShort = firstDateStr.slice(0, 5);
+      const endShort = lastDateStr.slice(0, 5);
+      const endYear = lastDateObj
+        ? lastDateObj.getUTCFullYear()
+        : (firstDateObj ? firstDateObj.getUTCFullYear() : "2026");
+
+      return cw
+        ? `CW ${cw}: ${startShort} – ${endShort}.${endYear}`
+        : `Week ${fallbackIndex}: ${startShort} – ${endShort}.${endYear}`;
     }
 
-    function parseDateCandidate(val, fallbackYear = 2026) {
-      if (val instanceof Date && !Number.isNaN(val.getTime())) {
-        return new Date(Date.UTC(val.getFullYear(), val.getMonth(), val.getDate()));
+    function formatRelativeUpdatedLabel(lastModifiedHeader) {
+      if (!lastModifiedHeader) return "Live. last updated today";
+      const modDate = new Date(lastModifiedHeader);
+      if (isNaN(modDate.getTime())) return "Live. last updated today";
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startOfMod = new Date(modDate.getFullYear(), modDate.getMonth(), modDate.getDate());
+      const diffDays = Math.max(0, Math.round((startOfToday - startOfMod) / 86400000));
+
+      if (diffDays === 0) return "Live. last updated today";
+      if (diffDays === 1) return "Live. last updated 1 day ago";
+      return `Live. last updated ${diffDays} days ago`;
+    }
+
+    /*************************************************************************
+     * 2. APPLICATION STATE & THEME CONTROLLER (ZERO HARDCODED SCHEDULE DATA)
+     *************************************************************************/
+    const defaultViewMode = window.innerWidth >= 768 ? "calendar" : "cards";
+    const savedView = localStorage.getItem("shift_viewMode");
+    const normalizedSavedView = savedView === "matrix" ? "calendar" : savedView;
+
+    const state = {
+      workbook: null,
+      activeSheetName: "",
+      scheduleData: null, // Loaded strictly from ./schedule.xlsx
+      loadError: null,
+      selectedWeekIndex: 0,
+      myName: localStorage.getItem("shift_myName") || "",
+      friendName: localStorage.getItem("shift_friendName") || "",
+      compareOpen: Boolean(localStorage.getItem("shift_friendName")),
+      viewMode: normalizedSavedView || defaultViewMode,
+      onlySelected: localStorage.getItem("shift_onlySelected") === "true",
+      theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      sourceLabel: "Connecting to schedule.xlsx…"
+    };
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      localStorage.setItem("shift_theme", theme);
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById("sunIcon");
+      const moonIcon = document.getElementById("moonIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      if (theme === "dark") {
+        htmlEl.classList.add("dark");
+        sunIcon.classList.remove("hidden");
+        moonIcon.classList.add("hidden");
+        themeLabel.textContent = "Light";
+      } else {
+        htmlEl.classList.remove("dark");
+        sunIcon.classList.add("hidden");
+        moonIcon.classList.remove("hidden");
+        themeLabel.textContent = "Dark";
       }
-      if (typeof val === 'number' && val > 25000 && val < 60000) {
-        return excelSerialToDate(val);
-      }
-      if (typeof val === 'string') {
-        const s = val.trim();
-        // DD.MM.YYYY or DD.MM.YY or DD.MM
-        const dotMatch = s.match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?$/);
-        if (dotMatch) {
-          const day = parseInt(dotMatch[1], 10);
-          const month = parseInt(dotMatch[2], 10) - 1;
-          let yr = dotMatch[3] ? parseInt(dotMatch[3], 10) : fallbackYear;
-          if (yr < 100) yr += 2000;
-          const dt = new Date(Date.UTC(yr, month, day));
-          if (!Number.isNaN(dt.getTime())) return dt;
+    }
+
+    /*************************************************************************
+     * 3. PRIVACY SANITIZER, TAG FILTER & FORMULA-AWARE TIME UTILITIES
+     *************************************************************************/
+    function sanitizeEmployeeNames(rawNames) {
+      const cleaned = rawNames.map(n => String(n || "").trim()).filter(Boolean);
+      const firstNames = cleaned.map(full => full.split(/\s+/)[0]);
+      const counts = {};
+      firstNames.forEach(fn => {
+        const key = fn.toLowerCase();
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      return cleaned.map(full => {
+        const parts = full.split(/\s+/);
+        const first = parts[0];
+        if (counts[first.toLowerCase()] > 1 && parts.length > 1) {
+          return `${first} ${parts[parts.length - 1][0].toUpperCase()}.`;
         }
-        // YYYY-MM-DD
-        const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (isoMatch) {
-          return new Date(Date.UTC(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10)));
-        }
+        return first;
+      });
+    }
+
+    function cleanDayTag(rawTag) {
+      const txt = String(rawTag || "").trim();
+      if (!txt || /^(delivery|officeday|late night shopping)$/i.test(txt)) {
+        return "";
       }
-      return null;
+      return txt;
     }
 
-    function toISODateStr(dt) {
-      return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    function timeToMinutes(t) {
+      if (!t || typeof t !== "string" || !t.includes(":")) return null;
+      const [h, m] = t.split(":").map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
     }
 
-    function formatShortDDMM(dt) {
-      return `${pad2(dt.getUTCDate())}.${pad2(dt.getUTCMonth() + 1)}`;
+    function minutesToDuration(mins) {
+      if (!mins || mins <= 0) return "0:00";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}:${String(m).padStart(2, "0")}`;
     }
 
-    function formatShortDDMMYY(dt) {
-      return `${pad2(dt.getUTCDate())}.${pad2(dt.getUTCMonth() + 1)}.${String(dt.getUTCFullYear()).slice(-2)}`;
+    function minutesToTime(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    function formatRangeLabel(days) {
-      if (!days || !days.length) return '';
-      const first = days[0].date;
-      const last = days[days.length - 1].date;
-      return `${formatShortDDMM(first)} – ${formatShortDDMM(last)}.${last.getUTCFullYear()}`;
+    /**
+     * Retail break deduction fallback when Excel cached formula value is absent:
+     * Deducts 30 mins if shift > 6h (360 mins), and 45 mins if shift > 9h (540 mins)
+     */
+    function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
+      const s = timeToMinutes(startStr);
+      const e = timeToMinutes(endStr);
+      if (s === null || e === null || e <= s) return "";
+      const span = e - s;
+      const breakMins = span > 540 ? 45 : span > 360 ? 30 : 0;
+      const net = span - breakMins;
+      return net > 0 ? minutesToDuration(net) : "";
     }
 
-    // =========================================================================
-    // WORKBOOK PARSER (Single-sheet vertical weekly blocks, formula-ready)
-    // =========================================================================
-    function parseWorkbookToWeeks(workbook) {
-      const sheetName = workbook.SheetNames[0];
-      const sheet = workbook.Sheets[sheetName];
-      if (!sheet) return [];
+    function formatExcelTime(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number") {
+        if (val > 0 && val < 1.5) {
+          const totalMins = Math.round(val * 24 * 60);
+          if (totalMins <= 0) return "";
+          const h = Math.floor(totalMins / 60);
+          const m = totalMins % 60;
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        }
+        if (val >= 1.5 && val <= 24) {
+          const h = Math.floor(val);
+          const m = Math.round((val - h) * 60);
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        }
+        return "";
+      }
+      const str = String(val).trim();
+      if (!str || str === "00:00" || str === "0:00" || str === "0" || str === "-") return "";
+      if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(str)) {
+        const [h, m] = str.split(":");
+        return `${h.padStart(2, "0")}:${m.padStart(2, "0")}`;
+      }
+      return str;
+    }
 
-      const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1:A1');
-      const grid = [];
+    function formatExcelDate(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 30000) {
+        const utcDays = Math.floor(val - 25569);
+        const dateObj = new Date(utcDays * 86400 * 1000);
+        const dd = String(dateObj.getUTCDate()).padStart(2, "0");
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+        const yy = String(dateObj.getUTCFullYear()).slice(-2);
+        return `${dd}.${mm}.${yy}`;
+      }
+      return String(val).trim();
+    }
+
+    function parseCompactShiftCell(cellText) {
+      if (!cellText) return null;
+      const str = String(cellText).trim();
+      if (!str) return null;
+
+      const noteMatch = str.match(/^([A-Za-zÄÖÜäöüß]+)(?:\s*\((\d{1,2}:\d{2})\))?$/);
+      if (noteMatch) {
+        return {
+          start: "",
+          end: "",
+          hours: noteMatch[2] || "",
+          note: noteMatch[1]
+        };
+      }
+
+      const match = str.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\((\d{1,2}:\d{2})\))?/);
+      if (!match) return null;
+      const start = match[1].padStart(5, "0");
+      const end = match[2].padStart(5, "0");
+      const hours = match[3] || computeShiftHoursWithManagerBreakRule(start, end);
+      return { start, end, hours };
+    }
+
+    function getShiftMinutes(shift) {
+      if (!shift) return 0;
+      if (shift.hours && shift.hours.includes(":")) {
+        const [h, m] = shift.hours.split(":").map(Number);
+        if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
+      }
+      const computed = computeShiftHoursWithManagerBreakRule(shift.start, shift.end);
+      if (computed && computed.includes(":")) {
+        const [h, m] = computed.split(":").map(Number);
+        return h * 60 + m;
+      }
+      return 0;
+    }
+
+    function calculateOverlap(shiftA, shiftB) {
+      if (!shiftA || !shiftB || shiftA.note || shiftB.note) return null;
+      const sA = timeToMinutes(shiftA.start);
+      const eA = timeToMinutes(shiftA.end);
+      const sB = timeToMinutes(shiftB.start);
+      const eB = timeToMinutes(shiftB.end);
+      if (sA === null || eA === null || sB === null || eB === null) return null;
+
+      const overlapStart = Math.max(sA, sB);
+      const overlapEnd = Math.min(eA, eB);
+      const overlapMins = overlapEnd - overlapStart;
+
+      if (overlapMins <= 0) return null;
+      return {
+        start: minutesToTime(overlapStart),
+        end: minutesToTime(overlapEnd),
+        minutes: overlapMins,
+        formatted: `${minutesToTime(overlapStart)}–${minutesToTime(overlapEnd)} (${minutesToDuration(overlapMins)}h)`
+      };
+    }
+
+    /*************************************************************************
+     * 4. FORMULA-AWARE SINGLE-SHEET & MULTI-TAB EXCEL PARSER (PER-WEEK ROSTERS)
+     *************************************************************************/
+    function extractSheetCellMatrix(sheet) {
+      if (!sheet || !sheet["!ref"]) return [];
+      const range = XLSX.utils.decode_range(sheet["!ref"]);
+      const matrix = [];
 
       for (let r = range.s.r; r <= range.e.r; r++) {
-        const rowItems = [];
+        const rowArr = [];
         for (let c = range.s.c; c <= range.e.c; c++) {
           const addr = XLSX.utils.encode_cell({ r, c });
           const cell = sheet[addr];
-          rowItems.push({
-            v: cell ? cell.v : null,
-            w: cell ? cell.w : null,
-            f: cell ? cell.f : null,
-            t: cell ? cell.t : null
+          if (!cell) {
+            rowArr.push("");
+          } else if (cell.v !== undefined && cell.v !== null) {
+            rowArr.push(cell.v);
+          } else if (cell.w !== undefined && cell.w !== null) {
+            rowArr.push(cell.w);
+          } else {
+            rowArr.push("");
+          }
+        }
+        matrix.push(rowArr);
+      }
+      return matrix;
+    }
+
+    function parseWorkbookToSchedule(workbook, preferredSheetName = null) {
+      // 1. Check for clean multi-tab / compact table format first
+      if (!preferredSheetName) {
+        const cleanWeeks = [];
+
+        workbook.SheetNames.forEach((sheetName, idx) => {
+          const sheet = workbook.Sheets[sheetName];
+          const rows = extractSheetCellMatrix(sheet);
+          const parsedTabs = parseCleanTeamTabs(rows, sheetName, idx);
+          if (parsedTabs && parsedTabs.length > 0) {
+            parsedTabs.forEach(w => cleanWeeks.push(w));
+          }
+        });
+
+        if (cleanWeeks.length > 0) {
+          return {
+            selectedSheet: workbook.SheetNames[0],
+            scheduleSheets: workbook.SheetNames,
+            weeks: cleanWeeks
+          };
+        }
+      }
+
+      // 2. Parse manager single-sheet stacked weekly blocks (every NAME header row)
+      const scheduleSheets = workbook.SheetNames.filter(name => {
+        const rows = extractSheetCellMatrix(workbook.Sheets[name]);
+        return rows.some(r => String(r[0] || "").trim().toUpperCase() === "NAME");
+      });
+
+      const targetSheetName =
+        (preferredSheetName && workbook.SheetNames.includes(preferredSheetName) ? preferredSheetName : null) ||
+        scheduleSheets.find(n => /dez/i.test(n)) ||
+        scheduleSheets[0] ||
+        workbook.SheetNames[0];
+
+      const rawSheet = workbook.Sheets[targetSheetName];
+      const rawRows = extractSheetCellMatrix(rawSheet);
+      const parsedRaw = parseManagerSingleSheet(rawRows);
+
+      if (parsedRaw && parsedRaw.weeks.length > 0) {
+        return {
+          selectedSheet: targetSheetName,
+          scheduleSheets: scheduleSheets.length > 0 ? scheduleSheets : workbook.SheetNames,
+          weeks: parsedRaw.weeks
+        };
+      }
+
+      throw new Error("No valid weekly shift tables found in schedule.xlsx.");
+    }
+
+    function parseCleanTeamTabs(rows, sheetName, idx) {
+      const results = [];
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        if (
+          String(row[0] || "").trim().toLowerCase() === "date" &&
+          String(row[1] || "").trim().toLowerCase() === "day"
+        ) {
+          const rawNames = [];
+          const colIndices = [];
+          row.forEach((cell, cIdx) => {
+            const txt = String(cell || "").trim();
+            if (cIdx >= 2 && txt && !/total|contract|note/i.test(txt)) {
+              rawNames.push(txt);
+              colIndices.push(cIdx);
+            }
           });
-        }
-        grid.push(rowItems);
-      }
 
-      // Locate header rows that contain employee names alongside day/date columns
+          const safeNames = sanitizeEmployeeNames(rawNames);
+          const days = [];
+
+          for (let dr = r + 1; dr < rows.length; dr++) {
+            const dRow = rows[dr];
+            const dateVal = formatExcelDate(dRow[0]);
+            const dayVal = String(dRow[1] || "").trim();
+            const tagVal = cleanDayTag(dRow[colIndices[colIndices.length - 1] + 1]);
+
+            if (!dateVal || /week total/i.test(dateVal) || /date/i.test(dateVal)) break;
+
+            const shifts = {};
+            safeNames.forEach((empName, i) => {
+              const parsed = parseCompactShiftCell(dRow[colIndices[i]]);
+              if (parsed) shifts[empName] = parsed;
+            });
+
+            days.push({
+              date: dateVal,
+              dayName: dayVal || dateVal,
+              shortDay: (dayVal || dateVal).slice(0, 3),
+              tag: tagVal,
+              shifts
+            });
+          }
+
+          if (days.length > 0) {
+            const weekNum = results.length + idx + 1;
+            results.push({
+              id: `w${idx + 1}_${results.length + 1}`,
+              tabName: `${days[0].date.slice(0, 5)} - ${days[days.length - 1].date.slice(0, 5)}`,
+              label: formatIsoWeekLabel(days, weekNum),
+              employees: safeNames,
+              days
+            });
+          }
+        }
+      }
+      return results;
+    }
+
+    function parseManagerSingleSheet(rows) {
       const weeks = [];
-      let currentBlock = null;
 
-      function isIgnoredHeader(label) {
-        const low = String(label || '').trim().toLowerCase();
-        if (!low) return true;
-        return [
-          'datum', 'date', 'tag', 'day', 'wochentag', 'stunden', 'hours', 'summe',
-          'total', 'soll', 'ist', 'diff', 'differenz', 'pause', 'break', 'notes',
-          'bemerkung', 'kommentar', 'store', 'filiale', 'oberhausen', 'cw', 'kw',
-          'week', 'kalenderwoche', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun',
-          'mo', 'di', 'mi', 'do', 'fr', 'sa', 'so', 'montag', 'dienstag',
-          'mittwoch', 'donnerstag', 'freitag', 'samstag', 'sonntag'
-        ].includes(low);
-      }
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        if (String(row[0] || "").trim().toUpperCase() === "NAME") {
+          const tagRow = r > 0 ? rows[r - 1] : [];
 
-      for (let r = 0; r < grid.length; r++) {
-        const row = grid[r];
-        const nonEmptyStrings = row
-          .map((c, idx) => ({ idx, raw: c.v !== null && c.v !== undefined ? String(c.v).trim() : '' }))
-          .filter(x => x.raw.length > 0);
+          const daySpecs = [];
+          for (let c = 2; c <= 20; c += 3) {
+            const dayName = String(row[c] || "").trim();
+            const dateStr = formatExcelDate(row[c + 2]);
+            const rawTag = [tagRow[c], tagRow[c + 1], tagRow[c + 2]]
+              .map(v => cleanDayTag(v))
+              .find(Boolean) || "";
 
-        // Check if this row looks like a header row with employee names
-        const candidateEmployees = [];
-        for (const item of nonEmptyStrings) {
-          if (item.idx === 0) continue;
-          if (/^\d+([.,]\d+)?h?$/i.test(item.raw)) continue;
-          if (isIgnoredHeader(item.raw)) continue;
-          if (/^\d{1,2}[./-]\d{1,2}/.test(item.raw)) continue;
-          candidateEmployees.push({ colIdx: item.idx, name: extractFirstName(item.raw) });
-        }
-
-        // A valid week header row typically has >= 2 employee names and upcoming day rows
-        if (candidateEmployees.length >= 2) {
-          // Deduplicate employee columns while preserving order
-          const seenNames = new Set();
-          const uniqueEmployees = [];
-          for (const emp of candidateEmployees) {
-            if (!emp.name) continue;
-            const key = emp.name.toLowerCase();
-            if (!seenNames.has(key)) {
-              seenNames.add(key);
-              uniqueEmployees.push(emp);
-            }
-          }
-
-          if (uniqueEmployees.length >= 2) {
-            if (currentBlock && currentBlock.days.length > 0) {
-              weeks.push(finalizeWeekBlock(currentBlock));
-            }
-            currentBlock = {
-              headerRow: r,
-              employees: uniqueEmployees,
-              days: []
-            };
-            continue;
-          }
-        }
-
-        // If inside a weekly block, check if this row is a day row (Mon..Sun or date)
-        if (currentBlock) {
-          const firstCell = row[0] ? (row[0].v ?? row[0].w) : null;
-          const secondCell = row[1] ? (row[1].v ?? row[1].w) : null;
-
-          let parsedDate = parseDateCandidate(firstCell, 2026) || parseDateCandidate(secondCell, 2026);
-          const firstStr = firstCell !== null && firstCell !== undefined ? String(firstCell).trim() : '';
-
-          // Stop current block if we hit a clear "Total / Summe / KW" summary row
-          if (/^(summe|total|gesamt|wochenstunden|kw\s*\d+|cw\s*\d+)/i.test(firstStr) && !parsedDate) {
-            if (currentBlock.days.length > 0) {
-              weeks.push(finalizeWeekBlock(currentBlock));
-              currentBlock = null;
-            }
-            continue;
-          }
-
-          if (!parsedDate && firstStr) {
-            // Try matching day name prefixes like "Mon 07.12" or "Monday"
-            const dayPrefix = firstStr.match(/^(mon|tue|wed|thu|fri|sat|sun|mo|di|mi|do|fr|sa|so)\b/i);
-            const dateInside = firstStr.match(/(\d{1,2}\.\d{1,2}(?:\.\d{2,4})?)/);
-            if (dateInside) {
-              parsedDate = parseDateCandidate(dateInside[1], 2026);
-            } else if (dayPrefix) {
-              const baseOffset = currentBlock.days.length;
-              const anchor = currentBlock.days.length > 0
-                ? new Date(currentBlock.days[0].date.getTime() + baseOffset * 86400000)
-                : new Date(Date.UTC(2026, 11, 7));
-              parsedDate = anchor;
-            }
-          }
-
-          if (parsedDate) {
-            const isoStr = toISODateStr(parsedDate);
-            // Avoid duplicate day entries in the same week block
-            if (!currentBlock.days.some(d => d.isoDate === isoStr)) {
-              const dayOfWeek = parsedDate.getUTCDay();
-              const shiftsByEmployee = {};
-              let storeMinutes = 0;
-
-              for (const emp of currentBlock.employees) {
-                const cellObj = row[emp.colIdx] || {};
-                const displayVal = cellObj.w !== undefined && cellObj.w !== null ? cellObj.w : cellObj.v;
-                const parsedShift = parseShiftCell(displayVal, cellObj.f);
-                shiftsByEmployee[emp.name] = parsedShift;
-                if (parsedShift && parsedShift.minutes > 0) {
-                  storeMinutes += parsedShift.minutes;
-                }
-              }
-
-              // Also check if there's an explicit store hours column when no shifts were summed
-              if (storeMinutes === 0) {
-                for (let c = 1; c < row.length; c++) {
-                  if (currentBlock.employees.some(e => e.colIdx === c)) continue;
-                  const extraVal = row[c] ? (row[c].w ?? row[c].v) : null;
-                  if (typeof extraVal === 'number' && extraVal > 10 && extraVal < 200) {
-                    storeMinutes = Math.round(extraVal * 60);
-                    break;
-                  }
-                }
-              }
-
-              currentBlock.days.push({
-                date: parsedDate,
-                isoDate: isoStr,
-                dayShort: DAY_NAMES_SHORT[dayOfWeek],
-                dayLong: DAY_NAMES_LONG[dayOfWeek],
-                shortDate: formatShortDDMM(parsedDate),
-                shortDateYY: formatShortDDMMYY(parsedDate),
-                storeMinutes,
-                shifts: shiftsByEmployee
+            if (dayName) {
+              daySpecs.push({
+                colStart: c,
+                dayName,
+                shortDay: dayName.slice(0, 3),
+                date: dateStr || `Day ${daySpecs.length + 1}`,
+                tag: rawTag
               });
             }
           }
-        }
-      }
 
-      if (currentBlock && currentBlock.days.length > 0) {
-        weeks.push(finalizeWeekBlock(currentBlock));
-      }
+          let empStartRow = r + 1;
+          if (
+            empStartRow < rows.length &&
+            String(rows[empStartRow][2] || "").trim().toLowerCase() === "start"
+          ) {
+            empStartRow++;
+          }
 
-      return weeks;
-    }
+          const rawBlockNames = [];
+          const empRows = [];
 
-    function finalizeWeekBlock(block) {
-      block.days.sort((a, b) => a.date - b.date);
-      const firstDate = block.days[0].date;
-      const isoInfo = getISOWeekInfo(firstDate);
-      const cwNum = isoInfo.week;
-      const employees = block.employees.map(e => e.name);
-      const rangeStr = formatRangeLabel(block.days);
-      const shortRange = `${block.days[0].shortDate} – ${block.days[block.days.length - 1].shortDate}.${firstDate.getUTCFullYear()}`;
+          for (let er = empStartRow; er < rows.length; er++) {
+            const eRow = rows[er];
+            const firstCell = String(eRow[0] || "").trim();
+            if (!firstCell || /^(total|name|officeday|delivery|umbau|feinschliff|late night)/i.test(firstCell)) {
+              break;
+            }
+            rawBlockNames.push(firstCell);
+            empRows.push(eRow);
+          }
 
-      return {
-        id: `CW-${isoInfo.isoYear}-${pad2(cwNum)}`,
-        cwNumber: cwNum,
-        isoYear: isoInfo.isoYear,
-        label: `CW ${cwNum}: ${shortRange}`,
-        heading: `CW ${cwNum}`,
-        dateRange: rangeStr,
-        employees,
-        days: block.days
-      };
-    }
+          // Strict per-week employee roster: only employees listed in THIS weekly block
+          const safeBlockNames = sanitizeEmployeeNames(rawBlockNames);
 
-    // =========================================================================
-    // COMPARISON & HIGHLIGHTING LOGIC
-    // =========================================================================
-    function getActiveWeek() {
-      if (!state.weeks.length) return null;
-      return state.weeks.find(w => w.id === state.selectedWeekId) || state.weeks[0];
-    }
+          const days = daySpecs.map(d => {
+            const shifts = {};
+            empRows.forEach((eRow, idx) => {
+              const empName = safeBlockNames[idx];
+              const rawStart = eRow[d.colStart];
+              const rawFinish = eRow[d.colStart + 1];
+              const rawHours = eRow[d.colStart + 2];
 
-    function doShiftsOverlap(shiftA, shiftB) {
-      if (!shiftA || !shiftB) return false;
-      if (shiftA.startMin === null || shiftA.endMin === null || shiftB.startMin === null || shiftB.endMin === null) {
-        return true;
-      }
-      const aStart = shiftA.startMin;
-      const aEnd = shiftA.endMin <= shiftA.startMin ? shiftA.endMin + 1440 : shiftA.endMin;
-      const bStart = shiftB.startMin;
-      const bEnd = shiftB.endMin <= shiftB.startMin ? shiftB.endMin + 1440 : shiftB.endMin;
+              const startStr = formatExcelTime(rawStart);
+              const finishStr = formatExcelTime(rawFinish);
+              let hoursStr = formatExcelTime(rawHours);
 
-      const overlapStart = Math.max(aStart, bStart);
-      const overlapEnd = Math.min(aEnd, bEnd);
-      if (overlapEnd > overlapStart) {
-        return {
-          startMin: overlapStart,
-          endMin: overlapEnd,
-          label: `${minutesToClock(overlapStart)}–${minutesToClock(overlapEnd)}`
-        };
-      }
-      return false;
-    }
+              if (startStr && !startStr.includes(":") && /[a-zA-Z]/.test(startStr)) {
+                shifts[empName] = {
+                  start: "",
+                  end: "",
+                  hours: hoursStr,
+                  note: startStr
+                };
+              } else if (startStr && finishStr && startStr.includes(":") && finishStr.includes(":")) {
+                if (!hoursStr) {
+                  hoursStr = computeShiftHoursWithManagerBreakRule(startStr, finishStr);
+                }
+                shifts[empName] = {
+                  start: startStr,
+                  end: finishStr,
+                  hours: hoursStr
+                };
+              }
+            });
 
-    function computeEmployeeStats(week, empName) {
-      if (!week || !empName) return { daysWorked: 0, totalMinutes: 0 };
-      let daysWorked = 0;
-      let totalMinutes = 0;
-      for (const day of week.days) {
-        const sh = day.shifts[empName];
-        if (sh && sh.minutes > 0) {
-          daysWorked += 1;
-          totalMinutes += sh.minutes;
-        }
-      }
-      return { daysWorked, totalMinutes };
-    }
+            return {
+              date: d.date,
+              dayName: d.dayName,
+              shortDay: d.shortDay,
+              tag: cleanDayTag(d.tag),
+              shifts
+            };
+          });
 
-    function computeComparison(week) {
-      const me = state.me || '';
-      const friend = state.friendEnabled && state.friend && state.friend !== me ? state.friend : '';
-      const myStats = computeEmployeeStats(week, me);
-      const friendStats = computeEmployeeStats(week, friend);
-
-      let sharedShiftDays = 0;
-      const sharedHolidayDays = [];
-      const dayMeta = {};
-
-      for (const day of week.days) {
-        const myShift = me ? day.shifts[me] || null : null;
-        const friendShift = friend ? day.shifts[friend] || null : null;
-        const myWorks = Boolean(myShift && myShift.minutes > 0);
-        const friendWorks = Boolean(friendShift && friendShift.minutes > 0);
-
-        let sharedOverlap = null;
-        if (me && friend && myWorks && friendWorks) {
-          sharedOverlap = doShiftsOverlap(myShift, friendShift);
-          if (sharedOverlap) {
-            sharedShiftDays += 1;
+          if (days.length > 0 && empRows.length > 0) {
+            const startShort = days[0].date.slice(0, 5);
+            const endShort = days[days.length - 1].date.slice(0, 5);
+            const weekNum = weeks.length + 1;
+            weeks.push({
+              id: `w${weekNum}`,
+              tabName: `${startShort} - ${endShort}`,
+              label: formatIsoWeekLabel(days, weekNum),
+              employees: safeBlockNames,
+              days
+            });
           }
         }
-
-        const isSharedHoliday = Boolean(me && friend && !myWorks && !friendWorks);
-        if (isSharedHoliday) {
-          sharedHolidayDays.push(day);
-        }
-
-        dayMeta[day.isoDate] = {
-          myShift,
-          friendShift,
-          myWorks,
-          friendWorks,
-          sharedOverlap,
-          isSharedHoliday
-        };
       }
 
-      return {
-        me,
-        friend,
-        myStats,
-        friendStats,
-        sharedShiftDays,
-        sharedHolidayDays,
-        dayMeta
-      };
+      return { weeks };
     }
 
-    // =========================================================================
-    // UI RENDERING
-    // =========================================================================
-    function syncFilterControlsForWeek(week) {
-      const meSelect = document.getElementById('me-select');
-      const friendSelect = document.getElementById('friend-select');
-      const rosterBadge = document.getElementById('roster-count-badge');
+    /*************************************************************************
+     * 5. PDF EXPORT ENGINE (WEEK RANGE & PRIVACY-SAFE LANDSCAPE A4 TABLE)
+     *************************************************************************/
+    function openPdfExportModal() {
+      if (!state.scheduleData || !state.scheduleData.weeks.length) return;
+      const { weeks } = state.scheduleData;
+      const currentWeek = weeks[state.selectedWeekIndex] || weeks[0];
 
-      const roster = week ? week.employees : [];
-      if (rosterBadge) {
-        rosterBadge.textContent = `${roster.length} team ${roster.length === 1 ? 'member' : 'members'}`;
-      }
+      document.getElementById("pdfCurrentWeekLabel").textContent = currentWeek.label;
 
-      // Preserve selection only if present in the active week's dynamic roster
-      if (state.me && !roster.includes(state.me)) {
-        state.me = '';
-      }
-      if (state.friend && (!roster.includes(state.friend) || state.friend === state.me)) {
-        state.friend = '';
-      }
+      const fromSelect = document.getElementById("pdfFromSelect");
+      const toSelect = document.getElementById("pdfToSelect");
 
-      meSelect.innerHTML = '<option value="">— All Team Members —</option>' +
-        roster.map(name => `<option value="${escapeAttr(name)}" ${name === state.me ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+      fromSelect.innerHTML = weeks
+        .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
+        .join("");
 
-      friendSelect.innerHTML = '<option value="">— None —</option>' +
-        roster
-          .filter(name => name !== state.me)
-          .map(name => `<option value="${escapeAttr(name)}" ${name === state.friend ? 'selected' : ''}>${escapeHtml(name)}</option>`)
-          .join('');
+      toSelect.innerHTML = weeks
+        .map((w, idx) => `<option value="${idx}" ${idx === weeks.length - 1 ? "selected" : ""}>${w.label}</option>`)
+        .join("");
 
-      updateFriendCompareUI();
-      updateOnlyFilterCheckboxLabel();
-    }
+      const hasSelection = Boolean(state.myName || state.friendName);
+      const filterWrap = document.getElementById("pdfFilterWrap");
+      const filterCheck = document.getElementById("pdfApplyFilterCheck");
+      const filterLabel = document.getElementById("pdfFilterLabel");
 
-    function enableFriendCompare() {
-      state.friendEnabled = true;
-      updateFriendCompareUI();
-      updateOnlyFilterCheckboxLabel();
-      renderAll();
-    }
-
-    function disableFriendCompare() {
-      state.friendEnabled = false;
-      state.friend = '';
-      document.getElementById('friend-select').value = '';
-      updateFriendCompareUI();
-      updateOnlyFilterCheckboxLabel();
-      renderAll();
-    }
-
-    function updateFriendCompareUI() {
-      const addWrap = document.getElementById('add-friend-container');
-      const selectWrap = document.getElementById('friend-select-container');
-      if (state.friendEnabled) {
-        addWrap.classList.add('hidden');
-        selectWrap.classList.remove('hidden');
+      if (hasSelection) {
+        filterWrap.classList.remove("hidden");
+        filterCheck.checked = state.onlySelected;
+        filterLabel.textContent = (state.myName && state.friendName)
+          ? "Only Me & Friend (uncheck for All Team)"
+          : "Only Me (uncheck for All Team)";
       } else {
-        addWrap.classList.remove('hidden');
-        selectWrap.classList.add('hidden');
+        filterWrap.classList.add("hidden");
+        filterCheck.checked = false;
       }
+
+      const modal = document.getElementById("pdfModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
     }
 
-    function updateOnlyFilterCheckboxLabel() {
-      const labelText = document.getElementById('only-filter-text');
-      const hasFriend = Boolean(state.friendEnabled && state.friend && state.friend !== state.me);
-      labelText.textContent = hasFriend ? 'Only Me & Friend' : 'Only Me';
+    function closePdfExportModal() {
+      const modal = document.getElementById("pdfModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
-    function onMeChange(val) {
-      state.me = val;
-      if (state.friend === val) {
-        state.friend = '';
-      }
-      const week = getActiveWeek();
-      syncFilterControlsForWeek(week);
-      renderAll();
-    }
+    function executePdfExport() {
+      if (!state.scheduleData || !state.scheduleData.weeks.length) return;
+      const { weeks } = state.scheduleData;
+      const scope = document.querySelector('input[name="pdfScope"]:checked')?.value || "current";
+      const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
 
-    function onFriendChange(val) {
-      state.friend = val;
-      updateOnlyFilterCheckboxLabel();
-      renderAll();
-    }
-
-    function onOnlyFilterChange(checked) {
-      state.onlyFilter = Boolean(checked);
-      renderAll();
-    }
-
-    function selectWeekById(weekId) {
-      state.selectedWeekId = weekId;
-      const week = getActiveWeek();
-      syncFilterControlsForWeek(week);
-      syncExportDateToWeek(week);
-      renderAll();
-    }
-
-    function stepWeek(delta) {
-      if (!state.weeks.length) return;
-      const idx = state.weeks.findIndex(w => w.id === state.selectedWeekId);
-      const safeIdx = idx === -1 ? 0 : idx;
-      const nextIdx = Math.max(0, Math.min(state.weeks.length - 1, safeIdx + delta));
-      selectWeekById(state.weeks[nextIdx].id);
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode === 'calendar' ? 'calendar' : 'cards';
-      const cardsBtn = document.getElementById('view-cards-btn');
-      const calBtn = document.getElementById('view-calendar-btn');
-
-      const activeClasses = ['bg-blue-600/85', 'text-white', 'shadow-sm'];
-      const inactiveClasses = ['text-theme-secondary'];
-
-      if (state.viewMode === 'cards') {
-        cardsBtn.classList.add(...activeClasses);
-        cardsBtn.classList.remove(...inactiveClasses);
-        calBtn.classList.remove(...activeClasses);
-        calBtn.classList.add(...inactiveClasses);
+      let selectedWeeks = [];
+      if (scope === "current") {
+        selectedWeeks = [weeks[state.selectedWeekIndex] || weeks[0]];
       } else {
-        calBtn.classList.add(...activeClasses);
-        calBtn.classList.remove(...inactiveClasses);
-        cardsBtn.classList.remove(...activeClasses);
-        cardsBtn.classList.add(...inactiveClasses);
+        const fromIdx = Number(document.getElementById("pdfFromSelect").value);
+        const toIdx = Number(document.getElementById("pdfToSelect").value);
+        const startIdx = Math.min(fromIdx, toIdx);
+        const endIdx = Math.max(fromIdx, toIdx);
+        selectedWeeks = weeks.slice(startIdx, endIdx + 1);
       }
-      renderScheduleContainer();
+
+      const printRoot = document.getElementById("printOutputRoot");
+      printRoot.innerHTML = selectedWeeks.map(week => {
+        const weekEmployees = week.employees || [];
+        const exportEmployees = (applyFilter && (state.myName || state.friendName))
+          ? weekEmployees.filter(e => e === state.myName || e === state.friendName)
+          : weekEmployees;
+
+        const weekTotals = {};
+        exportEmployees.forEach(e => (weekTotals[e] = 0));
+
+        const rowsHtml = week.days.map(day => {
+          let dayStoreMins = 0;
+          weekEmployees.forEach(emp => {
+            if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
+          });
+
+          const cellsHtml = exportEmployees.map(emp => {
+            const sh = day.shifts[emp];
+            const isMe = emp === state.myName;
+            const isFriend = emp === state.friendName;
+            const cls = isMe && sh ? "print-highlight-me" : isFriend && sh ? "print-highlight-friend" : "";
+
+            if (!sh) return `<td class="${cls}">—</td>`;
+            weekTotals[emp] += getShiftMinutes(sh);
+
+            if (sh.note) {
+              return `<td class="${cls}"><strong>${sh.note}</strong>${sh.hours ? ` (${sh.hours})` : ""}</td>`;
+            }
+            return `<td class="${cls}">${sh.start}–${sh.end}${sh.hours ? `<br/><span style="font-size:8px;color:#475569;">(${sh.hours}h)</span>` : ""}</td>`;
+          }).join("");
+
+          const cleanTag = cleanDayTag(day.tag);
+          return `
+            <tr>
+              <td class="print-day-col">
+                ${day.shortDay} • ${day.date}
+                ${cleanTag ? `<span style="font-size:8px;background:#e2e8f0;padding:1px 4px;border-radius:3px;margin-left:3px;">${cleanTag}</span>` : ""}
+              </td>
+              <td style="font-weight:600;color:#334155;">${minutesToDuration(dayStoreMins)}</td>
+              ${cellsHtml}
+            </tr>
+          `;
+        }).join("");
+
+        let grandStoreMins = 0;
+        week.days.forEach(d => {
+          weekEmployees.forEach(emp => {
+            if (d.shifts[emp]) grandStoreMins += getShiftMinutes(d.shifts[emp]);
+          });
+        });
+
+        const totalRowHtml = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp])}</td>`).join("");
+
+        return `
+          <div class="print-week-block">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
+              <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+              <div style="font-size:10px;color:#475569;">Managed by Asmaa • Total Store Hours: ${minutesToDuration(grandStoreMins)}h</div>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;min-width:85px;">Date / Day</th>
+                  <th style="min-width:52px;">Store Hrs</th>
+                  ${exportEmployees.map(e => `<th>${e}</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr class="print-total-row">
+                  <td style="text-align:left;">Week Total</td>
+                  <td>${minutesToDuration(grandStoreMins)}</td>
+                  ${totalRowHtml}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      closePdfExportModal();
+      setTimeout(() => {
+        window.print();
+      }, 150);
     }
 
-    function renderWeekSelector() {
-      const selectEl = document.getElementById('week-select');
-      const prevBtn = document.getElementById('prev-week-btn');
-      const nextBtn = document.getElementById('next-week-btn');
+    /*************************************************************************
+     * 6. UI RENDERING (LIQUID GLASS WIDGETS, GREEN/ORANGE ACCENTS, SOLO-FIRST)
+     *************************************************************************/
+    function showToast(msg, icon = "✓") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3400);
+    }
 
-      if (!state.weeks.length) {
-        selectEl.innerHTML = '<option value="">No weeks found</option>';
+    function populateControls() {
+      const weekDropdown = document.getElementById("weekDropdown");
+      const prevBtn = document.getElementById("prevWeekBtn");
+      const nextBtn = document.getElementById("nextWeekBtn");
+      const mySelect = document.getElementById("myNameSelect");
+      const friendSelect = document.getElementById("friendNameSelect");
+      const addFriendBtn = document.getElementById("addFriendBtn");
+      const friendSelectContainer = document.getElementById("friendSelectContainer");
+      const exportPdfBtn = document.getElementById("openPdfModalBtn");
+
+      document.getElementById("dataSourceText").textContent = state.sourceLabel;
+
+      if (!state.scheduleData || !state.scheduleData.weeks.length) {
+        weekDropdown.disabled = true;
         prevBtn.disabled = true;
         nextBtn.disabled = true;
+        mySelect.disabled = true;
+        addFriendBtn.disabled = true;
+        exportPdfBtn.disabled = true;
         return;
       }
 
-      const currentIdx = state.weeks.findIndex(w => w.id === state.selectedWeekId);
-      prevBtn.disabled = currentIdx <= 0;
-      nextBtn.disabled = currentIdx >= state.weeks.length - 1;
+      const { weeks } = state.scheduleData;
+      if (state.selectedWeekIndex >= weeks.length) {
+        state.selectedWeekIndex = 0;
+      }
 
-      selectEl.innerHTML = state.weeks
-        .map(w => `<option value="${escapeAttr(w.id)}" ${w.id === state.selectedWeekId ? 'selected' : ''}>${escapeHtml(w.label)}</option>`)
-        .join('');
+      const activeWeek = weeks[state.selectedWeekIndex];
+      const weekEmployees = activeWeek.employees || [];
+
+      // Enable controls now that schedule data is loaded
+      weekDropdown.disabled = false;
+      mySelect.disabled = false;
+      addFriendBtn.disabled = false;
+      exportPdfBtn.disabled = false;
+
+      // University-Style Calendar Week Dropdown + Left/Right Arrow Buttons
+      weekDropdown.innerHTML = weeks
+        .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
+        .join("");
+
+      prevBtn.disabled = state.selectedWeekIndex <= 0;
+      nextBtn.disabled = state.selectedWeekIndex >= weeks.length - 1;
+
+      // Preserve saved selection ONLY if the employee exists in the active week's rows
+      if (state.myName && !weekEmployees.includes(state.myName)) {
+        state.myName = "";
+      }
+      if (state.friendName && !weekEmployees.includes(state.friendName)) {
+        state.friendName = "";
+        state.compareOpen = false;
+      }
+
+      mySelect.innerHTML =
+        `<option value="">— All Team Members —</option>` +
+        weekEmployees.map(e => `<option value="${e}" ${state.myName === e ? "selected" : ""}>${e}</option>`).join("");
+
+      friendSelect.innerHTML =
+        `<option value="">— None —</option>` +
+        weekEmployees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
+
+      // Toggle between "+ Compare with friend" button and active friend dropdown
+      if (state.compareOpen || state.friendName) {
+        addFriendBtn.classList.add("hidden");
+        friendSelectContainer.classList.remove("hidden");
+      } else {
+        addFriendBtn.classList.remove("hidden");
+        friendSelectContainer.classList.add("hidden");
+      }
+
+      // Update filter toggle label ("Only Me" vs "Only Me & Friend")
+      const onlyToggle = document.getElementById("onlySelectedToggle");
+      const onlyLabel = document.getElementById("onlySelectedLabel");
+      const onlyWrap = document.getElementById("onlySelectedWrap");
+      const hasAnySelection = Boolean(state.myName || state.friendName);
+
+      onlyToggle.checked = state.onlySelected;
+      onlyToggle.disabled = !hasAnySelection;
+      if (!hasAnySelection) {
+        onlyWrap.classList.add("opacity-50", "pointer-events-none");
+        onlyLabel.textContent = "Only Me";
+      } else {
+        onlyWrap.classList.remove("opacity-50", "pointer-events-none");
+        onlyLabel.textContent = (state.myName && state.friendName) ? "Only Me & Friend" : "Only Me";
+      }
+
+      // View mode toggle buttons (Cards View vs Calendar View)
+      const btnCards = document.getElementById("btnCardsView");
+      const btnCalendar = document.getElementById("btnCalendarView");
+      const activeClass = "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-white/20 text-slate-900 dark:text-white shadow-sm";
+      const inactiveClass = "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white";
+
+      btnCards.className = state.viewMode === "cards" ? activeClass : inactiveClass;
+      btnCalendar.className = state.viewMode === "calendar" ? activeClass : inactiveClass;
     }
 
-    function renderStatusSummaryBar(week, comp) {
-      const bar = document.getElementById('status-summary-bar');
-      if (!week) {
-        bar.innerHTML = '';
+    function renderSummaryBanner(week) {
+      const banner = document.getElementById("summaryBanner");
+      const { myName, friendName } = state;
+
+      if (!week || (!myName && !friendName)) {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
         return;
       }
 
-      const pills = [];
+      banner.classList.remove("hidden");
+      const badges = [];
+      const sharedShiftDays = [];
+      const sharedDaysOff = [];
 
-      if (comp.me) {
-        pills.push(`
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/50">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            ${escapeHtml(comp.me)}: ${comp.myStats.daysWorked} ${comp.myStats.daysWorked === 1 ? 'day' : 'days'} • ${formatMinutesToHM(comp.myStats.totalMinutes)}
+      if (myName) {
+        let shiftCount = 0;
+        let totalMins = 0;
+        week.days.forEach(d => {
+          const sh = d.shifts[myName];
+          if (sh) {
+            if (!sh.note) shiftCount++;
+            totalMins += getShiftMinutes(sh);
+          }
+        });
+        badges.push(`
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl subtint-emerald text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span><strong>${myName}:</strong> ${shiftCount} day${shiftCount === 1 ? "" : "s"} • <strong>${minutesToDuration(totalMins)}h</strong></span>
           </span>
         `);
       }
 
-      if (comp.friend) {
-        pills.push(`
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/50">
-            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-            ${escapeHtml(comp.friend)}: ${comp.friendStats.daysWorked} ${comp.friendStats.daysWorked === 1 ? 'day' : 'days'} • ${formatMinutesToHM(comp.friendStats.totalMinutes)}
+      if (friendName) {
+        let fCount = 0;
+        let fMins = 0;
+        week.days.forEach(d => {
+          const sh = d.shifts[friendName];
+          if (sh) {
+            if (!sh.note) fCount++;
+            fMins += getShiftMinutes(sh);
+          }
+
+          if (myName && myName !== friendName) {
+            const mySh = d.shifts[myName];
+            const overlap = calculateOverlap(mySh, sh);
+            if (overlap) {
+              sharedShiftDays.push(`${d.shortDay} ${d.date.slice(0, 5)}`);
+            }
+
+            const myOff = !mySh || Boolean(mySh.note);
+            const friendOff = !sh || Boolean(sh.note);
+            if (myOff && friendOff) {
+              sharedDaysOff.push(`${d.shortDay} ${d.date.slice(0, 5)}`);
+            }
+          }
+        });
+
+        badges.push(`
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glass-subpill text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <span><strong>${friendName}:</strong> ${fCount} day${fCount === 1 ? "" : "s"} • <strong>${minutesToDuration(fMins)}h</strong></span>
           </span>
         `);
-      }
 
-      if (comp.me && comp.friend) {
-        pills.push(`
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/55">
-            <span>🤝</span>
-            <span>Shared Shifts: ${comp.sharedShiftDays} ${comp.sharedShiftDays === 1 ? 'day' : 'days'}</span>
-          </span>
-        `);
+        if (myName && myName !== friendName) {
+          badges.push(`
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl subtint-amber text-amber-950 dark:text-amber-100 text-xs sm:text-sm font-medium">
+              <span>🤝 <strong>Shared Shifts:</strong> ${sharedShiftDays.length} day${sharedShiftDays.length === 1 ? "" : "s"}</span>
+            </span>
+          `);
 
-        const offCount = comp.sharedHolidayDays.length;
-        let offText = `Shared Days Off: ${offCount} ${offCount === 1 ? 'day' : 'days'}`;
-        if (offCount > 0 && offCount <= 2) {
-          const dateList = comp.sharedHolidayDays.map(d => `${d.dayShort} ${d.shortDate}`).join(', ');
-          offText = `Shared Days Off: ${offCount} ${offCount === 1 ? 'day' : 'days'} (${dateList})`;
+          const offCount = sharedDaysOff.length;
+          const dateSuffix = (offCount > 0 && offCount <= 2) ? ` (${sharedDaysOff.join(", ")})` : "";
+          badges.push(`
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl subtint-emerald text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm font-medium">
+              <span>🏖️ <strong>Shared Days Off:</strong> ${offCount} day${offCount === 1 ? "" : "s"}${dateSuffix}</span>
+            </span>
+          `);
         }
-
-        pills.push(`
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/55">
-            <span>🏖️</span>
-            <span>${escapeHtml(offText)}</span>
-          </span>
-        `);
       }
 
-      bar.innerHTML = pills.join('');
+      banner.innerHTML = `<div class="flex flex-wrap items-center gap-2.5">${badges.join("")}</div>`;
     }
 
-    function renderCardsViewHTML(week, comp, filterSingleDayISO = null) {
-      const daysToRender = filterSingleDayISO
-        ? week.days.filter(d => d.isoDate === filterSingleDayISO)
-        : week.days;
+    function renderCardsView(week) {
+      const container = document.getElementById("scheduleContainer");
+      const weekEmployees = week.employees || [];
+      const { myName, friendName, onlySelected } = state;
 
-      const gridColsClass = filterSingleDayISO
-        ? 'grid-cols-1 max-w-xl mx-auto'
-        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+      const visibleEmployees = (onlySelected && (myName || friendName))
+        ? weekEmployees.filter(e => e === myName || e === friendName)
+        : weekEmployees;
 
-      return `
-        <div class="grid ${gridColsClass} gap-4">
-          ${daysToRender.map(day => {
-            const meta = comp.dayMeta[day.isoDate] || {};
-            const isSharedShift = Boolean(meta.sharedOverlap);
-            const isSharedOff = Boolean(meta.isSharedHoliday);
-            const isMeWorking = Boolean(meta.myWorks);
+      const cardsHtml = week.days.map(day => {
+        const myShift = myName ? day.shifts[myName] : null;
+        const friendShift = friendName ? day.shifts[friendName] : null;
+        const isComparingPair = Boolean(myName && friendName && myName !== friendName);
 
-            let cardToneClass = '';
-            if (isSharedShift) {
-              cardToneClass = 'card-shared-shift';
-            } else if (isSharedOff) {
-              cardToneClass = 'card-shared-off';
-            } else if (isMeWorking) {
-              cardToneClass = 'card-me-active';
-            }
+        const overlap = isComparingPair
+          ? calculateOverlap(myShift, friendShift)
+          : null;
 
-            // Determine visible employees for this card
-            let visibleNames = week.employees.filter(name => {
-              const sh = day.shifts[name];
-              return sh && sh.minutes > 0;
-            });
+        const isSharedDayOff = isComparingPair &&
+          (!myShift || Boolean(myShift.note)) &&
+          (!friendShift || Boolean(friendShift.note));
 
-            if (state.onlyFilter && comp.me) {
-              const allowed = new Set([comp.me]);
-              if (comp.friend) allowed.add(comp.friend);
-              visibleNames = visibleNames.filter(name => allowed.has(name));
-            }
+        // Calculate total store hours cumulating ALL active employees in this week for the day
+        let totalStoreMins = 0;
+        let totalWorkingCount = 0;
+        weekEmployees.forEach(emp => {
+          const sh = day.shifts[emp];
+          if (sh) {
+            if (!sh.note) totalWorkingCount++;
+            totalStoreMins += getShiftMinutes(sh);
+          }
+        });
+        const totalStoreHrsFormatted = minutesToDuration(totalStoreMins);
 
-            // Sort "Me" and "Friend" to top for quick reading
-            visibleNames.sort((a, b) => {
-              if (a === comp.me) return -1;
-              if (b === comp.me) return 1;
-              if (a === comp.friend) return -1;
-              if (b === comp.friend) return 1;
-              return 0;
-            });
+        const activeShifts = visibleEmployees
+          .filter(emp => Boolean(day.shifts[emp]))
+          .map(emp => ({ emp, shift: day.shifts[emp] }));
 
-            let statusBadgeHTML = `<span class="text-xs font-medium text-theme-muted">${visibleNames.length} working</span>`;
-            if (isSharedShift) {
-              statusBadgeHTML = `
-                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/50">
-                  <span>🤝</span>
-                  <span>${escapeHtml(meta.sharedOverlap.label)}</span>
-                </span>
-              `;
-            } else if (isSharedOff) {
-              statusBadgeHTML = `
-                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/50">
-                  <span>🏖️</span>
-                  <span>Both off</span>
-                </span>
-              `;
-            } else if (isMeWorking) {
-              statusBadgeHTML = `
-                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/45">
-                  <span>Your Shift</span>
-                </span>
-              `;
-            }
+        // Pin My Name and Friend at top of each day's card
+        activeShifts.sort((a, b) => {
+          const rank = n => (n === myName ? 0 : n === friendName ? 1 : 2);
+          return rank(a.emp) - rank(b.emp);
+        });
 
-            const rowsHTML = visibleNames.length
-              ? visibleNames.map(name => {
-                  const sh = day.shifts[name];
-                  const isMe = name === comp.me;
-                  const isFriend = name === comp.friend;
+        const cleanTag = cleanDayTag(day.tag);
 
-                  let rowClass = 'shift-row-item';
-                  if (isMe && isSharedShift) {
-                    rowClass += ' shift-row-shared';
-                  } else if (isMe) {
-                    rowClass += ' shift-row-me';
-                  } else if (isFriend) {
-                    rowClass += ' shift-row-friend';
+        // Restored vibrant outer green & orange outlines on Cards View
+        const cardAccentClass = overlap
+          ? "card-accent-shared-shift"
+          : isSharedDayOff
+          ? "card-accent-shared-off"
+          : myShift
+          ? "card-accent-me"
+          : "";
+
+        return `
+          <article class="liquid-glass ${cardAccentClass} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <!-- Day Card Header -->
+              <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-white/35 dark:border-white/15">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
+                    ${
+                      cleanTag
+                        ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span>`
+                        : ""
+                    }
+                  </div>
+                  <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-0.5">${day.date}</p>
+                </div>
+
+                <!-- Right Side: Status Badge + Cumulative Store Hours Directly Underneath -->
+                <div class="text-right flex flex-col items-end gap-1">
+                  ${
+                    overlap
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">
+                          🤝 ${overlap.start}–${overlap.end}
+                        </span>`
+                      : isSharedDayOff
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">
+                          🏖️ Both off
+                        </span>`
+                      : myShift
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">
+                          Your Shift
+                        </span>`
+                      : `<span class="text-xs font-bold text-slate-800 dark:text-slate-200">${totalWorkingCount} working</span>`
                   }
-
-                  const tagBadge = isMe
-                    ? `<span class="ml-1.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 border border-emerald-400/40">YOU</span>`
-                    : isFriend
-                      ? `<span class="ml-1.5 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-blue-500/30 text-blue-200 border border-blue-400/40">FRIEND</span>`
-                      : '';
-
-                  return `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${rowClass}">
-                      <div class="font-semibold text-sm text-theme-primary flex items-center truncate">
-                        <span>${escapeHtml(name)}</span>
-                        ${tagBadge}
-                      </div>
-                      <div class="text-right shrink-0">
-                        <span class="text-xs sm:text-sm font-bold text-theme-primary">${escapeHtml(sh.label)}</span>
-                        <span class="text-xs text-theme-secondary ml-1">(${formatMinutesToCompactHM(sh.minutes)})</span>
-                      </div>
-                    </div>
-                  `;
-                }).join('')
-              : `
-                <div class="px-3 py-4 rounded-xl shift-row-item text-center text-xs text-theme-muted">
-                  ${isSharedOff ? `🏖️ Both ${escapeHtml(comp.me)} and ${escapeHtml(comp.friend)} are off today` : 'No matching shifts shown'}
+                  <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 glass-subpill px-2 py-0.5 rounded-lg" title="Cumulative store hours across all working employees">
+                    Store: ${totalStoreHrsFormatted}h
+                  </span>
                 </div>
-              `;
+              </div>
 
-            return `
-              <article class="liquid-card rounded-2xl p-4 flex flex-col gap-3 ${cardToneClass}">
-                <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-white/10">
-                  <div>
-                    <h3 class="text-base font-bold text-theme-primary">${escapeHtml(day.dayLong)}</h3>
-                    <p class="text-xs text-theme-secondary font-medium">${escapeHtml(day.shortDateYY)}</p>
-                  </div>
-                  <div class="flex flex-col items-end gap-1">
-                    ${statusBadgeHTML}
-                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md liquid-control text-theme-secondary">
-                      Store: ${formatMinutesToHM(day.storeMinutes)}
-                    </span>
-                  </div>
-                </div>
-                <div class="space-y-1.5">
-                  ${rowsHTML}
-                </div>
-              </article>
-            `;
-          }).join('')}
-        </div>
-      `;
+              <!-- Shift Items -->
+              ${
+                activeShifts.length === 0
+                  ? `<div class="py-7 text-center text-xs text-slate-600 dark:text-slate-300 italic">No shifts scheduled</div>`
+                  : `<div class="space-y-2">
+                      ${activeShifts.map(({ emp, shift }) => {
+                        const isMe = emp === myName;
+                        const isFriend = emp === friendName;
+
+                        let rowStyle = "glass-subcontrol text-slate-900 dark:text-slate-100";
+                        let roleTag = "";
+
+                        if (isMe) {
+                          rowStyle = "subtint-emerald text-emerald-950 dark:text-emerald-100";
+                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">You</span>`;
+                        } else if (isFriend) {
+                          rowStyle = "subtint-amber text-amber-950 dark:text-amber-100";
+                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-600 text-white">Friend</span>`;
+                        }
+
+                        const timeLabel = shift.note
+                          ? `${shift.note}${shift.hours ? ` (${shift.hours}h)` : ""}`
+                          : `${shift.start} – ${shift.end}`;
+
+                        return `
+                          <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${rowStyle}">
+                            <div class="flex items-center">
+                              <span class="text-sm font-semibold">${emp}</span>
+                              ${roleTag}
+                            </div>
+                            <div class="text-right">
+                              <span class="text-xs sm:text-sm font-mono font-semibold">${timeLabel}</span>
+                              ${
+                                !shift.note && shift.hours
+                                  ? `<span class="ml-1 text-[11px] text-slate-600 dark:text-slate-300">(${shift.hours})</span>`
+                                  : ""
+                              }
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
     }
 
-    function renderCalendarViewHTML(week, comp, filterSingleDayISO = null) {
-      const daysToRender = filterSingleDayISO
-        ? week.days.filter(d => d.isoDate === filterSingleDayISO)
-        : week.days;
+    function renderCalendarView(week) {
+      const container = document.getElementById("scheduleContainer");
+      const weekEmployees = week.employees || [];
+      const { myName, friendName, onlySelected } = state;
 
-      let displayedEmployees = [...week.employees];
-      if (state.onlyFilter && comp.me) {
-        const allowed = new Set([comp.me]);
-        if (comp.friend) allowed.add(comp.friend);
-        displayedEmployees = displayedEmployees.filter(name => allowed.has(name));
-      }
+      const visibleEmployees = (onlySelected && (myName || friendName))
+        ? weekEmployees.filter(e => e === myName || e === friendName)
+        : weekEmployees;
 
-      const weeklyStoreMinutes = week.days.reduce((sum, d) => sum + (d.storeMinutes || 0), 0);
+      const weekTotals = {};
+      visibleEmployees.forEach(emp => {
+        let mins = 0;
+        week.days.forEach(d => {
+          if (d.shifts[emp]) mins += getShiftMinutes(d.shifts[emp]);
+        });
+        weekTotals[emp] = minutesToDuration(mins);
+      });
 
-      const headerCells = displayedEmployees.map(name => {
-        const isMe = name === comp.me;
-        const isFriend = name === comp.friend;
-        let thClass = 'px-3 py-3 text-center text-xs font-bold uppercase tracking-wider text-theme-primary border-b';
-        if (isMe) thClass += ' matrix-th-me';
-        else if (isFriend) thClass += ' matrix-col-friend';
-
-        const badge = isMe
-          ? `<div class="text-[10px] font-extrabold text-emerald-300 mt-0.5">YOU</div>`
+      const headerCells = visibleEmployees.map(emp => {
+        const isMe = emp === myName;
+        const isFriend = emp === friendName;
+        const thStyle = isMe
+          ? "bg-emerald-100/95 dark:bg-emerald-950/90 text-emerald-950 dark:text-emerald-100 border-x-2 border-t-2 border-emerald-500/80"
           : isFriend
-            ? `<div class="text-[10px] font-extrabold text-blue-300 mt-0.5">FRIEND</div>`
-            : '';
+          ? "bg-amber-100/95 dark:bg-amber-950/90 text-amber-950 dark:text-amber-100 border-x-2 border-t-2 border-amber-500/80"
+          : "sticky-cell-surface text-slate-900 dark:text-white";
 
-        return `<th class="${thClass}">${escapeHtml(name)}${badge}</th>`;
-      }).join('');
+        return `
+          <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${thStyle}">
+            <div>${emp}</div>
+            ${isMe ? `<div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">YOU</div>` : ""}
+            ${isFriend ? `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-300">FRIEND</div>` : ""}
+          </th>
+        `;
+      }).join("");
 
-      const bodyRows = daysToRender.map(day => {
-        const meta = comp.dayMeta[day.isoDate] || {};
-        let trClass = 'transition-colors';
-        if (meta.sharedOverlap) {
-          trClass += ' matrix-row-shared';
-        } else if (meta.isSharedHoliday) {
-          trClass += ' matrix-row-holiday';
-        }
+      let totalWeekStoreMins = 0;
 
-        const empCells = displayedEmployees.map(name => {
-          const sh = day.shifts[name];
-          const isMe = name === comp.me;
-          const isFriend = name === comp.friend;
+      const bodyRows = week.days.map(day => {
+        const myShift = myName ? day.shifts[myName] : null;
+        const friendShift = friendName ? day.shifts[friendName] : null;
+        const isComparingPair = Boolean(myName && friendName && myName !== friendName);
 
-          let tdClass = 'px-3 py-2.5 text-center border-b align-middle text-xs';
-          if (isMe) tdClass += ' matrix-col-me';
-          else if (isFriend) tdClass += ' matrix-col-friend';
+        const overlap = isComparingPair
+          ? calculateOverlap(myShift, friendShift)
+          : null;
 
-          if (!sh || sh.minutes <= 0) {
-            return `<td class="${tdClass}"><span class="text-theme-muted font-medium">—</span></td>`;
+        const isSharedDayOff = isComparingPair &&
+          (!myShift || Boolean(myShift.note)) &&
+          (!friendShift || Boolean(friendShift.note));
+
+        let dayStoreMins = 0;
+        weekEmployees.forEach(emp => {
+          if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
+        });
+        totalWeekStoreMins += dayStoreMins;
+
+        const cleanTag = cleanDayTag(day.tag);
+
+        const cells = visibleEmployees.map(emp => {
+          const shift = day.shifts[emp];
+          const isMe = emp === myName;
+          const isFriend = emp === friendName;
+
+          // Continuous Green Column Highlight for YOU, Warm Orange Column Highlight for FRIEND, plus Shared-Day Row Highlights
+          let tdStyle = overlap
+            ? "bg-amber-400/22 dark:bg-amber-400/18 text-slate-900 dark:text-slate-100"
+            : isSharedDayOff
+            ? "bg-emerald-400/20 dark:bg-emerald-400/16 text-slate-900 dark:text-slate-100"
+            : "bg-transparent text-slate-900 dark:text-slate-100";
+
+          if (isMe) {
+            tdStyle = shift
+              ? "bg-emerald-500/28 dark:bg-emerald-500/26 border-x-2 border-emerald-500/75 font-bold text-emerald-950 dark:text-emerald-100"
+              : "bg-emerald-500/14 dark:bg-emerald-500/14 border-x-2 border-emerald-500/75 text-slate-700 dark:text-slate-300";
+          } else if (isFriend) {
+            tdStyle = shift
+              ? "bg-amber-500/28 dark:bg-amber-500/26 border-x-2 border-amber-500/75 font-bold text-amber-950 dark:text-amber-100"
+              : "bg-amber-500/14 dark:bg-amber-500/14 border-x-2 border-amber-500/75 text-slate-700 dark:text-slate-300";
+          }
+
+          let content = `<span class="text-slate-400 dark:text-slate-500">—</span>`;
+          if (shift) {
+            if (shift.note) {
+              content = `<span class="px-2 py-0.5 rounded-lg subtint-amber text-amber-950 dark:text-amber-100 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
+            } else {
+              content = `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] text-slate-700 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
+            }
           }
 
           return `
-            <td class="${tdClass}">
-              <div class="font-bold text-theme-primary whitespace-nowrap">${escapeHtml(sh.label.replace(/\s+/g, ''))}</div>
-              <div class="text-[11px] text-theme-secondary mt-0.5">${formatMinutesToHM(sh.minutes)}</div>
+            <td class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle}">
+              ${content}
             </td>
           `;
-        }).join('');
+        }).join("");
 
-        const rowIndicator = meta.sharedOverlap
-          ? `<span class="ml-1.5 inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/45">🤝 ${escapeHtml(meta.sharedOverlap.label)}</span>`
-          : meta.isSharedHoliday
-            ? `<span class="ml-1.5 inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/45">🏖️ Off</span>`
-            : '';
+        const stickyDayCellTint = overlap
+          ? "bg-amber-100/95 dark:bg-amber-950/90 border-l-4 border-l-amber-500"
+          : isSharedDayOff
+          ? "bg-emerald-100/95 dark:bg-emerald-950/90 border-l-4 border-l-emerald-500"
+          : "sticky-cell-surface";
 
         return `
-          <tr class="${trClass}">
-            <td class="px-3.5 py-2.5 border-b whitespace-nowrap">
-              <div class="flex items-center flex-wrap gap-1">
-                <span class="font-bold text-xs sm:text-sm text-theme-primary">${escapeHtml(day.dayShort)} • ${escapeHtml(day.shortDate)}</span>
-                ${rowIndicator}
+          <tr>
+            <td class="sticky-col px-3 py-2.5 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${stickyDayCellTint}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
+                  ${cleanTag ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span>` : ""}
+                </div>
+                <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</span>
               </div>
+              ${
+                overlap
+                  ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
+                  : isSharedDayOff
+                  ? `<div class="text-[10px] font-bold text-emerald-900 dark:text-emerald-300 mt-0.5">🏖️ Both off</div>`
+                  : ""
+              }
             </td>
-            <td class="px-3 py-2.5 border-b text-right font-semibold text-xs text-theme-secondary whitespace-nowrap">
-              ${formatMinutesToHM(day.storeMinutes)}
-            </td>
-            ${empCells}
+            ${cells}
           </tr>
         `;
-      }).join('');
+      }).join("");
 
-      const footerCells = displayedEmployees.map(name => {
-        const stats = computeEmployeeStats(week, name);
-        const isMe = name === comp.me;
-        const totClass = isMe
-          ? 'px-3 py-3 text-center text-xs font-extrabold matrix-total-me'
-          : 'px-3 py-3 text-center text-xs font-bold text-theme-primary';
-        return `<td class="${totClass}">${formatMinutesToHM(stats.totalMinutes)}</td>`;
-      }).join('');
+      const totalCells = visibleEmployees.map(emp => {
+        const isMe = emp === myName;
+        const isFriend = emp === friendName;
+        const totalStyle = isMe
+          ? "bg-emerald-100/95 dark:bg-emerald-950/90 text-emerald-950 dark:text-emerald-100 border-x-2 border-b-2 border-emerald-500/80"
+          : isFriend
+          ? "bg-amber-100/95 dark:bg-amber-950/90 text-amber-950 dark:text-amber-100 border-x-2 border-b-2 border-amber-500/80"
+          : "sticky-cell-surface text-slate-900 dark:text-white";
 
-      return `
-        <div class="liquid-panel rounded-2xl overflow-hidden">
-          <div class="overflow-x-auto custom-scroll">
-            <table class="w-full border-collapse matrix-table">
+        return `
+          <td class="px-3 py-2.5 text-center text-xs font-bold font-mono border-r border-white/35 dark:border-white/15 ${totalStyle}">
+            ${weekTotals[emp]}
+          </td>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="liquid-glass rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto max-h-[72vh]">
+            <table class="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-theme-secondary border-b whitespace-nowrap">
-                    Date
-                  </th>
-                  <th class="px-3 py-3 text-right text-xs font-bold uppercase tracking-wider text-theme-secondary border-b whitespace-nowrap">
-                    Store Hrs
+                  <th class="sticky-corner sticky-cell-surface px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
+                    Date / Store Hrs
                   </th>
                   ${headerCells}
                 </tr>
@@ -1581,14 +2052,11 @@
                 ${bodyRows}
               </tbody>
               <tfoot>
-                <tr class="font-bold">
-                  <td class="px-3.5 py-3 text-xs font-extrabold uppercase tracking-wider text-theme-primary whitespace-nowrap">
-                    Week Total
+                <tr>
+                  <td class="sticky-col sticky-cell-surface px-3 py-2.5 text-xs font-bold uppercase text-slate-900 dark:text-white border-r border-white/35 dark:border-white/15">
+                    Week Total (${minutesToDuration(totalWeekStoreMins)}h)
                   </td>
-                  <td class="px-3 py-3 text-right text-xs font-extrabold text-theme-primary whitespace-nowrap">
-                    ${formatMinutesToHM(weeklyStoreMinutes)}
-                  </td>
-                  ${footerCells}
+                  ${totalCells}
                 </tr>
               </tfoot>
             </table>
@@ -1597,279 +2065,179 @@
       `;
     }
 
-    function renderScheduleContainer() {
-      const container = document.getElementById('schedule-view-container');
-      const week = getActiveWeek();
-
-      if (!week) {
-        container.innerHTML = `
-          <div class="liquid-panel rounded-2xl p-8 text-center space-y-2">
-            <p class="text-base font-bold text-theme-primary">No schedule data loaded</p>
-            <p class="text-xs sm:text-sm text-theme-secondary">Ensure <code class="px-1.5 py-0.5 rounded bg-white/10">schedule.xlsx</code> is placed in the repository root alongside <code class="px-1.5 py-0.5 rounded bg-white/10">index.html</code>.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const comp = computeComparison(week);
-      container.innerHTML = state.viewMode === 'calendar'
-        ? renderCalendarViewHTML(week, comp, null)
-        : renderCardsViewHTML(week, comp, null);
-    }
-
     function renderAll() {
-      renderWeekSelector();
-      const week = getActiveWeek();
-      const headingEl = document.getElementById('active-week-heading');
-      const datesEl = document.getElementById('active-week-dates');
-      const storeBadgeEl = document.getElementById('store-weekly-hours-badge');
+      populateControls();
+      const container = document.getElementById("scheduleContainer");
 
-      if (week) {
-        headingEl.textContent = week.heading;
-        datesEl.textContent = week.dateRange;
-        const totalMins = week.days.reduce((s, d) => s + (d.storeMinutes || 0), 0);
-        storeBadgeEl.textContent = `Store Weekly Total: ${formatMinutesToHM(totalMins)}`;
-      } else {
-        headingEl.textContent = 'Schedule';
-        datesEl.textContent = '';
-        storeBadgeEl.textContent = 'Store Weekly Total: 0:00h';
-      }
+      if (!state.scheduleData || !state.scheduleData.weeks.length) {
+        if (state.loadError) {
+          const badge = document.getElementById("dataSourceBadge");
+          const dot = document.getElementById("dataSourceDot");
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-900 dark:text-rose-200 border border-rose-400/50";
+          dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500";
+          document.getElementById("dataSourceText").textContent = "schedule.xlsx unavailable";
 
-      const comp = computeComparison(week);
-      renderStatusSummaryBar(week, comp);
-      renderScheduleContainer();
-    }
-
-    // =========================================================================
-    // EXPORT PDF MODAL (Full Week / Single Day + Calendar Picker + Print in Theme)
-    // =========================================================================
-    function syncExportDateToWeek(week) {
-      const dateInput = document.getElementById('export-single-date');
-      if (!week || !week.days.length) return;
-      const validISOs = new Set(week.days.map(d => d.isoDate));
-      if (!state.exportSingleDateISO || !validISOs.has(state.exportSingleDateISO)) {
-        state.exportSingleDateISO = week.days[0].isoDate;
-      }
-      if (dateInput) {
-        dateInput.value = state.exportSingleDateISO;
-      }
-      updateExportDayPreview();
-    }
-
-    function updateExportDayPreview() {
-      const previewEl = document.getElementById('export-day-preview');
-      if (!previewEl) return;
-      const iso = state.exportSingleDateISO;
-      const matchingWeek = state.weeks.find(w => w.days.some(d => d.isoDate === iso));
-      const matchingDay = matchingWeek ? matchingWeek.days.find(d => d.isoDate === iso) : null;
-      if (matchingDay && matchingWeek) {
-        previewEl.textContent = `Selected: ${matchingDay.dayLong}, ${matchingDay.shortDateYY} (${matchingWeek.heading})`;
-      } else if (iso) {
-        previewEl.textContent = `Selected date: ${iso}`;
-      } else {
-        previewEl.textContent = '';
-      }
-    }
-
-    function openExportModal() {
-      const week = getActiveWeek();
-      syncExportDateToWeek(week);
-      state.exportLayout = state.viewMode;
-      setExportScope(state.exportScope);
-      setExportLayout(state.exportLayout);
-      document.getElementById('export-modal').classList.remove('hidden');
-      document.getElementById('export-modal').classList.add('flex');
-    }
-
-    function closeExportModal() {
-      const modal = document.getElementById('export-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function setExportScope(scope) {
-      state.exportScope = scope === 'day' ? 'day' : 'week';
-      const weekBtn = document.getElementById('scope-week-btn');
-      const dayBtn = document.getElementById('scope-day-btn');
-      const pickerWrap = document.getElementById('single-day-picker-wrap');
-
-      if (state.exportScope === 'day') {
-        dayBtn.classList.add('border-blue-400', 'ring-2', 'ring-blue-400/40');
-        weekBtn.classList.remove('border-blue-400', 'ring-2', 'ring-blue-400/40');
-        pickerWrap.classList.remove('hidden');
-        updateExportDayPreview();
-      } else {
-        weekBtn.classList.add('border-blue-400', 'ring-2', 'ring-blue-400/40');
-        dayBtn.classList.remove('border-blue-400', 'ring-2', 'ring-blue-400/40');
-        pickerWrap.classList.add('hidden');
-      }
-    }
-
-    function onExportDateChange(val) {
-      if (!val) return;
-      state.exportSingleDateISO = val;
-      // Jump to matching week if the chosen date belongs to another loaded week
-      const targetWeek = state.weeks.find(w => w.days.some(d => d.isoDate === val));
-      if (targetWeek && targetWeek.id !== state.selectedWeekId) {
-        state.selectedWeekId = targetWeek.id;
-        syncFilterControlsForWeek(targetWeek);
-        renderAll();
-      }
-      updateExportDayPreview();
-    }
-
-    function setExportLayout(layout) {
-      state.exportLayout = layout === 'calendar' ? 'calendar' : 'cards';
-      const cardsBtn = document.getElementById('export-layout-cards-btn');
-      const calBtn = document.getElementById('export-layout-calendar-btn');
-
-      if (state.exportLayout === 'calendar') {
-        calBtn.classList.add('border-blue-400', 'ring-2', 'ring-blue-400/40');
-        cardsBtn.classList.remove('border-blue-400', 'ring-2', 'ring-blue-400/40');
-      } else {
-        cardsBtn.classList.add('border-blue-400', 'ring-2', 'ring-blue-400/40');
-        calBtn.classList.remove('border-blue-400', 'ring-2', 'ring-blue-400/40');
-      }
-    }
-
-    function executePrintExport() {
-      const printInTheme = Boolean(document.getElementById('print-in-theme-checkbox')?.checked);
-      const container = document.getElementById('schedule-view-container');
-      const originalHTML = container.innerHTML;
-      const week = getActiveWeek();
-      const comp = computeComparison(week);
-
-      if (printInTheme) {
-        document.body.classList.add('print-themed-glass');
-        document.body.classList.remove('print-clean-sheet');
-      } else {
-        document.body.classList.add('print-clean-sheet');
-        document.body.classList.remove('print-themed-glass');
-      }
-
-      if (week) {
-        const singleISO = state.exportScope === 'day' ? state.exportSingleDateISO : null;
-        container.innerHTML = state.exportLayout === 'calendar'
-          ? renderCalendarViewHTML(week, comp, singleISO)
-          : renderCardsViewHTML(week, comp, singleISO);
-      }
-
-      closeExportModal();
-
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => {
-          container.innerHTML = originalHTML;
-          document.body.classList.remove('print-themed-glass', 'print-clean-sheet');
-          renderScheduleContainer();
-        }, 250);
-      }, 120);
-    }
-
-    // =========================================================================
-    // LIVE EXCEL LOADER & LAST-UPDATED TIMESTAMP
-    // =========================================================================
-    function formatRelativeDaysAgo(lastModifiedDate) {
-      if (!(lastModifiedDate instanceof Date) || Number.isNaN(lastModifiedDate.getTime())) {
-        return 'Live. last updated today';
-      }
-      const now = new Date();
-      const diffMs = Math.max(0, now - lastModifiedDate);
-      const daysAgo = Math.floor(diffMs / 86400000);
-      if (daysAgo === 0) return 'Live. last updated today';
-      if (daysAgo === 1) return 'Live. last updated 1 day ago';
-      return `Live. last updated ${daysAgo} days ago`;
-    }
-
-    function showFeedback(message) {
-      const box = document.getElementById('data-feedback-box');
-      const text = document.getElementById('data-feedback-text');
-      if (!message) {
-        box.classList.add('hidden');
-        text.textContent = '';
+          container.innerHTML = `
+            <div class="liquid-glass rounded-3xl p-8 text-center max-w-lg mx-auto">
+              <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-700 dark:text-rose-300 mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Could not load schedule.xlsx</h2>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5">${state.loadError}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Ensure <code class="font-mono glass-subpill px-1.5 py-0.5 rounded">schedule.xlsx</code> is placed in the same directory as <code class="font-mono glass-subpill px-1.5 py-0.5 rounded">index.html</code>.</p>
+            </div>
+          `;
+        }
         return;
       }
-      box.classList.remove('hidden');
-      text.textContent = message;
+
+      const week = state.scheduleData.weeks[state.selectedWeekIndex] || state.scheduleData.weeks[0];
+      renderSummaryBanner(week);
+      if (state.viewMode === "cards") {
+        renderCardsView(week);
+      } else {
+        renderCalendarView(week);
+      }
     }
 
-    async function loadLiveScheduleWorkbook() {
-      const statusTextEl = document.getElementById('live-status-text');
-      try {
-        const res = await fetch(`./schedule.xlsx?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+    /*************************************************************************
+     * 7. EVENT LISTENERS & GITHUB PAGES LIVE SCHEDULE AUTO-LOADER
+     *************************************************************************/
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Initialize Theme
+      applyTheme(state.theme);
 
-        const lastModHeader = res.headers.get('Last-Modified');
-        if (lastModHeader && statusTextEl) {
-          statusTextEl.textContent = formatRelativeDaysAgo(new Date(lastModHeader));
-        } else if (statusTextEl) {
-          statusTextEl.textContent = 'Live. last updated today';
-        }
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
 
-        const arrayBuffer = await res.arrayBuffer();
-        const workbook = XLSX.read(arrayBuffer, {
-          type: 'array',
-          cellFormula: true,
-          cellDates: true
-        });
+      // University-Style Week Navigation Controls
+      document.getElementById("weekDropdown").addEventListener("change", e => {
+        state.selectedWeekIndex = Number(e.target.value);
+        renderAll();
+      });
 
-        const parsedWeeks = parseWorkbookToWeeks(workbook);
-        if (!parsedWeeks.length) {
-          showFeedback('Connected to schedule.xlsx, but no weekly schedule blocks could be parsed from the sheet.');
-          state.weeks = [];
-          state.selectedWeekId = null;
+      document.getElementById("prevWeekBtn").addEventListener("click", () => {
+        if (state.selectedWeekIndex > 0) {
+          state.selectedWeekIndex--;
           renderAll();
-          return;
+        }
+      });
+
+      document.getElementById("nextWeekBtn").addEventListener("click", () => {
+        if (state.scheduleData && state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
+          state.selectedWeekIndex++;
+          renderAll();
+        }
+      });
+
+      // View mode toggle (Cards View vs Calendar View)
+      document.getElementById("btnCardsView").addEventListener("click", () => {
+        state.viewMode = "cards";
+        localStorage.setItem("shift_viewMode", "cards");
+        renderAll();
+      });
+
+      document.getElementById("btnCalendarView").addEventListener("click", () => {
+        state.viewMode = "calendar";
+        localStorage.setItem("shift_viewMode", "calendar");
+        renderAll();
+      });
+
+      // Solo-first "+ Compare with friend" & "Remove" buttons
+      document.getElementById("addFriendBtn").addEventListener("click", () => {
+        state.compareOpen = true;
+        renderAll();
+        document.getElementById("friendNameSelect").focus();
+      });
+
+      document.getElementById("removeFriendBtn").addEventListener("click", () => {
+        state.compareOpen = false;
+        state.friendName = "";
+        localStorage.removeItem("shift_friendName");
+        renderAll();
+      });
+
+      // Employee & Friend filters
+      document.getElementById("myNameSelect").addEventListener("change", e => {
+        state.myName = e.target.value;
+        localStorage.setItem("shift_myName", state.myName);
+        renderAll();
+      });
+
+      document.getElementById("friendNameSelect").addEventListener("change", e => {
+        state.friendName = e.target.value;
+        if (state.friendName) {
+          state.compareOpen = true;
+          localStorage.setItem("shift_friendName", state.friendName);
+        } else {
+          localStorage.removeItem("shift_friendName");
+        }
+        renderAll();
+      });
+
+      document.getElementById("onlySelectedToggle").addEventListener("change", e => {
+        state.onlySelected = e.target.checked;
+        localStorage.setItem("shift_onlySelected", String(state.onlySelected));
+        renderAll();
+      });
+
+      // PDF Export Modal Events
+      document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
+      document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
+      document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
+      document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
+
+      document.querySelectorAll('input[name="pdfScope"]').forEach(radio => {
+        radio.addEventListener("change", e => {
+          const rangeBox = document.getElementById("pdfRangeSelectors");
+          if (e.target.value === "range") {
+            rangeBox.classList.remove("opacity-60", "pointer-events-none");
+          } else {
+            rangeBox.classList.add("opacity-60", "pointer-events-none");
+          }
+        });
+      });
+
+      document.getElementById("pdfModal").addEventListener("click", e => {
+        if (e.target === document.getElementById("pdfModal")) closePdfExportModal();
+      });
+
+      // Load exclusively from ./schedule.xlsx
+      try {
+        const res = await fetch("./schedule.xlsx", { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} while fetching ./schedule.xlsx`);
+        }
+        const lastMod = res.headers.get("Last-Modified");
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array", cellFormula: true, cellNF: true });
+        const parsed = parseWorkbookToSchedule(wb);
+
+        state.workbook = wb;
+        state.scheduleData = parsed;
+        state.activeSheetName = parsed.selectedSheet;
+        state.loadError = null;
+
+        // Default to current real-world ISO calendar week if present, otherwise latest available week
+        const todayCw = getISOWeekNumber(new Date());
+        const matchingIdx = parsed.weeks.findIndex(w => w.label.startsWith(`CW ${todayCw}:`));
+        if (matchingIdx !== -1) {
+          state.selectedWeekIndex = matchingIdx;
+        } else {
+          state.selectedWeekIndex = parsed.weeks.length - 1;
         }
 
-        showFeedback('');
-        state.weeks = parsedWeeks;
-
-        // Default to CW 50 if available, otherwise first available week
-        const cw50 = parsedWeeks.find(w => w.cwNumber === 50);
-        state.selectedWeekId = cw50 ? cw50.id : parsedWeeks[0].id;
-
-        syncFilterControlsForWeek(getActiveWeek());
-        syncExportDateToWeek(getActiveWeek());
-        setViewMode(state.viewMode);
+        state.sourceLabel = formatRelativeUpdatedLabel(lastMod);
         renderAll();
       } catch (err) {
-        if (statusTextEl) {
-          statusTextEl.textContent = 'Live sync waiting for schedule.xlsx';
-        }
-        showFeedback('Could not load ./schedule.xlsx from this folder. Make sure schedule.xlsx is present next to index.html.');
-        state.weeks = [];
-        state.selectedWeekId = null;
+        state.loadError = err && err.message ? err.message : "Unable to read schedule.xlsx.";
         renderAll();
       }
-    }
-
-    // =========================================================================
-    // UTILITIES & INITIALIZATION
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, '&#39;');
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      try {
-        const savedTheme = localStorage.getItem('bbw_oberhausen_theme');
-        applyTheme(savedTheme === 'light' ? 'light' : 'dark');
-      } catch (_) {
-        applyTheme('dark');
-      }
-      setViewMode('cards');
-      loadLiveScheduleWorkbook();
     });
   </script>
 </body>
