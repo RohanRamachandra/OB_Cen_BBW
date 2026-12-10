@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="antialiased">
 <head>
@@ -8,7 +9,7 @@
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
   <title>Bath and Body Works, Oberhausen — Shift Schedule</title>
 
-  <!-- Browser Tab Favicon: Royal Blue Stacked Bath & Body Works Logo -->
+  <!-- Browser Tab Favicon: Royal Blue (#005699) Stacked Bath & Body Works Logo -->
   <link
     id="app-favicon"
     rel="icon"
@@ -37,7 +38,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- SheetJS for Client-Side Excel (.xlsx / .xls) Parsing -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
     /* Custom subtle scrollbars */
@@ -178,8 +179,8 @@
                 Bath and Body Works, Oberhausen
               </h1>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="dataSourceText">Live. last updated today</span>
+                <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="dataSourceText">Connecting to schedule.xlsx…</span>
               </span>
             </div>
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -212,7 +213,7 @@
           </button>
 
           <!-- Export PDF Button -->
-          <button id="openPdfModalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <button id="openPdfModalBtn" type="button" disabled class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:pointer-events-none text-white shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
@@ -232,13 +233,14 @@
       <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors">
         <!-- Top Row: University-Style ISO Week Navigator & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- University-Style Calendar Week Bar: [ ← ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ → ] -->
+          <!-- University-Style Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] -->
           <div class="flex items-center gap-1.5 w-full md:w-auto">
             <button
               id="prevWeekBtn"
               type="button"
               aria-label="Previous Calendar Week"
               title="Previous Calendar Week"
+              disabled
               class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 disabled:opacity-40 disabled:pointer-events-none transition shrink-0"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -246,13 +248,14 @@
               </svg>
             </button>
 
-            <div class="relative flex-1 md:min-w-[270px]">
+            <div class="relative flex-1 md:min-w-[275px]">
               <select
                 id="weekDropdown"
                 aria-label="Select Calendar Week"
-                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition cursor-pointer"
+                disabled
+                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 transition cursor-pointer"
               >
-                <!-- Populated dynamically with CW 49 .. CW 53 -->
+                <option value="">Loading weeks…</option>
               </select>
               <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-500 dark:text-slate-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -266,6 +269,7 @@
               type="button"
               aria-label="Next Calendar Week"
               title="Next Calendar Week"
+              disabled
               class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 disabled:opacity-40 disabled:pointer-events-none transition shrink-0"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -304,7 +308,7 @@
             <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
               My Name
             </label>
-            <select id="myNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+            <select id="myNameSelect" disabled class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 transition">
               <option value="">— All Team Members —</option>
             </select>
           </div>
@@ -315,7 +319,8 @@
             <button
               id="addFriendBtn"
               type="button"
-              class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 transition"
+              disabled
+              class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none transition"
             >
               <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -349,8 +354,8 @@
 
           <!-- Show Only Me / Only Me & Friend Toggle -->
           <div class="flex flex-col justify-end">
-            <label id="onlySelectedWrap" class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 select-none transition">
-              <input id="onlySelectedToggle" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-600" />
+            <label id="onlySelectedWrap" class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 select-none opacity-50 pointer-events-none transition">
+              <input id="onlySelectedToggle" type="checkbox" disabled class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-600" />
               <span id="onlySelectedLabel" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Only Me</span>
             </label>
           </div>
@@ -364,7 +369,16 @@
 
       <!-- Active Week Schedule Display -->
       <section id="scheduleContainer">
-        <!-- Cards or Calendar View rendered here -->
+        <!-- Loading / Error / Cards / Calendar View rendered here -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-10 text-center shadow-sm">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mb-3 animate-spin">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">Loading store schedule from schedule.xlsx…</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Parsing active weeks and team rosters</p>
+        </div>
       </section>
 
     </main>
@@ -401,7 +415,7 @@
             <input type="radio" name="pdfScope" value="current" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
             <div>
               <div class="font-semibold text-slate-900 dark:text-white">Current Week Only</div>
-              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-500 dark:text-slate-400">CW 50: 07.12 – 13.12.2026</div>
+              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-500 dark:text-slate-400">—</div>
             </div>
           </label>
 
@@ -448,7 +462,7 @@
 
   <script>
     /*************************************************************************
-     * 1. ISO CALENDAR WEEK UTILITIES & PRE-LOADED DECEMBER 2026 DATA (CW 49–53)
+     * 1. ISO CALENDAR WEEK UTILITIES & TIMESTAMP FORMATTERS
      *************************************************************************/
     function parseDotDate(dateStr) {
       if (!dateStr || typeof dateStr !== "string") return null;
@@ -505,454 +519,8 @@
       return `Live. last updated ${diffDays} days ago`;
     }
 
-    const SAMPLE_SCHEDULE = {
-      employees: [
-        "Asmaa", "Vivian", "Shabnam", "Ralaha", "Sebastian",
-        "Jumeirah", "Pamela", "Rohan", "Enise", "Meltem",
-        "Berzde", "Lara", "Mia", "Nele", "Jasemeen", "Maya"
-      ],
-      weeks: [
-        {
-          id: "cw49",
-          tabName: "30.11 - 06.12",
-          label: "CW 49: 30.11 – 06.12.2026",
-          days: [
-            {
-              date: "30.11.26", dayName: "Monday", shortDay: "Mon", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "10:00", end: "15:00", hours: "5:00" },
-                Enise: { start: "13:00", end: "18:00", hours: "5:00" },
-                Berzde: { start: "15:30", end: "20:30", hours: "5:00" }
-              }
-            },
-            {
-              date: "01.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Nele: { start: "11:30", end: "20:30", hours: "8:00" },
-                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
-              }
-            },
-            {
-              date: "02.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "10:00", end: "19:00", hours: "8:00" },
-                Jumeirah: { start: "16:30", end: "20:30", hours: "4:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Berzde: { start: "17:00", end: "20:00", hours: "3:00" }
-              }
-            },
-            {
-              date: "03.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
-                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Lara: { start: "16:00", end: "20:00", hours: "4:00" }
-              }
-            },
-            {
-              date: "04.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
-                Jumeirah: { start: "17:30", end: "22:30", hours: "5:00" },
-                Rohan: { start: "13:00", end: "18:00", hours: "5:00" },
-                Enise: { start: "12:00", end: "19:30", hours: "7:00" },
-                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
-                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
-              }
-            },
-            {
-              date: "05.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
-              shifts: {
-                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
-                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
-                Jumeirah: { start: "17:30", end: "22:30", hours: "5:00" },
-                Rohan: { start: "13:00", end: "18:00", hours: "5:00" },
-                Enise: { start: "12:00", end: "19:30", hours: "7:00" },
-                Lara: { start: "13:00", end: "18:00", hours: "5:00" },
-                Mia: { start: "16:00", end: "20:00", hours: "4:00" },
-                Nele: { start: "15:30", end: "20:00", hours: "4:30" }
-              }
-            },
-            {
-              date: "06.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
-              shifts: {}
-            }
-          ]
-        },
-        {
-          id: "cw50",
-          tabName: "07.12 - 13.12",
-          label: "CW 50: 07.12 – 13.12.2026",
-          days: [
-            {
-              date: "07.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
-                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Enise: { start: "13:00", end: "18:00", hours: "5:00" },
-                Berzde: { start: "14:00", end: "20:30", hours: "6:00" }
-              }
-            },
-            {
-              date: "08.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
-                Jasemeen: { start: "17:00", end: "20:00", hours: "3:00" }
-              }
-            },
-            {
-              date: "09.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "22:30", hours: "12:15" },
-                Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
-                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "15:30", end: "22:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Enise: { start: "17:30", end: "22:30", hours: "5:00" }
-              }
-            },
-            {
-              date: "10.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
-              shifts: {
-                Vivian: { start: "11:00", end: "15:00", hours: "4:00" },
-                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" }
-              }
-            },
-            {
-              date: "11.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Shabnam: { start: "13:30", end: "22:30", hours: "8:15" },
-                Ralaha: { start: "11:00", end: "20:00", hours: "8:00" },
-                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Enise: { start: "13:30", end: "22:30", hours: "8:00" },
-                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
-                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
-              }
-            },
-            {
-              date: "12.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
-                Ralaha: { start: "16:30", end: "22:30", hours: "6:00" },
-                Sebastian: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "10:00", end: "15:00", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Enise: { start: "14:30", end: "22:30", hours: "7:00" },
-                Nele: { start: "13:00", end: "18:00", hours: "5:00" }
-              }
-            },
-            {
-              date: "13.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
-              shifts: {
-                Asmaa: { start: "12:30", end: "18:30", hours: "6:00" },
-                Vivian: { start: "12:30", end: "18:30", hours: "6:00" },
-                Shabnam: { start: "12:30", end: "18:30", hours: "6:00" },
-                Ralaha: { start: "12:30", end: "18:30", hours: "6:00" },
-                Sebastian: { start: "12:30", end: "18:30", hours: "6:00" },
-                Pamela: { start: "12:30", end: "18:30", hours: "6:00" },
-                Enise: { start: "12:30", end: "18:30", hours: "6:00" },
-                Maya: { start: "12:30", end: "18:30", hours: "6:00" }
-              }
-            }
-          ]
-        },
-        {
-          id: "cw51",
-          tabName: "14.12 - 20.12",
-          label: "CW 51: 14.12 – 20.12.2026",
-          days: [
-            {
-              date: "14.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Enise: { start: "11:30", end: "18:30", hours: "6:30" },
-                Nele: { start: "11:30", end: "20:30", hours: "8:00" }
-              }
-            },
-            {
-              date: "15.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "5:30" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
-                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
-              }
-            },
-            {
-              date: "16.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Mia: { start: "17:00", end: "20:00", hours: "3:00" }
-              }
-            },
-            {
-              date: "17.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" }
-              }
-            },
-            {
-              date: "18.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
-                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Meltem: { start: "13:30", end: "22:30", hours: "8:00" },
-                Maya: { start: "16:30", end: "20:00", hours: "3:30" }
-              }
-            },
-            {
-              date: "19.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
-              shifts: {
-                Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
-                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Enise: { start: "13:00", end: "20:30", hours: "6:30" },
-                Meltem: { start: "13:30", end: "22:30", hours: "8:00" },
-                Berzde: { start: "13:00", end: "18:00", hours: "5:00" },
-                Jasemeen: { start: "16:00", end: "20:00", hours: "4:00" }
-              }
-            },
-            {
-              date: "20.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
-              shifts: {}
-            }
-          ]
-        },
-        {
-          id: "cw52",
-          tabName: "21.12 - 27.12",
-          label: "CW 52: 21.12 – 27.12.2026",
-          days: [
-            {
-              date: "21.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "13:30", end: "20:30", hours: "6:30" },
-                Enise: { start: "14:00", end: "20:00", hours: "6:00" }
-              }
-            },
-            {
-              date: "22.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Mia: { start: "16:30", end: "20:30", hours: "4:00" },
-                Nele: { start: "13:00", end: "18:00", hours: "5:00" },
-                Jasemeen: { start: "16:30", end: "20:30", hours: "4:00" }
-              }
-            },
-            {
-              date: "23.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "13:30", end: "20:30", hours: "6:30" }
-              }
-            },
-            {
-              date: "24.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
-              shifts: {
-                Shabnam: { start: "09:00", end: "15:00", hours: "6:00" },
-                Ralaha: { start: "09:00", end: "15:00", hours: "6:00" },
-                Jumeirah: { start: "09:00", end: "15:00", hours: "6:00" },
-                Meltem: { start: "09:00", end: "15:00", hours: "6:00" },
-                Mia: { start: "10:00", end: "15:00", hours: "5:00" },
-                Nele: { start: "10:00", end: "15:00", hours: "5:00" },
-                Maya: { start: "10:00", end: "15:00", hours: "5:00" }
-              }
-            },
-            {
-              date: "25.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
-                Shabnam: { start: "09:00", end: "18:00", hours: "8:00" },
-                Ralaha: { start: "09:00", end: "18:00", hours: "8:00" },
-                Sebastian: { start: "09:00", end: "18:00", hours: "8:00" },
-                Jumeirah: { start: "09:00", end: "15:30", hours: "6:00" },
-                Pamela: { start: "09:00", end: "13:00", hours: "4:00" },
-                Rohan: { start: "09:00", end: "13:00", hours: "4:00" },
-                Enise: { start: "09:00", end: "13:00", hours: "4:00" },
-                Meltem: { start: "09:00", end: "12:00", hours: "3:00" },
-                Berzde: { start: "09:00", end: "12:00", hours: "3:00" },
-                Mia: { start: "09:00", end: "10:30", hours: "1:30" },
-                Nele: { start: "09:00", end: "10:30", hours: "1:30" },
-                Jasemeen: { start: "09:00", end: "10:30", hours: "1:30" },
-                Maya: { start: "09:00", end: "10:30", hours: "1:30" }
-              }
-            },
-            {
-              date: "26.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
-              shifts: {}
-            },
-            {
-              date: "27.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
-              shifts: {}
-            }
-          ]
-        },
-        {
-          id: "cw53",
-          tabName: "28.12 - 03.01",
-          label: "CW 53: 28.12 – 03.01.2027",
-          days: [
-            {
-              date: "28.12.26", dayName: "Monday", shortDay: "Mon", tag: "Umbau",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
-                Enise: { start: "13:00", end: "18:00", hours: "5:00" },
-                Nele: { start: "", end: "", hours: "4:00", note: "Urlaub" }
-              }
-            },
-            {
-              date: "29.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "Umbau",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
-              }
-            },
-            {
-              date: "30.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "Feinschliff",
-              shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
-                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
-                Rohan: { start: "13:00", end: "18:00", hours: "5:00" }
-              }
-            },
-            {
-              date: "31.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
-              shifts: {
-                Asmaa: { start: "09:00", end: "16:00", hours: "6:00" },
-                Shabnam: { start: "09:00", end: "18:00", hours: "8:00" },
-                Ralaha: { start: "09:00", end: "16:00", hours: "5:00" },
-                Jumeirah: { start: "09:00", end: "16:00", hours: "6:00" },
-                Pamela: { start: "09:00", end: "16:00", hours: "6:00" },
-                Rohan: { start: "10:00", end: "16:00", hours: "5:00" },
-                Enise: { start: "09:00", end: "16:00", hours: "6:00" },
-                Mia: { start: "10:00", end: "16:00", hours: "5:00" },
-                Nele: { start: "10:00", end: "16:00", hours: "5:00" }
-              }
-            },
-            {
-              date: "01.01.27", dayName: "Friday", shortDay: "Fri", tag: "",
-              shifts: {}
-            },
-            {
-              date: "02.01.27", dayName: "Saturday", shortDay: "Sat", tag: "",
-              shifts: {}
-            },
-            {
-              date: "03.01.27", dayName: "Sunday", shortDay: "Sun", tag: "",
-              shifts: {}
-            }
-          ]
-        }
-      ]
-    };
-
     /*************************************************************************
-     * 2. APPLICATION STATE & THEME CONTROLLER
+     * 2. APPLICATION STATE & THEME CONTROLLER (ZERO HARDCODED SCHEDULE DATA)
      *************************************************************************/
     const defaultViewMode = window.innerWidth >= 768 ? "calendar" : "cards";
     const savedView = localStorage.getItem("shift_viewMode");
@@ -961,15 +529,16 @@
     const state = {
       workbook: null,
       activeSheetName: "",
-      scheduleData: SAMPLE_SCHEDULE,
-      selectedWeekIndex: 1, // Default to CW 50 (07.12 – 13.12.2026)
+      scheduleData: null, // Loaded strictly from ./schedule.xlsx
+      loadError: null,
+      selectedWeekIndex: 0,
       myName: localStorage.getItem("shift_myName") || "",
       friendName: localStorage.getItem("shift_friendName") || "",
       compareOpen: Boolean(localStorage.getItem("shift_friendName")),
       viewMode: normalizedSavedView || defaultViewMode,
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-      sourceLabel: "Live. last updated today"
+      sourceLabel: "Connecting to schedule.xlsx…"
     };
 
     function applyTheme(theme) {
@@ -1045,14 +614,14 @@
 
     /**
      * Exact replica of Manager's Excel Break Formula:
-     * Deducts 60 minutes break if shift span >= 9 hours (540 mins) or > 6 hours (360 mins)
+     * Deducts 60 minutes break if shift span > 6 hours (360 mins)
      */
     function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
       const s = timeToMinutes(startStr);
       const e = timeToMinutes(endStr);
       if (s === null || e === null || e <= s) return "";
       const span = e - s;
-      const net = span >= 540 ? span - 60 : (span > 360 ? span - 60 : span);
+      const net = span > 360 ? span - 60 : span;
       return net > 0 ? minutesToDuration(net) : "";
     }
 
@@ -1154,7 +723,7 @@
     }
 
     /*************************************************************************
-     * 4. FORMULA-AWARE SINGLE-SHEET & MULTI-TAB EXCEL PARSER
+     * 4. FORMULA-AWARE SINGLE-SHEET & MULTI-TAB EXCEL PARSER (PER-WEEK ROSTERS)
      *************************************************************************/
     function extractSheetCellMatrix(sheet) {
       if (!sheet || !sheet["!ref"]) return [];
@@ -1182,19 +751,16 @@
     }
 
     function parseWorkbookToSchedule(workbook, preferredSheetName = null) {
+      // 1. Check for clean multi-tab / compact table format first
       if (!preferredSheetName) {
         const cleanWeeks = [];
-        const cleanEmployeesSet = new Set();
 
         workbook.SheetNames.forEach((sheetName, idx) => {
           const sheet = workbook.Sheets[sheetName];
           const rows = extractSheetCellMatrix(sheet);
           const parsedTabs = parseCleanTeamTabs(rows, sheetName, idx);
           if (parsedTabs && parsedTabs.length > 0) {
-            parsedTabs.forEach(w => {
-              cleanWeeks.push(w);
-              w._employees.forEach(e => cleanEmployeesSet.add(e));
-            });
+            parsedTabs.forEach(w => cleanWeeks.push(w));
           }
         });
 
@@ -1202,12 +768,12 @@
           return {
             selectedSheet: workbook.SheetNames[0],
             scheduleSheets: workbook.SheetNames,
-            employees: Array.from(cleanEmployeesSet),
-            weeks: cleanWeeks.map(({ _employees, ...rest }) => rest)
+            weeks: cleanWeeks
           };
         }
       }
 
+      // 2. Parse manager single-sheet stacked weekly blocks (every NAME header row)
       const scheduleSheets = workbook.SheetNames.filter(name => {
         const rows = extractSheetCellMatrix(workbook.Sheets[name]);
         return rows.some(r => String(r[0] || "").trim().toUpperCase() === "NAME");
@@ -1227,7 +793,6 @@
         return {
           selectedSheet: targetSheetName,
           scheduleSheets: scheduleSheets.length > 0 ? scheduleSheets : workbook.SheetNames,
-          employees: parsedRaw.employees,
           weeks: parsedRaw.weeks
         };
       }
@@ -1285,8 +850,8 @@
               id: `w${idx + 1}_${results.length + 1}`,
               tabName: `${days[0].date.slice(0, 5)} - ${days[days.length - 1].date.slice(0, 5)}`,
               label: formatIsoWeekLabel(days, weekNum),
-              days,
-              _employees: safeNames
+              employees: safeNames,
+              days
             });
           }
         }
@@ -1296,7 +861,6 @@
 
     function parseManagerSingleSheet(rows) {
       const weeks = [];
-      const allEmployeesOrdered = [];
 
       for (let r = 0; r < rows.length; r++) {
         const row = rows[r];
@@ -1343,12 +907,8 @@
             empRows.push(eRow);
           }
 
+          // Strict per-week employee roster: only employees listed in THIS weekly block
           const safeBlockNames = sanitizeEmployeeNames(rawBlockNames);
-          safeBlockNames.forEach(name => {
-            if (!allEmployeesOrdered.includes(name)) {
-              allEmployeesOrdered.push(name);
-            }
-          });
 
           const days = daySpecs.map(d => {
             const shifts = {};
@@ -1398,22 +958,21 @@
               id: `w${weekNum}`,
               tabName: `${startShort} - ${endShort}`,
               label: formatIsoWeekLabel(days, weekNum),
+              employees: safeBlockNames,
               days
             });
           }
         }
       }
 
-      return {
-        employees: allEmployeesOrdered,
-        weeks
-      };
+      return { weeks };
     }
 
     /*************************************************************************
      * 5. PDF EXPORT ENGINE (WEEK RANGE & PRIVACY-SAFE LANDSCAPE A4 TABLE)
      *************************************************************************/
     function openPdfExportModal() {
+      if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
       const currentWeek = weeks[state.selectedWeekIndex] || weeks[0];
 
@@ -1458,7 +1017,8 @@
     }
 
     function executePdfExport() {
-      const { employees, weeks } = state.scheduleData;
+      if (!state.scheduleData || !state.scheduleData.weeks.length) return;
+      const { weeks } = state.scheduleData;
       const scope = document.querySelector('input[name="pdfScope"]:checked')?.value || "current";
       const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
 
@@ -1473,18 +1033,20 @@
         selectedWeeks = weeks.slice(startIdx, endIdx + 1);
       }
 
-      const exportEmployees = (applyFilter && (state.myName || state.friendName))
-        ? employees.filter(e => e === state.myName || e === state.friendName)
-        : employees;
-
       const printRoot = document.getElementById("printOutputRoot");
       printRoot.innerHTML = selectedWeeks.map(week => {
+        // Use strictly the employees listed in THIS specific week
+        const weekEmployees = week.employees || [];
+        const exportEmployees = (applyFilter && (state.myName || state.friendName))
+          ? weekEmployees.filter(e => e === state.myName || e === state.friendName)
+          : weekEmployees;
+
         const weekTotals = {};
         exportEmployees.forEach(e => (weekTotals[e] = 0));
 
         const rowsHtml = week.days.map(day => {
           let dayStoreMins = 0;
-          employees.forEach(emp => {
+          weekEmployees.forEach(emp => {
             if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
           });
 
@@ -1518,7 +1080,7 @@
 
         let grandStoreMins = 0;
         week.days.forEach(d => {
-          employees.forEach(emp => {
+          weekEmployees.forEach(emp => {
             if (d.shifts[emp]) grandStoreMins += getShiftMinutes(d.shifts[emp]);
           });
         });
@@ -1559,7 +1121,7 @@
     }
 
     /*************************************************************************
-     * 6. UI RENDERING (SOLO-FIRST FRIEND BUTTON, GREEN SHARED DAYS OFF, CARDS & CALENDAR VIEW)
+     * 6. UI RENDERING (PER-WEEK ROSTER, SOLO-FIRST FRIEND BUTTON, GREEN DAYS OFF)
      *************************************************************************/
     function showToast(msg, icon = "✓") {
       const toast = document.getElementById("toast");
@@ -1573,16 +1135,42 @@
     }
 
     function populateControls() {
-      const { employees, weeks } = state.scheduleData;
+      const weekDropdown = document.getElementById("weekDropdown");
+      const prevBtn = document.getElementById("prevWeekBtn");
+      const nextBtn = document.getElementById("nextWeekBtn");
+      const mySelect = document.getElementById("myNameSelect");
+      const friendSelect = document.getElementById("friendNameSelect");
+      const addFriendBtn = document.getElementById("addFriendBtn");
+      const friendSelectContainer = document.getElementById("friendSelectContainer");
+      const exportPdfBtn = document.getElementById("openPdfModalBtn");
+
+      document.getElementById("dataSourceText").textContent = state.sourceLabel;
+
+      if (!state.scheduleData || !state.scheduleData.weeks.length) {
+        weekDropdown.disabled = true;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        mySelect.disabled = true;
+        addFriendBtn.disabled = true;
+        exportPdfBtn.disabled = true;
+        return;
+      }
+
+      const { weeks } = state.scheduleData;
       if (state.selectedWeekIndex >= weeks.length) {
         state.selectedWeekIndex = 0;
       }
 
-      // University-Style Calendar Week Dropdown + Left/Right Arrow Buttons
-      const weekDropdown = document.getElementById("weekDropdown");
-      const prevBtn = document.getElementById("prevWeekBtn");
-      const nextBtn = document.getElementById("nextWeekBtn");
+      const activeWeek = weeks[state.selectedWeekIndex];
+      const weekEmployees = activeWeek.employees || [];
 
+      // Enable controls now that schedule data is loaded
+      weekDropdown.disabled = false;
+      mySelect.disabled = false;
+      addFriendBtn.disabled = false;
+      exportPdfBtn.disabled = false;
+
+      // University-Style Calendar Week Dropdown + Left/Right Arrow Buttons
       weekDropdown.innerHTML = weeks
         .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
         .join("");
@@ -1590,25 +1178,22 @@
       prevBtn.disabled = state.selectedWeekIndex <= 0;
       nextBtn.disabled = state.selectedWeekIndex >= weeks.length - 1;
 
-      // Validate saved names against current roster
-      if (state.myName && !employees.includes(state.myName)) state.myName = "";
-      if (state.friendName && !employees.includes(state.friendName)) {
+      // Preserve saved selection ONLY if the employee exists in the active week's rows
+      if (state.myName && !weekEmployees.includes(state.myName)) {
+        state.myName = "";
+      }
+      if (state.friendName && !weekEmployees.includes(state.friendName)) {
         state.friendName = "";
         state.compareOpen = false;
       }
 
-      const mySelect = document.getElementById("myNameSelect");
-      const friendSelect = document.getElementById("friendNameSelect");
-      const addFriendBtn = document.getElementById("addFriendBtn");
-      const friendSelectContainer = document.getElementById("friendSelectContainer");
-
       mySelect.innerHTML =
         `<option value="">— All Team Members —</option>` +
-        employees.map(e => `<option value="${e}" ${state.myName === e ? "selected" : ""}>${e}</option>`).join("");
+        weekEmployees.map(e => `<option value="${e}" ${state.myName === e ? "selected" : ""}>${e}</option>`).join("");
 
       friendSelect.innerHTML =
         `<option value="">— None —</option>` +
-        employees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
+        weekEmployees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
 
       // Toggle between "+ Compare with friend" button and active friend dropdown
       if (state.compareOpen || state.friendName) {
@@ -1643,15 +1228,13 @@
 
       btnCards.className = state.viewMode === "cards" ? activeClass : inactiveClass;
       btnCalendar.className = state.viewMode === "calendar" ? activeClass : inactiveClass;
-
-      document.getElementById("dataSourceText").textContent = state.sourceLabel;
     }
 
     function renderSummaryBanner(week) {
       const banner = document.getElementById("summaryBanner");
       const { myName, friendName } = state;
 
-      if (!myName && !friendName) {
+      if (!week || (!myName && !friendName)) {
         banner.classList.add("hidden");
         banner.innerHTML = "";
         return;
@@ -1700,7 +1283,7 @@
             const myOff = !mySh || Boolean(mySh.note);
             const friendOff = !sh || Boolean(sh.note);
             if (myOff && friendOff) {
-              sharedDaysOff.push(`${d.shortDay} ${d.date}`);
+              sharedDaysOff.push(`${d.shortDay} ${d.date.slice(0, 5)}`);
             }
           }
         });
@@ -1734,12 +1317,12 @@
 
     function renderCardsView(week) {
       const container = document.getElementById("scheduleContainer");
-      const { employees } = state.scheduleData;
+      const weekEmployees = week.employees || [];
       const { myName, friendName, onlySelected } = state;
 
       const visibleEmployees = (onlySelected && (myName || friendName))
-        ? employees.filter(e => e === myName || e === friendName)
-        : employees;
+        ? weekEmployees.filter(e => e === myName || e === friendName)
+        : weekEmployees;
 
       const cardsHtml = week.days.map(day => {
         const myShift = myName ? day.shifts[myName] : null;
@@ -1754,10 +1337,10 @@
           (!myShift || Boolean(myShift.note)) &&
           (!friendShift || Boolean(friendShift.note));
 
-        // Calculate total store hours cumulating ALL active employees for the day
+        // Calculate total store hours cumulating ALL active employees in this week for the day
         let totalStoreMins = 0;
         let totalWorkingCount = 0;
-        employees.forEach(emp => {
+        weekEmployees.forEach(emp => {
           const sh = day.shifts[emp];
           if (sh) {
             if (!sh.note) totalWorkingCount++;
@@ -1779,7 +1362,7 @@
         const cleanTag = cleanDayTag(day.tag);
 
         const cardBorder = overlap
-          ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-200/70 dark:ring-amber-800/50"
+          ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-200/70 dark:ring-amber-800/50 bg-amber-50/20 dark:bg-amber-950/15"
           : isSharedDayOff
           ? "border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-200/70 dark:ring-emerald-800/50 bg-emerald-50/25 dark:bg-emerald-950/20"
           : myShift
@@ -1879,12 +1462,12 @@
 
     function renderCalendarView(week) {
       const container = document.getElementById("scheduleContainer");
-      const { employees } = state.scheduleData;
+      const weekEmployees = week.employees || [];
       const { myName, friendName, onlySelected } = state;
 
       const visibleEmployees = (onlySelected && (myName || friendName))
-        ? employees.filter(e => e === myName || e === friendName)
-        : employees;
+        ? weekEmployees.filter(e => e === myName || e === friendName)
+        : weekEmployees;
 
       const weekTotals = {};
       visibleEmployees.forEach(emp => {
@@ -1929,7 +1512,7 @@
           (!friendShift || Boolean(friendShift.note));
 
         let dayStoreMins = 0;
-        employees.forEach(emp => {
+        weekEmployees.forEach(emp => {
           if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
         });
         totalWeekStoreMins += dayStoreMins;
@@ -1941,7 +1524,9 @@
           const isMe = emp === myName;
           const isFriend = emp === friendName;
 
-          let tdStyle = isSharedDayOff
+          let tdStyle = overlap
+            ? "bg-amber-50/35 dark:bg-amber-950/20 text-slate-800 dark:text-slate-100"
+            : isSharedDayOff
             ? "bg-emerald-50/45 dark:bg-emerald-950/25 text-slate-800 dark:text-slate-100"
             : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100";
 
@@ -2032,8 +1617,36 @@
     }
 
     function renderAll() {
-      const week = state.scheduleData.weeks[state.selectedWeekIndex] || state.scheduleData.weeks[0];
       populateControls();
+      const container = document.getElementById("scheduleContainer");
+
+      if (!state.scheduleData || !state.scheduleData.weeks.length) {
+        if (state.loadError) {
+          const badge = document.getElementById("dataSourceBadge");
+          const dot = document.getElementById("dataSourceDot");
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800";
+          dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500";
+          document.getElementById("dataSourceText").textContent = "schedule.xlsx unavailable";
+
+          container.innerHTML = `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-800/70 p-8 text-center shadow-sm max-w-lg mx-auto">
+              <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Could not load schedule.xlsx</h2>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5">${state.loadError}</p>
+              <p class="text-xs text-slate-400 dark:text-slate-500 mt-2">Ensure <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">schedule.xlsx</code> is placed in the same directory as <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">index.html</code>.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const week = state.scheduleData.weeks[state.selectedWeekIndex] || state.scheduleData.weeks[0];
       renderSummaryBanner(week);
       if (state.viewMode === "cards") {
         renderCardsView(week);
@@ -2067,7 +1680,7 @@
       });
 
       document.getElementById("nextWeekBtn").addEventListener("click", () => {
-        if (state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
+        if (state.scheduleData && state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
           state.selectedWeekIndex++;
           renderAll();
         }
@@ -2145,43 +1758,39 @@
         if (e.target === document.getElementById("pdfModal")) closePdfExportModal();
       });
 
-      // Match current real-world ISO week in pre-loaded schedule if present (defaults to CW 50)
-      const initialTodayCw = getISOWeekNumber(new Date());
-      const initialMatchIdx = state.scheduleData.weeks.findIndex(w => w.label.startsWith(`CW ${initialTodayCw}:`));
-      if (initialMatchIdx !== -1) {
-        state.selectedWeekIndex = initialMatchIdx;
-      }
-
-      // Render pre-loaded CW 49–53 December schedule immediately
-      renderAll();
-
-      // Automatically fetch ./schedule.xlsx when hosted on GitHub Pages
+      // Load exclusively from ./schedule.xlsx
       try {
         const res = await fetch("./schedule.xlsx", { cache: "no-store" });
-        if (res.ok) {
-          const lastMod = res.headers.get("Last-Modified");
-          const buf = await res.arrayBuffer();
-          const wb = XLSX.read(buf, { type: "array", cellFormula: true, cellNF: true });
-          const parsed = parseWorkbookToSchedule(wb);
-          state.workbook = wb;
-          state.scheduleData = parsed;
-          state.activeSheetName = parsed.selectedSheet;
-
-          const todayCw = getISOWeekNumber(new Date());
-          const matchingIdx = parsed.weeks.findIndex(w => w.label.startsWith(`CW ${todayCw}:`));
-          if (matchingIdx !== -1) {
-            state.selectedWeekIndex = matchingIdx;
-          } else if (state.selectedWeekIndex >= parsed.weeks.length) {
-            state.selectedWeekIndex = 0;
-          }
-
-          state.sourceLabel = formatRelativeUpdatedLabel(lastMod);
-          renderAll();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} while fetching ./schedule.xlsx`);
         }
-      } catch (_) {
-        // Standalone fallback when ./schedule.xlsx is not present
+        const lastMod = res.headers.get("Last-Modified");
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array", cellFormula: true, cellNF: true });
+        const parsed = parseWorkbookToSchedule(wb);
+
+        state.workbook = wb;
+        state.scheduleData = parsed;
+        state.activeSheetName = parsed.selectedSheet;
+        state.loadError = null;
+
+        // Default to current real-world ISO calendar week if present, otherwise latest available week
+        const todayCw = getISOWeekNumber(new Date());
+        const matchingIdx = parsed.weeks.findIndex(w => w.label.startsWith(`CW ${todayCw}:`));
+        if (matchingIdx !== -1) {
+          state.selectedWeekIndex = matchingIdx;
+        } else {
+          state.selectedWeekIndex = parsed.weeks.length - 1;
+        }
+
+        state.sourceLabel = formatRelativeUpdatedLabel(lastMod);
+        renderAll();
+      } catch (err) {
+        state.loadError = err && err.message ? err.message : "Unable to read schedule.xlsx.";
+        renderAll();
       }
     });
   </script>
 </body>
 </html>
+```
