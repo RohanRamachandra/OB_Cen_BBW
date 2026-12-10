@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Strict Search Engine & Indexing Prevention -->
+  <!-- Strict Search Engine & Crawler Prevention -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
-  <title>Team Shift Plan</title>
+  <title>Team Shift Schedule</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -28,11 +27,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- SheetJS for Client-Side Excel (.xlsx) Parsing & Sanitized Export -->
+  <!-- SheetJS for Client-Side Excel (.xlsx / .xls) Parsing & Export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <style>
-    /* Custom scrollbar & sticky matrix refinement */
+    /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -48,7 +47,7 @@
       background: rgba(148, 163, 184, 0.7);
     }
 
-    /* Sticky table corner elevation */
+    /* Sticky matrix positioning */
     .sticky-corner {
       position: sticky;
       left: 0;
@@ -67,22 +66,22 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-slate-50 text-slate-800 min-h-screen selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- Toast Notification Banner -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
-    <div id="toastInner" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-slate-900 text-white dark:bg-slate-800 border border-slate-700 text-sm font-medium">
-      <span id="toastIcon">✓</span>
-      <span id="toastText">Action completed</span>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl bg-slate-900 text-white border border-slate-700 text-sm font-medium">
+      <span id="toastIcon" class="text-emerald-400 font-bold">✓</span>
+      <span id="toastText">Ready</span>
     </div>
   </div>
 
-  <!-- Top Header Bar -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand / Title -->
+      <!-- App Brand & Active Source Status -->
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="3" />
             <line x1="16" y1="2" x2="16" y2="6" />
@@ -91,47 +90,35 @@
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight">Shift Schedule</h1>
-            <span id="dataSourceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
-              Demo Data
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Team Shift Schedule</h1>
+            <span id="dataSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Dec 2026 (5 Weeks)
             </span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">First-name view • Unlisted link</p>
+          <p class="text-xs text-slate-500">First-name privacy mode • Unlisted web view</p>
         </div>
       </div>
 
-      <!-- Right Action Buttons -->
-      <div class="flex items-center gap-2">
-        <!-- Upload Excel Button -->
-        <label for="xlsxUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
-          <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <!-- Header Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Upload Manager Raw Excel or Clean Excel -->
+        <label for="xlsxUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 transition">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="17 8 12 3 7 8" />
             <line x1="12" y1="3" x2="12" y2="15" />
           </svg>
-          <span>Load .xlsx</span>
+          <span>Load .xlsx / .xls</span>
         </label>
         <input id="xlsxUpload" type="file" accept=".xlsx,.xls" class="hidden" />
 
-        <!-- Privacy & GitHub Setup Button -->
-        <button id="openGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- GitHub Pages & Privacy Guide Button -->
+        <button id="openGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
           </svg>
-          <span class="hidden sm:inline">GitHub & Privacy</span>
-          <span class="sm:hidden">Setup</span>
-        </button>
-
-        <!-- Dark/Light Theme Toggle -->
-        <button id="themeToggle" type="button" aria-label="Toggle color theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
-          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="5" />
-            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-          </svg>
-          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
+          <span>GitHub & Privacy</span>
         </button>
       </div>
     </div>
@@ -140,102 +127,102 @@
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- Filter & View Control Card -->
-    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-4">
-      <!-- Top Row: Week Selector + View Toggle -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <!-- Week Pills -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" id="weekSelectorContainer">
+    <!-- Filter, Week Switcher & Export Panel -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
+      <!-- Top Row: Week Switcher Pills & View Mode Toggle -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Week Pills + Mobile Dropdown -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="weekSelectorContainer">
           <!-- Populated dynamically -->
         </div>
 
         <!-- View Mode Switcher -->
-        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
-          <button id="btnCardsView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/70 self-start lg:self-auto shrink-0">
+          <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <rect x="3" y="3" width="7" height="7" rx="1.5" />
               <rect x="14" y="3" width="7" height="7" rx="1.5" />
               <rect x="3" y="14" width="7" height="7" rx="1.5" />
               <rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
-            <span>Cards / Timeline</span>
+            <span>Daily Cards</span>
           </button>
-          <button id="btnMatrixView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="btnMatrixView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <line x1="3" y1="9" x2="21" y2="9" />
               <line x1="9" y1="3" x2="9" y2="21" />
             </svg>
-            <span>Full Matrix</span>
+            <span>Matrix Table</span>
           </button>
         </div>
       </div>
 
-      <!-- Second Row: Person & Friend Comparison Selectors -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <!-- Second Row: My Name, Compare with Friend, Filter Toggle & Clean Export -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
         <!-- My Name -->
         <div>
-          <label for="myNameSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+          <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
             My Name
           </label>
-          <select id="myNameSelect" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <select id="myNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
             <option value="">— All Team Members —</option>
           </select>
         </div>
 
         <!-- Compare With Friend -->
         <div>
-          <label for="friendNameSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-            Compare With (Friend)
+          <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Compare With Friend
           </label>
-          <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
             <option value="">— None —</option>
           </select>
         </div>
 
-        <!-- Filter Scope Toggle -->
+        <!-- Show Only Selected People Toggle -->
         <div class="flex flex-col justify-end">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 select-none">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200 select-none transition">
             <input id="onlySelectedToggle" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
-            <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Only show selected people</span>
+            <span class="text-xs sm:text-sm font-medium text-slate-700">Show only selected people</span>
           </label>
         </div>
 
-        <!-- Export Clean Web-Ready File -->
+        <!-- Export Clean Multi-Week schedule.xlsx -->
         <div class="flex flex-col justify-end">
-          <button id="exportCleanBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <button id="exportCleanBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>Download Clean schedule.xlsx</span>
+            <span>Export Clean schedule.xlsx</span>
           </button>
         </div>
       </div>
 
-      <!-- Dynamic Personal / Comparison Summary Strip -->
-      <div id="summaryBanner" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+      <!-- Dynamic Personal & Friend Overlap Summary Banner -->
+      <div id="summaryBanner" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
         <!-- Populated dynamically -->
       </div>
     </section>
 
-    <!-- Main Schedule Render Area -->
+    <!-- Active Week Schedule Display -->
     <section id="scheduleContainer">
-      <!-- Cards View or Matrix View injected here -->
+      <!-- Cards or Matrix View rendered here -->
     </section>
 
   </main>
 
   <!-- GitHub Pages & Privacy Guide Modal -->
-  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Host Privately on GitHub Pages</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Free, fast, mobile-ready, and hidden from Google search.</p>
+          <h2 class="text-lg font-bold text-slate-900">GitHub Pages & Privacy Setup</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Host your clean multi-week schedule for free without Google indexing.</p>
         </div>
-        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -243,49 +230,42 @@
         </button>
       </div>
 
-      <!-- Step-by-Step Instructions -->
-      <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
-        <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60">
-          <p class="font-semibold text-emerald-900 dark:text-emerald-300 mb-1">1. Automatic Surname Removal</p>
-          <p class="text-xs leading-relaxed">
-            Whenever you load your manager's raw Excel file here and click <strong>Download Clean schedule.xlsx</strong>, all last names, contract hours, and admin notes are stripped out—leaving only first names and shift times.
+      <div class="space-y-4 text-sm text-slate-700">
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p class="font-semibold text-emerald-900 mb-1">1. Automatic Multi-Week Sanitization</p>
+          <p class="text-xs text-emerald-800 leading-relaxed">
+            When you click <strong>Load .xlsx / .xls</strong> and select your manager's raw single-sheet file (e.g. <code>Dezember</code>), every stacked weekly table is extracted, last names and contract hours are stripped, and clicking <strong>Export Clean schedule.xlsx</strong> generates a clean workbook with one tab per week.
           </p>
         </div>
 
         <div class="space-y-2">
-          <p class="font-semibold text-slate-900 dark:text-white">2. Block Search Engines (<code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">robots.txt</code>)</p>
-          <p class="text-xs text-slate-600 dark:text-slate-400">
-            This HTML file already includes <code class="text-xs">noindex, nofollow</code> meta tags. Create a second file named <code class="text-xs font-semibold">robots.txt</code> in your GitHub repository with this exact content:
+          <p class="font-semibold text-slate-900">2. Block Search Engines (<code class="text-xs px-1.5 py-0.5 rounded bg-slate-100">robots.txt</code>)</p>
+          <p class="text-xs text-slate-600">
+            This HTML file already includes <code class="text-xs">noindex, nofollow</code> meta tags. Also upload a plain text file named <code class="text-xs font-semibold">robots.txt</code> to your GitHub repository root:
           </p>
           <div class="relative">
             <pre id="robotsContent" class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto">User-agent: *
 Disallow: /</pre>
-            <button id="copyRobotsBtn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-white transition">
+            <button id="copyRobotsBtn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">
               Copy robots.txt
             </button>
           </div>
         </div>
 
         <div class="space-y-2">
-          <p class="font-semibold text-slate-900 dark:text-white">3. Quick GitHub Pages Setup (2 Minutes)</p>
-          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            <li>Create a new GitHub repository with a non-guessable name (e.g., <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">team-plan-7492x</code>) and do not link it publicly.</li>
-            <li>Upload three files into the root folder:
-              <ul class="list-disc list-inside ml-4 mt-1 space-y-0.5 font-mono text-[11px]">
-                <li>index.html <span class="font-sans text-slate-500">(this web page)</span></li>
-                <li>schedule.xlsx <span class="font-sans text-slate-500">(exported via the green Download button)</span></li>
-                <li>robots.txt <span class="font-sans text-slate-500">(prevents web crawlers)</span></li>
-              </ul>
-            </li>
-            <li>Go to <strong>Settings → Pages → Branch: main / (root) → Save</strong>.</li>
-            <li>Share the generated link in your team chat. Whenever a new week comes out, just drag-and-drop the updated <code class="font-mono">schedule.xlsx</code> into GitHub!</li>
+          <p class="font-semibold text-slate-900">3. Fast GitHub Pages Steps</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
+            <li>Create a public repository with an unlisted, non-guessable name (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100">shift-plan-8492x</code>).</li>
+            <li>Upload <code class="font-mono">index.html</code>, <code class="font-mono">schedule.xlsx</code> (from the green Export button), and <code class="font-mono">robots.txt</code>.</li>
+            <li>Open <strong>Settings → Pages → Build and deployment</strong>, choose <strong>Branch: main / (root)</strong>, and click <strong>Save</strong>.</li>
+            <li>Each time your manager adds a new week to her sheet, drop her file here, export <code class="font-mono">schedule.xlsx</code>, and replace it in GitHub!</li>
           </ol>
         </div>
       </div>
 
-      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-        <button id="closeGuideBtnBottom" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
-          Got it
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button id="closeGuideBtnBottom" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+          Close Guide
         </button>
       </div>
     </div>
@@ -293,44 +273,134 @@ Disallow: /</pre>
 
   <script>
     /*************************************************************************
-     * 1. BUILT-IN SAMPLE DATA (First names only, based on Dec 2026 schedule)
+     * 1. PRE-LOADED DECEMBER 2026 DATA (ALL 5 STACKED WEEKS — FIRST NAMES ONLY)
      *************************************************************************/
-    const SAMPLE_DATA = {
+    const SAMPLE_SCHEDULE = {
       employees: [
         "Asmaa", "Vivian", "Shabnam", "Ralaha", "Sebastian",
         "Jumeirah", "Pamela", "Rohan", "Enise", "Meltem",
-        "Berzde", "Mia", "Nele", "Jasemeen", "Maya"
+        "Berzde", "Lara", "Mia", "Nele", "Jasemeen", "Maya"
       ],
       weeks: [
         {
           id: "w1",
-          label: "Week 1 • 07.12 – 13.12",
+          tabName: "30.11 - 06.12",
+          label: "Week 1 • 30.11 – 06.12",
           days: [
             {
-              date: "07.12.26", dayName: "Monday", shortDay: "Mon",
+              date: "30.11.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
+                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
+                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "10:00", end: "15:00", hours: "5:00" },
+                Enise: { start: "13:00", end: "18:00", hours: "5:00" },
+                Berzde: { start: "15:30", end: "20:30", hours: "5:00" }
+              }
+            },
+            {
+              date: "01.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Nele: { start: "11:30", end: "20:30", hours: "8:00" },
+                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
+              }
+            },
+            {
+              date: "02.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "10:00", end: "19:00", hours: "8:00" },
+                Jumeirah: { start: "16:30", end: "20:30", hours: "4:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Berzde: { start: "17:00", end: "20:00", hours: "3:00" }
+              }
+            },
+            {
+              date: "03.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
                 Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
                 Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
                 Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Lara: { start: "16:00", end: "20:00", hours: "4:00" }
+              }
+            },
+            {
+              date: "04.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
+                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
+                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
+                Jumeirah: { start: "17:30", end: "22:30", hours: "5:00" },
+                Rohan: { start: "13:00", end: "18:00", hours: "5:00" },
+                Enise: { start: "12:00", end: "19:30", hours: "7:00" },
+                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
+                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
+              }
+            },
+            {
+              date: "05.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
+              shifts: {
+                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
+                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
+                Jumeirah: { start: "17:30", end: "22:30", hours: "5:00" },
+                Rohan: { start: "13:00", end: "18:00", hours: "5:00" },
+                Enise: { start: "12:00", end: "19:30", hours: "7:00" },
+                Lara: { start: "13:00", end: "18:00", hours: "5:00" },
+                Mia: { start: "16:00", end: "20:00", hours: "4:00" },
+                Nele: { start: "15:30", end: "20:00", hours: "4:30" }
+              }
+            },
+            {
+              date: "06.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
+              shifts: {}
+            }
+          ]
+        },
+        {
+          id: "w2",
+          tabName: "07.12 - 13.12",
+          label: "Week 2 • 07.12 – 13.12",
+          days: [
+            {
+              date: "07.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
+                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
                 Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
                 Enise: { start: "13:00", end: "18:00", hours: "5:00" },
                 Berzde: { start: "14:00", end: "20:30", hours: "6:00" }
               }
             },
             {
-              date: "08.12.26", dayName: "Tuesday", shortDay: "Tue",
+              date: "08.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
                 Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
                 Mia: { start: "16:30", end: "20:00", hours: "3:30" },
                 Jasemeen: { start: "17:00", end: "20:00", hours: "3:00" }
               }
             },
             {
-              date: "09.12.26", dayName: "Wednesday", shortDay: "Wed",
+              date: "09.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
               shifts: {
                 Asmaa: { start: "09:00", end: "22:30", hours: "12:15" },
                 Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
@@ -338,13 +408,15 @@ Disallow: /</pre>
                 Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
                 Sebastian: { start: "15:30", end: "22:30", hours: "6:00" },
                 Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
                 Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
                 Enise: { start: "17:30", end: "22:30", hours: "5:00" }
               }
             },
             {
-              date: "10.12.26", dayName: "Thursday", shortDay: "Thu",
+              date: "10.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
               shifts: {
+                Vivian: { start: "11:00", end: "15:00", hours: "4:00" },
                 Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
                 Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
                 Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
@@ -354,13 +426,12 @@ Disallow: /</pre>
               }
             },
             {
-              date: "11.12.26", dayName: "Friday", shortDay: "Fri",
+              date: "11.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Vivian: { start: "11:30", end: "20:30", hours: "8:15" },
                 Shabnam: { start: "13:30", end: "22:30", hours: "8:15" },
-                Ralaha: { start: "16:30", end: "22:30", hours: "6:00" },
-                Sebastian: { start: "13:00", end: "18:00", hours: "5:00" },
+                Ralaha: { start: "11:00", end: "20:00", hours: "8:00" },
+                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
                 Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
                 Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
                 Enise: { start: "13:30", end: "22:30", hours: "8:00" },
@@ -369,21 +440,21 @@ Disallow: /</pre>
               }
             },
             {
-              date: "12.12.26", dayName: "Saturday", shortDay: "Sat",
+              date: "12.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
                 Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
                 Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
                 Ralaha: { start: "16:30", end: "22:30", hours: "6:00" },
                 Sebastian: { start: "13:00", end: "18:00", hours: "5:00" },
-                Pamela: { start: "12:00", end: "17:00", hours: "5:00" },
+                Pamela: { start: "10:00", end: "15:00", hours: "5:00" },
                 Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
                 Enise: { start: "14:30", end: "22:30", hours: "7:00" },
                 Nele: { start: "13:00", end: "18:00", hours: "5:00" }
               }
             },
             {
-              date: "13.12.26", dayName: "Sunday", shortDay: "Sun",
+              date: "13.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
               shifts: {
                 Asmaa: { start: "12:30", end: "18:30", hours: "6:00" },
                 Vivian: { start: "12:30", end: "18:30", hours: "6:00" },
@@ -398,63 +469,252 @@ Disallow: /</pre>
           ]
         },
         {
-          id: "w2",
-          label: "Week 2 • 14.12 – 20.12",
+          id: "w3",
+          tabName: "14.12 - 20.12",
+          label: "Week 3 • 14.12 – 20.12",
           days: [
             {
-              date: "14.12.26", dayName: "Monday", shortDay: "Mon",
+              date: "14.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Enise: { start: "11:30", end: "18:30", hours: "6:30" },
+                Nele: { start: "11:30", end: "20:30", hours: "8:00" }
+              }
+            },
+            {
+              date: "15.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
                 Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "5:30" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
+                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
+              }
+            },
+            {
+              date: "16.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Mia: { start: "17:00", end: "20:00", hours: "3:00" }
+              }
+            },
+            {
+              date: "17.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
+                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
                 Rohan: { start: "10:00", end: "15:00", hours: "5:00" }
               }
             },
             {
-              date: "15.12.26", dayName: "Tuesday", shortDay: "Tue",
+              date: "18.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
-                Pamela: { start: "09:30", end: "14:30", hours: "5:00" }
+                Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
+                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Meltem: { start: "13:30", end: "22:30", hours: "8:00" },
+                Maya: { start: "16:30", end: "20:00", hours: "3:30" }
               }
             },
             {
-              date: "16.12.26", dayName: "Wednesday", shortDay: "Wed",
+              date: "19.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
               shifts: {
-                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
+                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "16:30", end: "22:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Enise: { start: "13:00", end: "20:30", hours: "6:30" },
+                Meltem: { start: "13:30", end: "22:30", hours: "8:00" },
+                Berzde: { start: "13:00", end: "18:00", hours: "5:00" },
+                Jasemeen: { start: "16:00", end: "20:00", hours: "4:00" }
+              }
+            },
+            {
+              date: "20.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
+              shifts: {}
+            }
+          ]
+        },
+        {
+          id: "w4",
+          tabName: "21.12 - 27.12",
+          label: "Week 4 • 21.12 – 27.12",
+          days: [
+            {
+              date: "21.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
+                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
+                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "13:30", end: "20:30", hours: "6:30" },
                 Enise: { start: "14:00", end: "20:00", hours: "6:00" }
               }
             },
             {
-              date: "17.12.26", dayName: "Thursday", shortDay: "Thu",
+              date: "22.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
                 Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" }
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Mia: { start: "16:30", end: "20:30", hours: "4:00" },
+                Nele: { start: "13:00", end: "18:00", hours: "5:00" },
+                Jasemeen: { start: "16:30", end: "20:30", hours: "4:00" }
               }
             },
             {
-              date: "18.12.26", dayName: "Friday", shortDay: "Fri",
+              date: "23.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
-                Rohan: { start: "13:30", end: "20:30", hours: "6:30" },
-                Mia: { start: "16:30", end: "20:00", hours: "3:30" }
-              }
-            },
-            {
-              date: "19.12.26", dayName: "Saturday", shortDay: "Sat",
-              shifts: {
                 Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
-                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
-                Rohan: { start: "10:00", end: "15:00", hours: "5:00" }
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "13:30", end: "20:30", hours: "6:30" }
               }
             },
             {
-              date: "20.12.26", dayName: "Sunday", shortDay: "Sun",
+              date: "24.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
               shifts: {
-                Maya: { start: "12:30", end: "18:30", hours: "6:00" },
-                Nele: { start: "12:30", end: "18:30", hours: "6:00" }
+                Shabnam: { start: "09:00", end: "15:00", hours: "6:00" },
+                Ralaha: { start: "09:00", end: "15:00", hours: "6:00" },
+                Jumeirah: { start: "09:00", end: "15:00", hours: "6:00" },
+                Meltem: { start: "09:00", end: "15:00", hours: "6:00" },
+                Mia: { start: "10:00", end: "15:00", hours: "5:00" },
+                Nele: { start: "10:00", end: "15:00", hours: "5:00" },
+                Maya: { start: "10:00", end: "15:00", hours: "5:00" }
               }
+            },
+            {
+              date: "25.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
+                Shabnam: { start: "09:00", end: "18:00", hours: "8:00" },
+                Ralaha: { start: "09:00", end: "18:00", hours: "8:00" },
+                Sebastian: { start: "09:00", end: "18:00", hours: "8:00" },
+                Jumeirah: { start: "09:00", end: "15:30", hours: "6:00" },
+                Pamela: { start: "09:00", end: "13:00", hours: "4:00" },
+                Rohan: { start: "09:00", end: "13:00", hours: "4:00" },
+                Enise: { start: "09:00", end: "13:00", hours: "4:00" },
+                Meltem: { start: "09:00", end: "12:00", hours: "3:00" },
+                Berzde: { start: "09:00", end: "12:00", hours: "3:00" },
+                Mia: { start: "09:00", end: "10:30", hours: "1:30" },
+                Nele: { start: "09:00", end: "10:30", hours: "1:30" },
+                Jasemeen: { start: "09:00", end: "10:30", hours: "1:30" },
+                Maya: { start: "09:00", end: "10:30", hours: "1:30" }
+              }
+            },
+            {
+              date: "26.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
+              shifts: {}
+            },
+            {
+              date: "27.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
+              shifts: {}
+            }
+          ]
+        },
+        {
+          id: "w5",
+          tabName: "28.12 - 03.01",
+          label: "Week 5 • 28.12 – 03.01",
+          days: [
+            {
+              date: "28.12.26", dayName: "Monday", shortDay: "Mon", tag: "Umbau",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Enise: { start: "13:00", end: "18:00", hours: "5:00" },
+                Nele: { start: "", end: "", hours: "4:00", note: "Urlaub" }
+              }
+            },
+            {
+              date: "29.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "Umbau",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
+              }
+            },
+            {
+              date: "30.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "Feinschliff",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "13:00", end: "18:00", hours: "5:00" }
+              }
+            },
+            {
+              date: "31.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
+              shifts: {
+                Asmaa: { start: "09:00", end: "16:00", hours: "6:00" },
+                Shabnam: { start: "09:00", end: "18:00", hours: "8:00" },
+                Ralaha: { start: "09:00", end: "16:00", hours: "5:00" },
+                Jumeirah: { start: "09:00", end: "16:00", hours: "6:00" },
+                Pamela: { start: "09:00", end: "16:00", hours: "6:00" },
+                Rohan: { start: "10:00", end: "16:00", hours: "5:00" },
+                Enise: { start: "09:00", end: "16:00", hours: "6:00" },
+                Mia: { start: "10:00", end: "16:00", hours: "5:00" },
+                Nele: { start: "10:00", end: "16:00", hours: "5:00" }
+              }
+            },
+            {
+              date: "01.01.27", dayName: "Friday", shortDay: "Fri", tag: "",
+              shifts: {}
+            },
+            {
+              date: "02.01.27", dayName: "Saturday", shortDay: "Sat", tag: "",
+              shifts: {}
+            },
+            {
+              date: "03.01.27", dayName: "Sunday", shortDay: "Sun", tag: "",
+              shifts: {}
             }
           ]
         }
@@ -465,23 +725,18 @@ Disallow: /</pre>
      * 2. APPLICATION STATE
      *************************************************************************/
     const state = {
-      scheduleData: SAMPLE_DATA,
-      selectedWeekIndex: 0,
+      scheduleData: SAMPLE_SCHEDULE,
+      selectedWeekIndex: 1, // Default to current week (07.12 - 13.12)
       myName: localStorage.getItem("shift_myName") || "",
       friendName: localStorage.getItem("shift_friendName") || "",
       viewMode: localStorage.getItem("shift_viewMode") || (window.innerWidth < 768 ? "cards" : "matrix"),
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
-      sourceLabel: "Demo Data"
+      sourceLabel: "Dec 2026 (5 Weeks)"
     };
 
     /*************************************************************************
-     * 3. PRIVACY SANITIZER & TIME HELPERS
+     * 3. PRIVACY SANITIZER & TIME UTILITIES
      *************************************************************************/
-    /**
-     * Converts full names (e.g., "Rohan Ramachandra") into privacy-safe
-     * first names ("Rohan"), appending a disambiguating initial only if
-     * two employees share the exact same first name.
-     */
     function sanitizeEmployeeNames(rawNames) {
       const cleaned = rawNames.map(n => String(n || "").trim()).filter(Boolean);
       const firstNames = cleaned.map(full => full.split(/\s+/)[0]);
@@ -491,7 +746,7 @@ Disallow: /</pre>
         counts[key] = (counts[key] || 0) + 1;
       });
 
-      return cleaned.map((full, idx) => {
+      return cleaned.map(full => {
         const parts = full.split(/\s+/);
         const first = parts[0];
         if (counts[first.toLowerCase()] > 1 && parts.length > 1) {
@@ -524,22 +779,61 @@ Disallow: /</pre>
     function formatExcelTime(val) {
       if (val === null || val === undefined || val === "") return "";
       if (typeof val === "number") {
-        // Excel fractional day (e.g., 0.375 -> 09:00)
-        const totalMins = Math.round(val * 24 * 60);
-        if (totalMins <= 0) return "";
-        const h = Math.floor(totalMins / 60);
-        const m = totalMins % 60;
-        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        // Handle Excel serial time (0..1) or integer hours like 4
+        if (val > 0 && val < 1.5) {
+          const totalMins = Math.round(val * 24 * 60);
+          if (totalMins <= 0) return "";
+          const h = Math.floor(totalMins / 60);
+          const m = totalMins % 60;
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        }
+        if (val >= 1.5 && val <= 24) {
+          const h = Math.floor(val);
+          const m = Math.round((val - h) * 60);
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        }
+        return "";
       }
       const str = String(val).trim();
-      if (str === "00:00" || str === "0:00" || str === "0" || str === "-") return "";
+      if (!str || str === "00:00" || str === "0:00" || str === "0" || str === "-") return "";
+      if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(str)) {
+        const [h, m] = str.split(":");
+        return `${h.padStart(2, "0")}:${m.padStart(2, "0")}`;
+      }
       return str;
     }
 
+    function formatExcelDate(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 30000) {
+        // Excel serial date
+        const utcDays = Math.floor(val - 25569);
+        const dateObj = new Date(utcDays * 86400 * 1000);
+        const dd = String(dateObj.getUTCDate()).padStart(2, "0");
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+        const yy = String(dateObj.getUTCFullYear()).slice(-2);
+        return `${dd}.${mm}.${yy}`;
+      }
+      return String(val).trim();
+    }
+
     function parseCompactShiftCell(cellText) {
-      // Parses "09:00 - 15:00 (6:00)" or "09:00-15:00"
       if (!cellText) return null;
       const str = String(cellText).trim();
+      if (!str) return null;
+
+      // Check for Urlaub / special leave note e.g. "Urlaub (4:00)"
+      const noteMatch = str.match(/^([A-Za-zÄÖÜäöüß]+)(?:\s*\((\d{1,2}:\d{2})\))?$/);
+      if (noteMatch) {
+        return {
+          start: "",
+          end: "",
+          hours: noteMatch[2] || "",
+          note: noteMatch[1]
+        };
+      }
+
+      // Check standard "HH:MM - HH:MM (H:MM)"
       const match = str.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\((\d{1,2}:\d{2})\))?/);
       if (!match) return null;
       const start = match[1].padStart(5, "0");
@@ -552,8 +846,19 @@ Disallow: /</pre>
       return { start, end, hours };
     }
 
+    function getShiftMinutes(shift) {
+      if (!shift) return 0;
+      if (shift.hours && shift.hours.includes(":")) {
+        const [h, m] = shift.hours.split(":").map(Number);
+        if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
+      }
+      const s = timeToMinutes(shift.start);
+      const e = timeToMinutes(shift.end);
+      return (s !== null && e !== null && e > s) ? (e - s) : 0;
+    }
+
     function calculateOverlap(shiftA, shiftB) {
-      if (!shiftA || !shiftB) return null;
+      if (!shiftA || !shiftB || shiftA.note || shiftB.note) return null;
       const sA = timeToMinutes(shiftA.start);
       const eA = timeToMinutes(shiftA.end);
       const sB = timeToMinutes(shiftB.start);
@@ -573,195 +878,241 @@ Disallow: /</pre>
       };
     }
 
-    function getShiftMinutes(shift) {
-      if (!shift) return 0;
-      if (shift.hours && shift.hours.includes(":")) {
-        const [h, m] = shift.hours.split(":").map(Number);
-        if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
-      }
-      const s = timeToMinutes(shift.start);
-      const e = timeToMinutes(shift.end);
-      return (s !== null && e !== null && e > s) ? (e - s) : 0;
-    }
-
     /*************************************************************************
-     * 4. EXCEL (.XLSX) PARSER (Supports both Team_View & Admin Layout)
+     * 4. MULTI-BLOCK SINGLE-SHEET & CLEAN MULTI-TAB EXCEL PARSER
      *************************************************************************/
     function parseWorkbookToSchedule(workbook) {
-      // Priority 1: Look for clean "Team_View" sheet
-      const teamSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes("team"));
-      if (teamSheetName) {
-        const sheet = workbook.Sheets[teamSheetName];
+      // Check if this is already a clean multi-week schedule.xlsx (each tab has Date | Day | FirstNames...)
+      const cleanWeeks = [];
+      const cleanEmployeesSet = new Set();
+
+      workbook.SheetNames.forEach((sheetName, idx) => {
+        const sheet = workbook.Sheets[sheetName];
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-        const parsed = parseTeamViewSheet(rows);
-        if (parsed && parsed.weeks.length > 0) return parsed;
-      }
-
-      // Priority 2: Look for month/admin sheet (e.g., Dezember, Admin_Dezember, or first sheet)
-      const adminSheetName =
-        workbook.SheetNames.find(n => /dez|jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|admin/i.test(n)) ||
-        workbook.SheetNames[0];
-      const adminSheet = workbook.Sheets[adminSheetName];
-      const adminRows = XLSX.utils.sheet_to_json(adminSheet, { header: 1, defval: "" });
-      const parsedAdmin = parseAdminSheet(adminRows);
-      if (parsedAdmin && parsedAdmin.weeks.length > 0) return parsedAdmin;
-
-      throw new Error("Could not detect valid shift tables in the Excel file.");
-    }
-
-    function parseTeamViewSheet(rows) {
-      // Find header row containing "Date" and "Day"
-      let headerIdx = rows.findIndex(r =>
-        r.some(c => String(c).trim().toLowerCase() === "date") &&
-        r.some(c => String(c).trim().toLowerCase() === "day")
-      );
-      if (headerIdx === -1) return null;
-
-      const headerRow = rows[headerIdx];
-      const rawNames = [];
-      const colIndices = [];
-
-      headerRow.forEach((cell, idx) => {
-        const txt = String(cell || "").trim();
-        if (idx >= 2 && txt && !/total|contract/i.test(txt)) {
-          rawNames.push(txt);
-          colIndices.push(idx);
+        const parsedTabs = parseCleanTeamTabs(rows, sheetName, idx);
+        if (parsedTabs && parsedTabs.length > 0) {
+          parsedTabs.forEach(w => {
+            cleanWeeks.push(w);
+            w._employees.forEach(e => cleanEmployeesSet.add(e));
+          });
         }
       });
 
-      const safeNames = sanitizeEmployeeNames(rawNames);
-      const weeks = [];
-      let currentDays = [];
-
-      for (let r = headerIdx + 1; r < rows.length; r++) {
-        const row = rows[r];
-        const dateVal = String(row[0] || "").trim();
-        const dayVal = String(row[1] || "").trim();
-
-        if (/week total/i.test(dateVal) || /week total/i.test(dayVal)) {
-          if (currentDays.length > 0) {
-            weeks.push({
-              id: `w${weeks.length + 1}`,
-              label: `Week ${weeks.length + 1} • ${currentDays[0].date.slice(0, 5)} – ${currentDays[currentDays.length - 1].date.slice(0, 5)}`,
-              days: currentDays
-            });
-            currentDays = [];
-          }
-          continue;
-        }
-
-        if (!dateVal || !dayVal || /contract/i.test(dateVal)) continue;
-
-        const shifts = {};
-        safeNames.forEach((empName, idx) => {
-          const cellVal = row[colIndices[idx]];
-          const parsedShift = parseCompactShiftCell(cellVal);
-          if (parsedShift) {
-            shifts[empName] = parsedShift;
-          }
-        });
-
-        currentDays.push({
-          date: dateVal,
-          dayName: dayVal,
-          shortDay: dayVal.slice(0, 3),
-          shifts
-        });
+      if (cleanWeeks.length > 0) {
+        return {
+          employees: Array.from(cleanEmployeesSet),
+          weeks: cleanWeeks.map(({ _employees, ...rest }) => rest)
+        };
       }
 
-      if (currentDays.length > 0) {
-        weeks.push({
-          id: `w${weeks.length + 1}`,
-          label: `Week ${weeks.length + 1} • ${currentDays[0].date.slice(0, 5)} – ${currentDays[currentDays.length - 1].date.slice(0, 5)}`,
-          days: currentDays
-        });
+      // Otherwise parse Manager's Raw Single-Sheet Format (e.g. 'Dezember' or first sheet)
+      const targetSheetName =
+        workbook.SheetNames.find(n => /dez|jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|plan|schicht/i.test(n)) ||
+        workbook.SheetNames[0];
+      const rawSheet = workbook.Sheets[targetSheetName];
+      const rawRows = XLSX.utils.sheet_to_json(rawSheet, { header: 1, defval: "" });
+
+      const parsedRaw = parseManagerSingleSheet(rawRows);
+      if (parsedRaw && parsedRaw.weeks.length > 0) {
+        return parsedRaw;
       }
 
-      return { employees: safeNames, weeks };
+      throw new Error("No valid weekly shift tables found in this Excel file.");
     }
 
-    function parseAdminSheet(rows) {
-      // Detect weekly header blocks where Column A has "NAME"
+    function parseCleanTeamTabs(rows, sheetName, idx) {
+      // Detects clean sheets containing "Date" in Col A and "Day" in Col B
+      const results = [];
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        if (
+          String(row[0] || "").trim().toLowerCase() === "date" &&
+          String(row[1] || "").trim().toLowerCase() === "day"
+        ) {
+          const rawNames = [];
+          const colIndices = [];
+          row.forEach((cell, cIdx) => {
+            const txt = String(cell || "").trim();
+            if (cIdx >= 2 && txt && !/total|contract/i.test(txt)) {
+              rawNames.push(txt);
+              colIndices.push(cIdx);
+            }
+          });
+
+          const safeNames = sanitizeEmployeeNames(rawNames);
+          const days = [];
+
+          for (let dr = r + 1; dr < rows.length; dr++) {
+            const dRow = rows[dr];
+            const dateVal = formatExcelDate(dRow[0]);
+            const dayVal = String(dRow[1] || "").trim();
+            const tagVal = String(dRow[colIndices[colIndices.length - 1] + 1] || "").trim();
+
+            if (!dateVal || /week total/i.test(dateVal) || /date/i.test(dateVal)) break;
+
+            const shifts = {};
+            safeNames.forEach((empName, i) => {
+              const parsed = parseCompactShiftCell(dRow[colIndices[i]]);
+              if (parsed) shifts[empName] = parsed;
+            });
+
+            days.push({
+              date: dateVal,
+              dayName: dayVal || dateVal,
+              shortDay: (dayVal || dateVal).slice(0, 3),
+              tag: tagVal,
+              shifts
+            });
+          }
+
+          if (days.length > 0) {
+            const shortRange = `${days[0].date.slice(0, 5)} – ${days[days.length - 1].date.slice(0, 5)}`;
+            results.push({
+              id: `w${idx + 1}_${results.length + 1}`,
+              tabName: `${days[0].date.slice(0, 5)} - ${days[days.length - 1].date.slice(0, 5)}`,
+              label: `Week ${results.length + idx + 1} • ${shortRange}`,
+              days,
+              _employees: safeNames
+            });
+          }
+        }
+      }
+      return results;
+    }
+
+    function parseManagerSingleSheet(rows) {
       const weeks = [];
-      let globalEmployees = [];
+      const allEmployeesOrdered = [];
 
       for (let r = 0; r < rows.length; r++) {
         const row = rows[r];
         if (String(row[0] || "").trim().toUpperCase() === "NAME") {
-          // Extract day headers & dates from this row (Cols C..W in steps of 3)
+          // Check the row immediately above for special day tags ('DELIVERY', 'Umbau', 'Feinschliff', etc.)
+          const tagRow = r > 0 ? rows[r - 1] : [];
+
+          // Extract 7 day columns (Cols C, F, I, L, O, R, U -> indices 2, 5, 8, 11, 14, 17, 20)
           const daySpecs = [];
           for (let c = 2; c <= 20; c += 3) {
             const dayName = String(row[c] || "").trim();
-            const dateStr = String(row[c + 2] || "").trim();
+            const dateStr = formatExcelDate(row[c + 2]);
+            // Look across the 3 sub-columns in tagRow for any note/tag
+            const rawTag = [tagRow[c], tagRow[c + 1], tagRow[c + 2]]
+              .map(v => String(v || "").trim())
+              .find(v => v && !/officeday|late night/i.test(v)) || "";
+
             if (dayName) {
               daySpecs.push({
                 colStart: c,
                 dayName,
                 shortDay: dayName.slice(0, 3),
-                date: dateStr || `Day ${daySpecs.length + 1}`
+                date: dateStr || `Day ${daySpecs.length + 1}`,
+                tag: rawTag
               });
             }
           }
 
-          // Collect employee rows underneath until blank or total row
-          const weekEmployeesRaw = [];
+          // Determine starting row of employee data (skip 'start | finish | hours' subheader row if present)
+          let empStartRow = r + 1;
+          if (
+            empStartRow < rows.length &&
+            String(rows[empStartRow][2] || "").trim().toLowerCase() === "start"
+          ) {
+            empStartRow++;
+          }
+
+          const rawBlockNames = [];
           const empRows = [];
-          for (let er = r + 2; er < rows.length; er++) {
+
+          for (let er = empStartRow; er < rows.length; er++) {
             const eRow = rows[er];
-            const nameCell = String(eRow[0] || "").trim();
-            if (!nameCell || /^(total|name|officeday|delivery)/i.test(nameCell)) break;
-            weekEmployeesRaw.push(nameCell);
+            const firstCell = String(eRow[0] || "").trim();
+            // Stop at empty row, total row, or next header block
+            if (!firstCell || /^(total|name|officeday|delivery|umbau|feinschliff)/i.test(firstCell)) {
+              break;
+            }
+            rawBlockNames.push(firstCell);
             empRows.push(eRow);
           }
 
-          const safeWeekEmployees = sanitizeEmployeeNames(weekEmployeesRaw);
-          if (globalEmployees.length === 0) globalEmployees = safeWeekEmployees;
+          const safeBlockNames = sanitizeEmployeeNames(rawBlockNames);
+          safeBlockNames.forEach(name => {
+            if (!allEmployeesOrdered.includes(name)) {
+              allEmployeesOrdered.push(name);
+            }
+          });
 
           const days = daySpecs.map(d => {
             const shifts = {};
             empRows.forEach((eRow, idx) => {
-              const empName = safeWeekEmployees[idx];
-              const s = formatExcelTime(eRow[d.colStart]);
-              const f = formatExcelTime(eRow[d.colStart + 1]);
-              const h = formatExcelTime(eRow[d.colStart + 2]);
-              if (s && f) {
-                shifts[empName] = { start: s, end: f, hours: h };
+              const empName = safeBlockNames[idx];
+              const rawStart = eRow[d.colStart];
+              const rawFinish = eRow[d.colStart + 1];
+              const rawHours = eRow[d.colStart + 2];
+
+              const startStr = formatExcelTime(rawStart);
+              const finishStr = formatExcelTime(rawFinish);
+              const hoursStr = formatExcelTime(rawHours);
+
+              // Detect non-time text like "Urlaub" in start cell
+              if (startStr && !startStr.includes(":") && /[a-zA-Z]/.test(startStr)) {
+                shifts[empName] = {
+                  start: "",
+                  end: "",
+                  hours: hoursStr,
+                  note: startStr
+                };
+              } else if (startStr && finishStr && startStr.includes(":") && finishStr.includes(":")) {
+                shifts[empName] = {
+                  start: startStr,
+                  end: finishStr,
+                  hours: hoursStr
+                };
               }
             });
+
             return {
               date: d.date,
               dayName: d.dayName,
               shortDay: d.shortDay,
+              tag: d.tag,
               shifts
             };
           });
 
-          if (days.length > 0) {
+          if (days.length > 0 && empRows.length > 0) {
+            const startShort = days[0].date.slice(0, 5);
+            const endShort = days[days.length - 1].date.slice(0, 5);
+            const weekNum = weeks.length + 1;
             weeks.push({
-              id: `w${weeks.length + 1}`,
-              label: `Week ${weeks.length + 1} • ${days[0].date.slice(0, 5)} – ${days[days.length - 1].date.slice(0, 5)}`,
+              id: `w${weekNum}`,
+              tabName: `${startShort} - ${endShort}`,
+              label: `Week ${weekNum} • ${startShort} – ${endShort}`,
               days
             });
           }
         }
       }
 
-      return { employees: globalEmployees, weeks };
+      return {
+        employees: allEmployeesOrdered,
+        weeks
+      };
     }
 
     /*************************************************************************
-     * 5. EXPORT SANITIZED WEB-READY SCHEDULE.XLSX
+     * 5. EXPORT CLEAN MULTI-WEEK SCHEDULE.XLSX (1 CLEAN TAB PER WEEK)
      *************************************************************************/
     function exportSanitizedWorkbook() {
       const wb = XLSX.utils.book_new();
       const { employees, weeks } = state.scheduleData;
-      const aoa = [
-        ["TEAM SHIFT SCHEDULE (FIRST NAMES ONLY — WEB READY)"],
-        [],
-        ["Date", "Day", ...employees]
-      ];
 
-      weeks.forEach(week => {
+      weeks.forEach((week, idx) => {
+        const aoa = [
+          [`TEAM SHIFT SCHEDULE • ${week.label} (FIRST NAMES ONLY)`],
+          [],
+          ["Date", "Day", ...employees, "Day Note"]
+        ];
+
         const totals = {};
         employees.forEach(e => (totals[e] = 0));
 
@@ -770,32 +1121,47 @@ Disallow: /</pre>
           employees.forEach(emp => {
             const sh = day.shifts[emp];
             if (sh) {
-              row.push(`${sh.start} - ${sh.end}${sh.hours ? ` (${sh.hours})` : ""}`);
+              if (sh.note) {
+                row.push(`${sh.note}${sh.hours ? ` (${sh.hours})` : ""}`);
+              } else {
+                row.push(`${sh.start} - ${sh.end}${sh.hours ? ` (${sh.hours})` : ""}`);
+              }
               totals[emp] += getShiftMinutes(sh);
             } else {
               row.push("");
             }
           });
+          row.push(day.tag || "");
           aoa.push(row);
         });
 
-        // Add Week Total row
+        // Weekly Total row at the bottom (no contract hours)
         const totalRow = ["Week Total", ""];
         employees.forEach(emp => {
           totalRow.push(minutesToDuration(totals[emp]));
         });
+        totalRow.push("");
         aoa.push(totalRow);
-        aoa.push([]);
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        // Set clean column widths
+        ws["!cols"] = [
+          { wch: 12 },
+          { wch: 12 },
+          ...employees.map(() => ({ wch: 20 })),
+          { wch: 14 }
+        ];
+
+        const safeTabName = (week.tabName || `Week ${idx + 1}`).replace(/[\\/?*[\]:]/g, "-").slice(0, 31);
+        XLSX.utils.book_append_sheet(wb, ws, safeTabName);
       });
 
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      XLSX.utils.book_append_sheet(wb, ws, "Team_View");
       XLSX.writeFile(wb, "schedule.xlsx");
-      showToast("Exported clean first-name schedule.xlsx");
+      showToast(`Exported clean ${weeks.length}-week schedule.xlsx`);
     }
 
     /*************************************************************************
-     * 6. UI RENDERING FUNCTIONS
+     * 6. UI RENDERING (WEEK SWITCHER, SUMMARY BANNER, CARDS & MATRIX)
      *************************************************************************/
     function showToast(msg, icon = "✓") {
       const toast = document.getElementById("toast");
@@ -805,13 +1171,16 @@ Disallow: /</pre>
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.classList.add("hidden");
-      }, 3200);
+      }, 3400);
     }
 
     function populateControls() {
       const { employees, weeks } = state.scheduleData;
+      if (state.selectedWeekIndex >= weeks.length) {
+        state.selectedWeekIndex = 0;
+      }
 
-      // Week pills
+      // Render Week Switcher Pills
       const weekContainer = document.getElementById("weekSelectorContainer");
       weekContainer.innerHTML = "";
       weeks.forEach((w, idx) => {
@@ -820,8 +1189,8 @@ Disallow: /</pre>
         btn.type = "button";
         btn.textContent = w.label;
         btn.className = active
-          ? "whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-emerald-600 dark:text-white shadow-sm transition"
-          : "whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition";
+          ? "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm transition"
+          : "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition";
         btn.addEventListener("click", () => {
           state.selectedWeekIndex = idx;
           renderAll();
@@ -829,26 +1198,30 @@ Disallow: /</pre>
         weekContainer.appendChild(btn);
       });
 
-      // Dropdowns
+      // Validate saved names against current roster
+      if (state.myName && !employees.includes(state.myName)) state.myName = "";
+      if (state.friendName && !employees.includes(state.friendName)) state.friendName = "";
+
       const mySelect = document.getElementById("myNameSelect");
       const friendSelect = document.getElementById("friendNameSelect");
 
-      mySelect.innerHTML = `<option value="">— All Team Members —</option>` +
+      mySelect.innerHTML =
+        `<option value="">— All Team Members —</option>` +
         employees.map(e => `<option value="${e}" ${state.myName === e ? "selected" : ""}>${e}</option>`).join("");
 
-      friendSelect.innerHTML = `<option value="">— None —</option>` +
+      friendSelect.innerHTML =
+        `<option value="">— None —</option>` +
         employees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
 
-      // View mode buttons
+      // View mode toggle buttons
       const btnCards = document.getElementById("btnCardsView");
       const btnMatrix = document.getElementById("btnMatrixView");
-      const activeViewClasses = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
-      const inactiveViewClasses = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900";
+      const activeClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm";
+      const inactiveClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
 
-      btnCards.className = state.viewMode === "cards" ? activeViewClasses : inactiveViewClasses;
-      btnMatrix.className = state.viewMode === "matrix" ? activeViewClasses : inactiveViewClasses;
+      btnCards.className = state.viewMode === "cards" ? activeClass : inactiveClass;
+      btnMatrix.className = state.viewMode === "matrix" ? activeClass : inactiveClass;
 
-      // Only selected toggle
       document.getElementById("onlySelectedToggle").checked = state.onlySelected;
       document.getElementById("dataSourceBadge").textContent = state.sourceLabel;
     }
@@ -863,21 +1236,23 @@ Disallow: /</pre>
       }
 
       banner.classList.remove("hidden");
-      const parts = [];
+      const badges = [];
+      const overlapDetails = [];
 
       if (myName) {
-        let count = 0;
-        let mins = 0;
+        let shiftCount = 0;
+        let totalMins = 0;
         week.days.forEach(d => {
-          if (d.shifts[myName]) {
-            count++;
-            mins += getShiftMinutes(d.shifts[myName]);
+          const sh = d.shifts[myName];
+          if (sh) {
+            shiftCount++;
+            totalMins += getShiftMinutes(sh);
           }
         });
-        parts.push(`
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <strong>${myName}:</strong> ${count} shift${count === 1 ? "" : "s"} • ${minutesToDuration(mins)}h
+        badges.push(`
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs sm:text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span><strong>${myName}:</strong> ${shiftCount} day${shiftCount === 1 ? "" : "s"} • <strong>${minutesToDuration(totalMins)}h</strong></span>
           </span>
         `);
       }
@@ -885,38 +1260,46 @@ Disallow: /</pre>
       if (friendName) {
         let fCount = 0;
         let fMins = 0;
-        let sharedDays = 0;
-        let overlapTotalMins = 0;
-
         week.days.forEach(d => {
-          if (d.shifts[friendName]) {
+          const sh = d.shifts[friendName];
+          if (sh) {
             fCount++;
-            fMins += getShiftMinutes(d.shifts[friendName]);
+            fMins += getShiftMinutes(sh);
           }
-          if (myName && d.shifts[myName] && d.shifts[friendName]) {
-            sharedDays++;
-            const ov = calculateOverlap(d.shifts[myName], d.shifts[friendName]);
-            if (ov) overlapTotalMins += ov.minutes;
+          if (myName && myName !== friendName && d.shifts[myName] && sh) {
+            const ov = calculateOverlap(d.shifts[myName], sh);
+            if (ov) {
+              overlapDetails.push(`${d.shortDay} ${d.date.slice(0, 5)}: ${ov.start}–${ov.end}`);
+            }
           }
         });
 
-        parts.push(`
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-medium">
-            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-            <strong>${friendName}:</strong> ${fCount} shift${fCount === 1 ? "" : "s"} • ${minutesToDuration(fMins)}h
+        badges.push(`
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900 border border-slate-300 text-xs sm:text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+            <span><strong>${friendName}:</strong> ${fCount} day${fCount === 1 ? "" : "s"} • <strong>${minutesToDuration(fMins)}h</strong></span>
           </span>
         `);
 
         if (myName && myName !== friendName) {
-          parts.push(`
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-medium">
-              🤝 <strong>Together:</strong> ${sharedDays} shared day${sharedDays === 1 ? "" : "s"} (${minutesToDuration(overlapTotalMins)}h overlap)
+          badges.push(`
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs sm:text-sm font-medium">
+              <span>🤝 <strong>Shared Shifts:</strong> ${overlapDetails.length} day${overlapDetails.length === 1 ? "" : "s"}</span>
             </span>
           `);
         }
       }
 
-      banner.innerHTML = parts.join("");
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">${badges.join("")}</div>
+        ${
+          overlapDetails.length > 0
+            ? `<div class="text-xs text-amber-800 bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2">
+                <strong>Overlapping hours:</strong> ${overlapDetails.join(" • ")}
+              </div>`
+            : ""
+        }
+      `;
     }
 
     function renderCardsView(week) {
@@ -935,75 +1318,91 @@ Disallow: /</pre>
           ? calculateOverlap(myShift, friendShift)
           : null;
 
-        // Active shifts for this day
-        const activeList = visibleEmployees
+        const activeShifts = visibleEmployees
           .filter(emp => Boolean(day.shifts[emp]))
           .map(emp => ({ emp, shift: day.shifts[emp] }));
 
-        // Sort so My Name and Friend appear first
-        activeList.sort((a, b) => {
-          const rank = name => (name === myName ? 0 : name === friendName ? 1 : 2);
+        // Pin My Name and Friend at top of each day's card
+        activeShifts.sort((a, b) => {
+          const rank = n => (n === myName ? 0 : n === friendName ? 1 : 2);
           return rank(a.emp) - rank(b.emp);
         });
 
-        const hasHighlight = Boolean(myShift || friendShift);
+        const cardBorder = overlap
+          ? "border-amber-300 ring-1 ring-amber-200/70"
+          : myShift
+          ? "border-emerald-300"
+          : "border-slate-200/90";
 
         return `
-          <article class="bg-white dark:bg-slate-900 rounded-2xl border ${
-            overlap
-              ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-200/60 dark:ring-amber-900/40"
-              : hasHighlight
-              ? "border-emerald-300 dark:border-emerald-800"
-              : "border-slate-200 dark:border-slate-800"
-          } p-4 shadow-sm flex flex-col justify-between transition">
+          <article class="bg-white rounded-2xl border ${cardBorder} p-4 shadow-sm flex flex-col justify-between transition">
             <div>
               <!-- Day Card Header -->
-              <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
                 <div>
-                  <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">${day.date}</p>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold text-slate-900">${day.dayName}</h3>
+                    ${
+                      day.tag
+                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">${day.tag}</span>`
+                        : ""
+                    }
+                  </div>
+                  <p class="text-xs font-medium text-slate-500 mt-0.5">${day.date}</p>
                 </div>
-                ${
-                  overlap
-                    ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                        Overlap ${overlap.start}–${overlap.end}
-                      </span>`
-                    : myShift
-                    ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                        Your Shift
-                      </span>`
-                    : `<span class="text-xs font-medium text-slate-400">${activeList.length} on duty</span>`
-                }
+
+                <div class="text-right">
+                  ${
+                    overlap
+                      ? `<span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                          Overlap ${overlap.start}–${overlap.end}
+                        </span>`
+                      : myShift
+                      ? `<span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                          Your Shift
+                        </span>`
+                      : `<span class="text-xs font-medium text-slate-400">${activeShifts.length} working</span>`
+                  }
+                </div>
               </div>
 
-              <!-- Shift Blocks -->
+              <!-- Shift Items -->
               ${
-                activeList.length === 0
-                  ? `<div class="py-6 text-center text-xs text-slate-400 dark:text-slate-500 italic">No shifts scheduled</div>`
+                activeShifts.length === 0
+                  ? `<div class="py-7 text-center text-xs text-slate-400 italic">No shifts scheduled</div>`
                   : `<div class="space-y-2">
-                      ${activeList.map(({ emp, shift }) => {
+                      ${activeShifts.map(({ emp, shift }) => {
                         const isMe = emp === myName;
                         const isFriend = emp === friendName;
-                        let cardStyle = "bg-slate-50 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-200";
-                        let badge = "";
+
+                        let rowStyle = "bg-slate-50/90 border-slate-200/70 text-slate-800";
+                        let roleTag = "";
 
                         if (isMe) {
-                          cardStyle = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100";
-                          badge = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">You</span>`;
+                          rowStyle = "bg-emerald-50 border-emerald-300 text-emerald-950";
+                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">You</span>`;
                         } else if (isFriend) {
-                          cardStyle = "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-700 text-indigo-950 dark:text-indigo-100";
-                          badge = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-600 text-white">Friend</span>`;
+                          rowStyle = "bg-amber-50/80 border-amber-300 text-amber-950";
+                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-600 text-white">Friend</span>`;
                         }
 
+                        const timeLabel = shift.note
+                          ? `${shift.note}${shift.hours ? ` (${shift.hours}h)` : ""}`
+                          : `${shift.start} – ${shift.end}`;
+
                         return `
-                          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${cardStyle}">
+                          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${rowStyle}">
                             <div class="flex items-center">
                               <span class="text-sm font-semibold">${emp}</span>
-                              ${badge}
+                              ${roleTag}
                             </div>
                             <div class="text-right">
-                              <span class="text-xs sm:text-sm font-mono font-semibold">${shift.start} – ${shift.end}</span>
-                              ${shift.hours ? `<span class="ml-1.5 text-[11px] opacity-75">(${shift.hours})</span>` : ""}
+                              <span class="text-xs sm:text-sm font-mono font-semibold">${timeLabel}</span>
+                              ${
+                                !shift.note && shift.hours
+                                  ? `<span class="ml-1 text-[11px] text-slate-500">(${shift.hours})</span>`
+                                  : ""
+                              }
                             </div>
                           </div>
                         `;
@@ -1027,7 +1426,7 @@ Disallow: /</pre>
         ? employees.filter(e => e === myName || e === friendName)
         : employees;
 
-      // Calculate weekly totals per employee
+      // Calculate weekly total hours per employee
       const weekTotals = {};
       visibleEmployees.forEach(emp => {
         let mins = 0;
@@ -1040,17 +1439,17 @@ Disallow: /</pre>
       const headerCells = visibleEmployees.map(emp => {
         const isMe = emp === myName;
         const isFriend = emp === friendName;
-        const thBg = isMe
-          ? "bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-200"
+        const thStyle = isMe
+          ? "bg-emerald-100 text-emerald-950"
           : isFriend
-          ? "bg-indigo-100 text-indigo-950 dark:bg-indigo-950 dark:text-indigo-200"
-          : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200";
+          ? "bg-amber-100 text-amber-950"
+          : "bg-slate-100 text-slate-800";
 
         return `
-          <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${thBg}">
+          <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-slate-200 whitespace-nowrap ${thStyle}">
             <div>${emp}</div>
-            ${isMe ? `<div class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">YOU</div>` : ""}
-            ${isFriend ? `<div class="text-[10px] font-semibold text-indigo-700 dark:text-indigo-400">FRIEND</div>` : ""}
+            ${isMe ? `<div class="text-[10px] font-bold text-emerald-700">YOU</div>` : ""}
+            ${isFriend ? `<div class="text-[10px] font-bold text-amber-700">FRIEND</div>` : ""}
           </th>
         `;
       }).join("");
@@ -1065,34 +1464,40 @@ Disallow: /</pre>
           const isMe = emp === myName;
           const isFriend = emp === friendName;
 
-          let cellClass = "bg-white dark:bg-slate-900";
-          if (isMe && shift) cellClass = "bg-emerald-50/90 dark:bg-emerald-950/40 font-semibold text-emerald-900 dark:text-emerald-200";
-          else if (isFriend && shift) cellClass = "bg-indigo-50/90 dark:bg-indigo-950/40 font-semibold text-indigo-900 dark:text-indigo-200";
-          else if (isMe) cellClass = "bg-emerald-50/30 dark:bg-emerald-950/15";
-          else if (isFriend) cellClass = "bg-indigo-50/30 dark:bg-indigo-950/15";
+          let tdStyle = "bg-white";
+          if (isMe && shift) tdStyle = "bg-emerald-50 font-semibold text-emerald-950";
+          else if (isFriend && shift) tdStyle = "bg-amber-50 font-semibold text-amber-950";
+          else if (isMe) tdStyle = "bg-emerald-50/35";
+          else if (isFriend) tdStyle = "bg-amber-50/35";
+
+          let content = `<span class="text-slate-300">—</span>`;
+          if (shift) {
+            if (shift.note) {
+              content = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
+            } else {
+              content = `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] text-slate-500 font-sans">${shift.hours}h</div>` : ""}`;
+            }
+          }
 
           return `
-            <td class="px-2.5 py-2.5 text-center border-b border-r border-slate-200/80 dark:border-slate-800 whitespace-nowrap text-xs font-mono ${cellClass}">
-              ${
-                shift
-                  ? `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] opacity-70 font-sans">${shift.hours}h</div>` : ""}`
-                  : `<span class="text-slate-300 dark:text-slate-700">—</span>`
-              }
+            <td class="px-2.5 py-2.5 text-center border-b border-r border-slate-200/80 whitespace-nowrap text-xs font-mono ${tdStyle}">
+              ${content}
             </td>
           `;
         }).join("");
 
         return `
           <tr>
-            <td class="sticky-col px-3 py-2.5 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${
-              overlap
-                ? "bg-amber-50 dark:bg-amber-950/50"
-                : "bg-slate-50 dark:bg-slate-900"
+            <td class="sticky-col px-3 py-2.5 border-b border-r border-slate-200 whitespace-nowrap ${
+              overlap ? "bg-amber-50" : "bg-slate-50"
             }">
-              <div class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-900">${day.shortDay} • ${day.date.slice(0, 5)}</span>
+                ${day.tag ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-slate-200/80 text-slate-700">${day.tag}</span>` : ""}
+              </div>
               ${
                 overlap
-                  ? `<div class="text-[10px] font-semibold text-amber-700 dark:text-amber-300">🤝 ${overlap.start}–${overlap.end}</div>`
+                  ? `<div class="text-[10px] font-semibold text-amber-800 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
                   : ""
               }
             </td>
@@ -1102,18 +1507,18 @@ Disallow: /</pre>
       }).join("");
 
       const totalCells = visibleEmployees.map(emp => `
-        <td class="px-3 py-2.5 text-center text-xs font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-700">
+        <td class="px-3 py-2.5 text-center text-xs font-bold font-mono bg-slate-100 text-slate-900 border-r border-slate-200">
           ${weekTotals[emp]}
         </td>
       `).join("");
 
       container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
           <div class="overflow-x-auto max-h-[72vh]">
             <table class="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th class="sticky-corner px-3 py-3 text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                  <th class="sticky-corner px-3 py-3 text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border-b border-r border-slate-200 whitespace-nowrap">
                     Date / Day
                   </th>
                   ${headerCells}
@@ -1124,7 +1529,7 @@ Disallow: /</pre>
               </tbody>
               <tfoot>
                 <tr>
-                  <td class="sticky-col px-3 py-2.5 text-xs font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-r border-slate-200 dark:border-slate-700">
+                  <td class="sticky-col px-3 py-2.5 text-xs font-bold uppercase bg-slate-100 text-slate-800 border-r border-slate-200">
                     Week Total
                   </td>
                   ${totalCells}
@@ -1148,21 +1553,10 @@ Disallow: /</pre>
     }
 
     /*************************************************************************
-     * 7. EVENT LISTENERS & AUTO-FETCH ON LOAD
+     * 7. EVENT LISTENERS & AUTO-LOAD SCHEDULE.XLSX ON GITHUB PAGES
      *************************************************************************/
     document.addEventListener("DOMContentLoaded", async () => {
-      // Theme initialization
-      const savedTheme = localStorage.getItem("shift_theme");
-      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-        document.documentElement.classList.add("dark");
-      }
-
-      document.getElementById("themeToggle").addEventListener("click", () => {
-        const isDark = document.documentElement.classList.toggle("dark");
-        localStorage.setItem("shift_theme", isDark ? "dark" : "light");
-      });
-
-      // View mode buttons
+      // View mode toggle
       document.getElementById("btnCardsView").addEventListener("click", () => {
         state.viewMode = "cards";
         localStorage.setItem("shift_viewMode", "cards");
@@ -1175,7 +1569,7 @@ Disallow: /</pre>
         renderAll();
       });
 
-      // Dropdowns
+      // Employee & Friend filters
       document.getElementById("myNameSelect").addEventListener("change", e => {
         state.myName = e.target.value;
         localStorage.setItem("shift_myName", state.myName);
@@ -1194,10 +1588,10 @@ Disallow: /</pre>
         renderAll();
       });
 
-      // Export clean file
+      // Export clean multi-week schedule.xlsx
       document.getElementById("exportCleanBtn").addEventListener("click", exportSanitizedWorkbook);
 
-      // Manual Excel upload
+      // Load raw manager Excel or clean schedule.xlsx
       document.getElementById("xlsxUpload").addEventListener("change", async e => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1207,15 +1601,15 @@ Disallow: /</pre>
           const parsed = parseWorkbookToSchedule(workbook);
           state.scheduleData = parsed;
           state.selectedWeekIndex = 0;
-          state.sourceLabel = file.name;
+          state.sourceLabel = `${file.name} (${parsed.weeks.length}w)`;
           renderAll();
-          showToast(`Loaded "${file.name}" (surnames removed)`);
+          showToast(`Parsed ${parsed.weeks.length} week(s) from "${file.name}"`);
         } catch (err) {
-          showToast(err.message || "Error reading Excel file", "⚠");
+          showToast(err.message || "Could not parse Excel file", "⚠");
         }
       });
 
-      // Modal controls
+      // GitHub & Privacy Guide Modal
       const modal = document.getElementById("guideModal");
       const openModal = () => {
         modal.classList.remove("hidden");
@@ -1232,7 +1626,7 @@ Disallow: /</pre>
         if (e.target === modal) closeModal();
       });
 
-      // Copy robots.txt helper (using textarea fallback for iFrame compatibility)
+      // Clipboard helper for robots.txt
       document.getElementById("copyRobotsBtn").addEventListener("click", () => {
         const text = document.getElementById("robotsContent").textContent;
         const ta = document.createElement("textarea");
@@ -1246,23 +1640,23 @@ Disallow: /</pre>
         showToast("Copied robots.txt to clipboard");
       });
 
-      // Initial render with sample data
+      // Render pre-loaded 5-week December schedule right away
       renderAll();
 
-      // Automatically attempt to fetch ./schedule.xlsx when hosted on GitHub Pages
+      // Automatically fetch ./schedule.xlsx if deployed alongside index.html on GitHub Pages
       try {
-        const response = await fetch("./schedule.xlsx", { cache: "no-store" });
-        if (response.ok) {
-          const arrayBuffer = await response.arrayBuffer();
-          const workbook = XLSX.read(arrayBuffer, { type: "array" });
-          const parsed = parseWorkbookToSchedule(workbook);
+        const res = await fetch("./schedule.xlsx", { cache: "no-store" });
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          const wb = XLSX.read(buf, { type: "array" });
+          const parsed = parseWorkbookToSchedule(wb);
           state.scheduleData = parsed;
           state.selectedWeekIndex = 0;
-          state.sourceLabel = "Live schedule.xlsx";
+          state.sourceLabel = `Live schedule.xlsx (${parsed.weeks.length}w)`;
           renderAll();
         }
       } catch (_) {
-        // Silently keep built-in demo data when opened standalone without schedule.xlsx
+        // Fallback to built-in 5-week schedule when run standalone
       }
     });
   </script>
