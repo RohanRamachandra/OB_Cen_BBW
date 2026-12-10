@@ -8,10 +8,11 @@
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
   <title>Team Shift Schedule</title>
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -27,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- SheetJS for Client-Side Excel (.xlsx / .xls) Parsing & Export -->
+  <!-- SheetJS for Client-Side Excel (.xlsx / .xls) Parsing -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <style>
@@ -64,165 +65,276 @@
       top: 0;
       z-index: 20;
     }
+
+    /* Dedicated Print / PDF Export Styles */
+    #printOutputRoot {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #appShell, #toast, #guideModal, #pdfModal {
+        display: none !important;
+      }
+
+      #printOutputRoot {
+        display: block !important;
+        width: 100%;
+      }
+
+      .print-week-block {
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 16px;
+      }
+      .print-week-block:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9px;
+      }
+      .print-table th,
+      .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 4px 5px;
+        text-align: center;
+      }
+      .print-table th {
+        background-color: #f1f5f9 !important;
+        font-weight: 700;
+        color: #0f172a !important;
+      }
+      .print-table td.print-day-col {
+        text-align: left;
+        background-color: #f8fafc !important;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .print-table tr.print-total-row td {
+        background-color: #f1f5f9 !important;
+        font-weight: 700;
+      }
+      .print-highlight-me {
+        background-color: #d1fae5 !important;
+        color: #065f46 !important;
+        font-weight: 700;
+      }
+      .print-highlight-friend {
+        background-color: #fef3c7 !important;
+        color: #92400e !important;
+        font-weight: 700;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen selection:bg-emerald-100 selection:text-emerald-900">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Main Interactive App Shell (hidden during PDF print) -->
+  <div id="appShell">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- App Brand & Active Source Status -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">Team Shift Schedule</h1>
+              <span id="dataSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                Dec 2026 (5 Weeks)
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">First-name privacy mode • Formula-ready reader</p>
+          </div>
+        </div>
+
+        <!-- Header Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Sheet Selector (shown if loaded workbook has multiple schedule tabs) -->
+          <div id="sheetSelectorWrap" class="hidden items-center gap-1.5">
+            <label for="sheetSelect" class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Tab:</label>
+            <select id="sheetSelect" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </select>
+          </div>
+
+          <!-- Upload Manager Raw Excel or Clean Excel -->
+          <label for="xlsxUpload" id="dropZoneLabel" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
+            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Load .xlsx / .xls</span>
+          </label>
+          <input id="xlsxUpload" type="file" accept=".xlsx,.xls" class="hidden" />
+
+          <!-- Light / Dark Theme Selector Button -->
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span id="themeLabel" class="hidden sm:inline">Dark</span>
+          </button>
+
+          <!-- GitHub Pages & Privacy Guide Button -->
+          <button id="openGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 transition">
+            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span class="hidden sm:inline">GitHub & Privacy</span>
+            <span class="sm:hidden">Privacy</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+      <!-- Filter, Week Switcher & Export PDF Panel -->
+      <section id="dropZoneSection" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 transition-colors">
+        <!-- Top Row: Week Switcher Pills & View Mode Toggle -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Week Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="weekSelectorContainer">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- View Mode Switcher -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 self-start lg:self-auto shrink-0">
+            <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
+              <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span>Daily Cards</span>
+            </button>
+            <button id="btnMatrixView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+              </svg>
+              <span>Matrix Table</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Second Row: My Name, Compare with Friend, Filter Toggle & Export PDF -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <!-- My Name -->
+          <div>
+            <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              My Name
+            </label>
+            <select id="myNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+              <option value="">— All Team Members —</option>
+            </select>
+          </div>
+
+          <!-- Compare With Friend -->
+          <div>
+            <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              Compare With Friend
+            </label>
+            <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+              <option value="">— None —</option>
+            </select>
+          </div>
+
+          <!-- Show Only Selected People Toggle -->
+          <div class="flex flex-col justify-end">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 select-none transition">
+              <input id="onlySelectedToggle" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-600" />
+              <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Show only selected people</span>
+            </label>
+          </div>
+
+          <!-- Export PDF Button (Opens Week Range Modal) -->
+          <div class="flex flex-col justify-end">
+            <button id="openPdfModalBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <span>Export PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Personal & Friend Overlap Summary Banner -->
+        <div id="summaryBanner" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Active Week Schedule Display -->
+      <section id="scheduleContainer">
+        <!-- Cards or Matrix View rendered here -->
+      </section>
+
+    </main>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300">
-    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl bg-slate-900 text-white border border-slate-700 text-sm font-medium">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 text-sm font-medium">
       <span id="toastIcon" class="text-emerald-400 font-bold">✓</span>
       <span id="toastText">Ready</span>
     </div>
   </div>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- App Brand & Active Source Status -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="3" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-          </svg>
-        </div>
+  <!-- Export PDF Week Range Modal -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Team Shift Schedule</h1>
-            <span id="dataSourceBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Dec 2026 (5 Weeks)
-            </span>
-          </div>
-          <p class="text-xs text-slate-500">First-name privacy mode • Unlisted web view</p>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Export Clean Schedule PDF</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Landscape A4 layout • First names & shift hours only</p>
         </div>
-      </div>
-
-      <!-- Header Controls -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <!-- Upload Manager Raw Excel or Clean Excel -->
-        <label for="xlsxUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 transition">
-          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="17 8 12 3 7 8" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
-          <span>Load .xlsx / .xls</span>
-        </label>
-        <input id="xlsxUpload" type="file" accept=".xlsx,.xls" class="hidden" />
-
-        <!-- GitHub Pages & Privacy Guide Button -->
-        <button id="openGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
-          <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-          <span>GitHub & Privacy</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-
-    <!-- Filter, Week Switcher & Export Panel -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
-      <!-- Top Row: Week Switcher Pills & View Mode Toggle -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <!-- Week Pills + Mobile Dropdown -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="weekSelectorContainer">
-          <!-- Populated dynamically -->
-        </div>
-
-        <!-- View Mode Switcher -->
-        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/70 self-start lg:self-auto shrink-0">
-          <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
-            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
-            </svg>
-            <span>Daily Cards</span>
-          </button>
-          <button id="btnMatrixView" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <line x1="3" y1="9" x2="21" y2="9" />
-              <line x1="9" y1="3" x2="9" y2="21" />
-            </svg>
-            <span>Matrix Table</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Second Row: My Name, Compare with Friend, Filter Toggle & Clean Export -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-        <!-- My Name -->
-        <div>
-          <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-            My Name
-          </label>
-          <select id="myNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
-            <option value="">— All Team Members —</option>
-          </select>
-        </div>
-
-        <!-- Compare With Friend -->
-        <div>
-          <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-            Compare With Friend
-          </label>
-          <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium bg-slate-50 border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
-            <option value="">— None —</option>
-          </select>
-        </div>
-
-        <!-- Show Only Selected People Toggle -->
-        <div class="flex flex-col justify-end">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200 select-none transition">
-            <input id="onlySelectedToggle" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
-            <span class="text-xs sm:text-sm font-medium text-slate-700">Show only selected people</span>
-          </label>
-        </div>
-
-        <!-- Export Clean Multi-Week schedule.xlsx -->
-        <div class="flex flex-col justify-end">
-          <button id="exportCleanBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Export Clean schedule.xlsx</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Dynamic Personal & Friend Overlap Summary Banner -->
-      <div id="summaryBanner" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-
-    <!-- Active Week Schedule Display -->
-    <section id="scheduleContainer">
-      <!-- Cards or Matrix View rendered here -->
-    </section>
-
-  </main>
-
-  <!-- GitHub Pages & Privacy Guide Modal -->
-  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">GitHub Pages & Privacy Setup</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Host your clean multi-week schedule for free without Google indexing.</p>
-        </div>
-        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+        <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -230,21 +342,86 @@
         </button>
       </div>
 
-      <div class="space-y-4 text-sm text-slate-700">
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-          <p class="font-semibold text-emerald-900 mb-1">1. Automatic Multi-Week Sanitization</p>
-          <p class="text-xs text-emerald-800 leading-relaxed">
-            When you click <strong>Load .xlsx / .xls</strong> and select your manager's raw single-sheet file (e.g. <code>Dezember</code>), every stacked weekly table is extracted, last names and contract hours are stripped, and clicking <strong>Export Clean schedule.xlsx</strong> generates a clean workbook with one tab per week.
+      <div class="space-y-4 text-sm">
+        <!-- Scope Options -->
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="radio" name="pdfScope" value="current" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+            <div>
+              <div class="font-semibold text-slate-900 dark:text-white">Current Week Only</div>
+              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-500 dark:text-slate-400">Week 2 • 07.12 – 13.12</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="radio" name="pdfScope" value="range" class="mt-0.5 text-emerald-600 focus:ring-emerald-500" />
+            <div class="w-full space-y-2">
+              <div class="font-semibold text-slate-900 dark:text-white">Custom Week Range</div>
+              <div id="pdfRangeSelectors" class="grid grid-cols-2 gap-2 pt-1 opacity-60 pointer-events-none transition">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">From</label>
+                  <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100"></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">To</label>
+                  <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100"></select>
+                </div>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Filter Checkbox -->
+        <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 cursor-pointer">
+          <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+          <span class="text-xs font-medium text-emerald-950 dark:text-emerald-200">
+            Include only selected people (My Name / Friend filter)
+          </span>
+        </label>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button id="cancelPdfBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Cancel
+        </button>
+        <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          Generate & Print PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Pages & Privacy Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">GitHub Pages & Privacy Setup</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Host your clean multi-week schedule for free without Google indexing.</p>
+        </div>
+        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
+        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+          <p class="font-semibold text-emerald-900 dark:text-emerald-200 mb-1">1. Direct Manager Sheet Formula Support</p>
+          <p class="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
+            You can drag-and-drop or load your manager's raw <code>.xlsx</code> / <code>.xls</code> file directly—even with complex Excel formulas (<code>=IF(...)</code>, break deductions, or uncached formula cells). The viewer extracts every weekly block, strips full surnames and contracted hours, and computes exact working hours automatically.
           </p>
         </div>
 
         <div class="space-y-2">
-          <p class="font-semibold text-slate-900">2. Block Search Engines (<code class="text-xs px-1.5 py-0.5 rounded bg-slate-100">robots.txt</code>)</p>
-          <p class="text-xs text-slate-600">
+          <p class="font-semibold text-slate-900 dark:text-white">2. Block Search Engines (<code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">robots.txt</code>)</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400">
             This HTML file already includes <code class="text-xs">noindex, nofollow</code> meta tags. Also upload a plain text file named <code class="text-xs font-semibold">robots.txt</code> to your GitHub repository root:
           </p>
           <div class="relative">
-            <pre id="robotsContent" class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto">User-agent: *
+            <pre id="robotsContent" class="p-3 rounded-xl bg-slate-900 dark:bg-slate-950 text-slate-100 text-xs font-mono border border-slate-800 overflow-x-auto">User-agent: *
 Disallow: /</pre>
             <button id="copyRobotsBtn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">
               Copy robots.txt
@@ -253,23 +430,25 @@ Disallow: /</pre>
         </div>
 
         <div class="space-y-2">
-          <p class="font-semibold text-slate-900">3. Fast GitHub Pages Steps</p>
-          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
-            <li>Create a public repository with an unlisted, non-guessable name (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100">shift-plan-8492x</code>).</li>
-            <li>Upload <code class="font-mono">index.html</code>, <code class="font-mono">schedule.xlsx</code> (from the green Export button), and <code class="font-mono">robots.txt</code>.</li>
+          <p class="font-semibold text-slate-900 dark:text-white">3. Fast GitHub Pages Steps</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <li>Create a public repository with an unlisted, non-guessable name (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">shift-plan-8492x</code>).</li>
+            <li>Upload <code class="font-mono">index.html</code>, <code class="font-mono">robots.txt</code>, and your schedule file as <code class="font-mono">schedule.xlsx</code> (note: for maximum privacy on a public GitHub repo, remove surnames from the uploaded file).</li>
             <li>Open <strong>Settings → Pages → Build and deployment</strong>, choose <strong>Branch: main / (root)</strong>, and click <strong>Save</strong>.</li>
-            <li>Each time your manager adds a new week to her sheet, drop her file here, export <code class="font-mono">schedule.xlsx</code>, and replace it in GitHub!</li>
           </ol>
         </div>
       </div>
 
-      <div class="pt-3 border-t border-slate-100 flex justify-end">
-        <button id="closeGuideBtnBottom" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button id="closeGuideBtnBottom" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white transition">
           Close Guide
         </button>
       </div>
     </div>
   </div>
+
+  <!-- Dedicated Vector Print Container (Only visible during Print / Save as PDF) -->
+  <div id="printOutputRoot"></div>
 
   <script>
     /*************************************************************************
@@ -288,7 +467,7 @@ Disallow: /</pre>
           label: "Week 1 • 30.11 – 06.12",
           days: [
             {
-              date: "30.11.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              date: "30.11.26", dayName: "Monday", shortDay: "Mon", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
                 Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
@@ -313,7 +492,7 @@ Disallow: /</pre>
               }
             },
             {
-              date: "02.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+              date: "02.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
                 Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
@@ -378,7 +557,7 @@ Disallow: /</pre>
           label: "Week 2 • 07.12 – 13.12",
           days: [
             {
-              date: "07.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              date: "07.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
                 Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
@@ -400,7 +579,7 @@ Disallow: /</pre>
               }
             },
             {
-              date: "09.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+              date: "09.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "22:30", hours: "12:15" },
                 Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
@@ -474,7 +653,7 @@ Disallow: /</pre>
           label: "Week 3 • 14.12 – 20.12",
           days: [
             {
-              date: "14.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              date: "14.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
                 Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
@@ -500,7 +679,7 @@ Disallow: /</pre>
               }
             },
             {
-              date: "16.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+              date: "16.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
                 Vivian: { start: "09:00", end: "18:00", hours: "8:00" },
@@ -563,7 +742,7 @@ Disallow: /</pre>
           label: "Week 4 • 21.12 – 27.12",
           days: [
             {
-              date: "21.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+              date: "21.12.26", dayName: "Monday", shortDay: "Mon", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
                 Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
@@ -591,7 +770,7 @@ Disallow: /</pre>
               }
             },
             {
-              date: "23.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+              date: "23.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "",
               shifts: {
                 Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
                 Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
@@ -722,20 +901,44 @@ Disallow: /</pre>
     };
 
     /*************************************************************************
-     * 2. APPLICATION STATE
+     * 2. APPLICATION STATE & THEME CONTROLLER
      *************************************************************************/
     const state = {
+      workbook: null,
+      activeSheetName: "",
       scheduleData: SAMPLE_SCHEDULE,
-      selectedWeekIndex: 1, // Default to current week (07.12 - 13.12)
+      selectedWeekIndex: 1, // Default to 07.12 - 13.12
       myName: localStorage.getItem("shift_myName") || "",
       friendName: localStorage.getItem("shift_friendName") || "",
       viewMode: localStorage.getItem("shift_viewMode") || (window.innerWidth < 768 ? "cards" : "matrix"),
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
+      theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       sourceLabel: "Dec 2026 (5 Weeks)"
     };
 
+    function applyTheme(theme) {
+      state.theme = theme;
+      localStorage.setItem("shift_theme", theme);
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById("sunIcon");
+      const moonIcon = document.getElementById("moonIcon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      if (theme === "dark") {
+        htmlEl.classList.add("dark");
+        sunIcon.classList.remove("hidden");
+        moonIcon.classList.add("hidden");
+        themeLabel.textContent = "Light";
+      } else {
+        htmlEl.classList.remove("dark");
+        sunIcon.classList.add("hidden");
+        moonIcon.classList.remove("hidden");
+        themeLabel.textContent = "Dark";
+      }
+    }
+
     /*************************************************************************
-     * 3. PRIVACY SANITIZER & TIME UTILITIES
+     * 3. PRIVACY SANITIZER, TAG FILTER & FORMULA-AWARE TIME UTILITIES
      *************************************************************************/
     function sanitizeEmployeeNames(rawNames) {
       const cleaned = rawNames.map(n => String(n || "").trim()).filter(Boolean);
@@ -754,6 +957,15 @@ Disallow: /</pre>
         }
         return first;
       });
+    }
+
+    function cleanDayTag(rawTag) {
+      const txt = String(rawTag || "").trim();
+      // Remove noisy DELIVERY / Officeday / Late Night tags
+      if (!txt || /^(delivery|officeday|late night shopping)$/i.test(txt)) {
+        return "";
+      }
+      return txt;
     }
 
     function timeToMinutes(t) {
@@ -776,10 +988,24 @@ Disallow: /</pre>
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
+    /**
+     * Exact replica of Manager's Excel Break Formula:
+     * =IF(OR(start="",finish=""),"",(finish-start)-IF((finish-start)>=9/24,60/1440,IF((finish-start)>6/24,60/1440,0)))
+     */
+    function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
+      const s = timeToMinutes(startStr);
+      const e = timeToMinutes(endStr);
+      if (s === null || e === null || e <= s) return "";
+      const span = e - s;
+      // Deduct 60 mins break if shift duration > 6 hours (360 mins)
+      const net = span > 360 ? span - 60 : span;
+      return net > 0 ? minutesToDuration(net) : "";
+    }
+
     function formatExcelTime(val) {
       if (val === null || val === undefined || val === "") return "";
       if (typeof val === "number") {
-        // Handle Excel serial time (0..1) or integer hours like 4
+        // Handle Excel serial time fraction (0..1.5) or decimal hours
         if (val > 0 && val < 1.5) {
           const totalMins = Math.round(val * 24 * 60);
           if (totalMins <= 0) return "";
@@ -806,7 +1032,6 @@ Disallow: /</pre>
     function formatExcelDate(val) {
       if (val === null || val === undefined || val === "") return "";
       if (typeof val === "number" && val > 30000) {
-        // Excel serial date
         const utcDays = Math.floor(val - 25569);
         const dateObj = new Date(utcDays * 86400 * 1000);
         const dd = String(dateObj.getUTCDate()).padStart(2, "0");
@@ -822,7 +1047,7 @@ Disallow: /</pre>
       const str = String(cellText).trim();
       if (!str) return null;
 
-      // Check for Urlaub / special leave note e.g. "Urlaub (4:00)"
+      // Special leave note e.g. "Urlaub (4:00)"
       const noteMatch = str.match(/^([A-Za-zÄÖÜäöüß]+)(?:\s*\((\d{1,2}:\d{2})\))?$/);
       if (noteMatch) {
         return {
@@ -833,16 +1058,12 @@ Disallow: /</pre>
         };
       }
 
-      // Check standard "HH:MM - HH:MM (H:MM)"
+      // Standard "HH:MM - HH:MM (H:MM)"
       const match = str.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\((\d{1,2}:\d{2})\))?/);
       if (!match) return null;
       const start = match[1].padStart(5, "0");
       const end = match[2].padStart(5, "0");
-      let hours = match[3];
-      if (!hours) {
-        const diff = (timeToMinutes(end) || 0) - (timeToMinutes(start) || 0);
-        hours = diff > 0 ? minutesToDuration(diff) : "";
-      }
+      const hours = match[3] || computeShiftHoursWithManagerBreakRule(start, end);
       return { start, end, hours };
     }
 
@@ -852,9 +1073,12 @@ Disallow: /</pre>
         const [h, m] = shift.hours.split(":").map(Number);
         if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
       }
-      const s = timeToMinutes(shift.start);
-      const e = timeToMinutes(shift.end);
-      return (s !== null && e !== null && e > s) ? (e - s) : 0;
+      const computed = computeShiftHoursWithManagerBreakRule(shift.start, shift.end);
+      if (computed && computed.includes(":")) {
+        const [h, m] = computed.split(":").map(Number);
+        return h * 60 + m;
+      }
+      return 0;
     }
 
     function calculateOverlap(shiftA, shiftB) {
@@ -879,49 +1103,93 @@ Disallow: /</pre>
     }
 
     /*************************************************************************
-     * 4. MULTI-BLOCK SINGLE-SHEET & CLEAN MULTI-TAB EXCEL PARSER
+     * 4. FORMULA-AWARE SINGLE-SHEET & MULTI-TAB EXCEL PARSER
      *************************************************************************/
-    function parseWorkbookToSchedule(workbook) {
-      // Check if this is already a clean multi-week schedule.xlsx (each tab has Date | Day | FirstNames...)
-      const cleanWeeks = [];
-      const cleanEmployeesSet = new Set();
+    function extractSheetCellMatrix(sheet) {
+      // Reads both cached formula results (cell.v) AND handles uncached formula cells (cell.f)
+      if (!sheet || !sheet["!ref"]) return [];
+      const range = XLSX.utils.decode_range(sheet["!ref"]);
+      const matrix = [];
 
-      workbook.SheetNames.forEach((sheetName, idx) => {
-        const sheet = workbook.Sheets[sheetName];
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-        const parsedTabs = parseCleanTeamTabs(rows, sheetName, idx);
-        if (parsedTabs && parsedTabs.length > 0) {
-          parsedTabs.forEach(w => {
-            cleanWeeks.push(w);
-            w._employees.forEach(e => cleanEmployeesSet.add(e));
-          });
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        const rowArr = [];
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          const addr = XLSX.utils.encode_cell({ r, c });
+          const cell = sheet[addr];
+          if (!cell) {
+            rowArr.push("");
+          } else if (cell.v !== undefined && cell.v !== null) {
+            // Cached formula value or direct value
+            rowArr.push(cell.v);
+          } else if (cell.w !== undefined && cell.w !== null) {
+            rowArr.push(cell.w);
+          } else {
+            // Uncached formula cell (cell.f exists, cell.v is undefined)
+            rowArr.push("");
+          }
         }
+        matrix.push(rowArr);
+      }
+      return matrix;
+    }
+
+    function parseWorkbookToSchedule(workbook, preferredSheetName = null) {
+      // 1. Check if this is a clean multi-week schedule.xlsx (each tab has Date | Day | FirstNames...)
+      if (!preferredSheetName) {
+        const cleanWeeks = [];
+        const cleanEmployeesSet = new Set();
+
+        workbook.SheetNames.forEach((sheetName, idx) => {
+          const sheet = workbook.Sheets[sheetName];
+          const rows = extractSheetCellMatrix(sheet);
+          const parsedTabs = parseCleanTeamTabs(rows, sheetName, idx);
+          if (parsedTabs && parsedTabs.length > 0) {
+            parsedTabs.forEach(w => {
+              cleanWeeks.push(w);
+              w._employees.forEach(e => cleanEmployeesSet.add(e));
+            });
+          }
+        });
+
+        if (cleanWeeks.length > 0) {
+          return {
+            selectedSheet: workbook.SheetNames[0],
+            scheduleSheets: workbook.SheetNames,
+            employees: Array.from(cleanEmployeesSet),
+            weeks: cleanWeeks.map(({ _employees, ...rest }) => rest)
+          };
+        }
+      }
+
+      // 2. Otherwise parse Manager's Raw Single-Sheet Format (supports multiple stacked weekly blocks & uncached formulas)
+      const scheduleSheets = workbook.SheetNames.filter(name => {
+        const rows = extractSheetCellMatrix(workbook.Sheets[name]);
+        return rows.some(r => String(r[0] || "").trim().toUpperCase() === "NAME");
       });
 
-      if (cleanWeeks.length > 0) {
+      const targetSheetName =
+        (preferredSheetName && workbook.SheetNames.includes(preferredSheetName) ? preferredSheetName : null) ||
+        scheduleSheets.find(n => /dez/i.test(n)) ||
+        scheduleSheets[0] ||
+        workbook.SheetNames[0];
+
+      const rawSheet = workbook.Sheets[targetSheetName];
+      const rawRows = extractSheetCellMatrix(rawSheet);
+      const parsedRaw = parseManagerSingleSheet(rawRows);
+
+      if (parsedRaw && parsedRaw.weeks.length > 0) {
         return {
-          employees: Array.from(cleanEmployeesSet),
-          weeks: cleanWeeks.map(({ _employees, ...rest }) => rest)
+          selectedSheet: targetSheetName,
+          scheduleSheets: scheduleSheets.length > 0 ? scheduleSheets : workbook.SheetNames,
+          employees: parsedRaw.employees,
+          weeks: parsedRaw.weeks
         };
       }
 
-      // Otherwise parse Manager's Raw Single-Sheet Format (e.g. 'Dezember' or first sheet)
-      const targetSheetName =
-        workbook.SheetNames.find(n => /dez|jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|plan|schicht/i.test(n)) ||
-        workbook.SheetNames[0];
-      const rawSheet = workbook.Sheets[targetSheetName];
-      const rawRows = XLSX.utils.sheet_to_json(rawSheet, { header: 1, defval: "" });
-
-      const parsedRaw = parseManagerSingleSheet(rawRows);
-      if (parsedRaw && parsedRaw.weeks.length > 0) {
-        return parsedRaw;
-      }
-
-      throw new Error("No valid weekly shift tables found in this Excel file.");
+      throw new Error("No valid weekly shift tables found in this Excel sheet.");
     }
 
     function parseCleanTeamTabs(rows, sheetName, idx) {
-      // Detects clean sheets containing "Date" in Col A and "Day" in Col B
       const results = [];
       for (let r = 0; r < rows.length; r++) {
         const row = rows[r];
@@ -933,7 +1201,7 @@ Disallow: /</pre>
           const colIndices = [];
           row.forEach((cell, cIdx) => {
             const txt = String(cell || "").trim();
-            if (cIdx >= 2 && txt && !/total|contract/i.test(txt)) {
+            if (cIdx >= 2 && txt && !/total|contract|note/i.test(txt)) {
               rawNames.push(txt);
               colIndices.push(cIdx);
             }
@@ -946,7 +1214,7 @@ Disallow: /</pre>
             const dRow = rows[dr];
             const dateVal = formatExcelDate(dRow[0]);
             const dayVal = String(dRow[1] || "").trim();
-            const tagVal = String(dRow[colIndices[colIndices.length - 1] + 1] || "").trim();
+            const tagVal = cleanDayTag(dRow[colIndices[colIndices.length - 1] + 1]);
 
             if (!dateVal || /week total/i.test(dateVal) || /date/i.test(dateVal)) break;
 
@@ -987,7 +1255,6 @@ Disallow: /</pre>
       for (let r = 0; r < rows.length; r++) {
         const row = rows[r];
         if (String(row[0] || "").trim().toUpperCase() === "NAME") {
-          // Check the row immediately above for special day tags ('DELIVERY', 'Umbau', 'Feinschliff', etc.)
           const tagRow = r > 0 ? rows[r - 1] : [];
 
           // Extract 7 day columns (Cols C, F, I, L, O, R, U -> indices 2, 5, 8, 11, 14, 17, 20)
@@ -995,10 +1262,9 @@ Disallow: /</pre>
           for (let c = 2; c <= 20; c += 3) {
             const dayName = String(row[c] || "").trim();
             const dateStr = formatExcelDate(row[c + 2]);
-            // Look across the 3 sub-columns in tagRow for any note/tag
             const rawTag = [tagRow[c], tagRow[c + 1], tagRow[c + 2]]
-              .map(v => String(v || "").trim())
-              .find(v => v && !/officeday|late night/i.test(v)) || "";
+              .map(v => cleanDayTag(v))
+              .find(Boolean) || "";
 
             if (dayName) {
               daySpecs.push({
@@ -1011,7 +1277,7 @@ Disallow: /</pre>
             }
           }
 
-          // Determine starting row of employee data (skip 'start | finish | hours' subheader row if present)
+          // Skip 'start | finish | hours' subheader row
           let empStartRow = r + 1;
           if (
             empStartRow < rows.length &&
@@ -1027,7 +1293,7 @@ Disallow: /</pre>
             const eRow = rows[er];
             const firstCell = String(eRow[0] || "").trim();
             // Stop at empty row, total row, or next header block
-            if (!firstCell || /^(total|name|officeday|delivery|umbau|feinschliff)/i.test(firstCell)) {
+            if (!firstCell || /^(total|name|officeday|delivery|umbau|feinschliff|late night)/i.test(firstCell)) {
               break;
             }
             rawBlockNames.push(firstCell);
@@ -1051,9 +1317,9 @@ Disallow: /</pre>
 
               const startStr = formatExcelTime(rawStart);
               const finishStr = formatExcelTime(rawFinish);
-              const hoursStr = formatExcelTime(rawHours);
+              let hoursStr = formatExcelTime(rawHours);
 
-              // Detect non-time text like "Urlaub" in start cell
+              // Special leave text like "Urlaub" in start cell
               if (startStr && !startStr.includes(":") && /[a-zA-Z]/.test(startStr)) {
                 shifts[empName] = {
                   start: "",
@@ -1062,6 +1328,10 @@ Disallow: /</pre>
                   note: startStr
                 };
               } else if (startStr && finishStr && startStr.includes(":") && finishStr.includes(":")) {
+                // If Excel formula wasn't cached yet (hoursStr is empty), compute using manager's exact break rule!
+                if (!hoursStr) {
+                  hoursStr = computeShiftHoursWithManagerBreakRule(startStr, finishStr);
+                }
                 shifts[empName] = {
                   start: startStr,
                   end: finishStr,
@@ -1074,7 +1344,7 @@ Disallow: /</pre>
               date: d.date,
               dayName: d.dayName,
               shortDay: d.shortDay,
-              tag: d.tag,
+              tag: cleanDayTag(d.tag),
               shifts
             };
           });
@@ -1100,64 +1370,147 @@ Disallow: /</pre>
     }
 
     /*************************************************************************
-     * 5. EXPORT CLEAN MULTI-WEEK SCHEDULE.XLSX (1 CLEAN TAB PER WEEK)
+     * 5. PDF EXPORT ENGINE (WEEK RANGE & PRIVACY-SAFE LANDSCAPE A4 TABLE)
      *************************************************************************/
-    function exportSanitizedWorkbook() {
-      const wb = XLSX.utils.book_new();
+    function openPdfExportModal() {
+      const { weeks } = state.scheduleData;
+      const currentWeek = weeks[state.selectedWeekIndex] || weeks[0];
+
+      document.getElementById("pdfCurrentWeekLabel").textContent = currentWeek.label;
+
+      const fromSelect = document.getElementById("pdfFromSelect");
+      const toSelect = document.getElementById("pdfToSelect");
+
+      fromSelect.innerHTML = weeks
+        .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
+        .join("");
+
+      toSelect.innerHTML = weeks
+        .map((w, idx) => `<option value="${idx}" ${idx === weeks.length - 1 ? "selected" : ""}>${w.label}</option>`)
+        .join("");
+
+      const hasSelection = Boolean(state.myName || state.friendName);
+      const filterWrap = document.getElementById("pdfFilterWrap");
+      const filterCheck = document.getElementById("pdfApplyFilterCheck");
+      if (hasSelection) {
+        filterWrap.classList.remove("hidden");
+        filterCheck.checked = state.onlySelected;
+      } else {
+        filterWrap.classList.add("hidden");
+        filterCheck.checked = false;
+      }
+
+      const modal = document.getElementById("pdfModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePdfExportModal() {
+      const modal = document.getElementById("pdfModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function executePdfExport() {
       const { employees, weeks } = state.scheduleData;
+      const scope = document.querySelector('input[name="pdfScope"]:checked')?.value || "current";
+      const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
 
-      weeks.forEach((week, idx) => {
-        const aoa = [
-          [`TEAM SHIFT SCHEDULE • ${week.label} (FIRST NAMES ONLY)`],
-          [],
-          ["Date", "Day", ...employees, "Day Note"]
-        ];
+      let selectedWeeks = [];
+      if (scope === "current") {
+        selectedWeeks = [weeks[state.selectedWeekIndex] || weeks[0]];
+      } else {
+        const fromIdx = Number(document.getElementById("pdfFromSelect").value);
+        const toIdx = Number(document.getElementById("pdfToSelect").value);
+        const startIdx = Math.min(fromIdx, toIdx);
+        const endIdx = Math.max(fromIdx, toIdx);
+        selectedWeeks = weeks.slice(startIdx, endIdx + 1);
+      }
 
-        const totals = {};
-        employees.forEach(e => (totals[e] = 0));
+      const exportEmployees = (applyFilter && (state.myName || state.friendName))
+        ? employees.filter(e => e === state.myName || e === state.friendName)
+        : employees;
 
-        week.days.forEach(day => {
-          const row = [day.date, day.dayName];
+      const printRoot = document.getElementById("printOutputRoot");
+      printRoot.innerHTML = selectedWeeks.map(week => {
+        const weekTotals = {};
+        exportEmployees.forEach(e => (weekTotals[e] = 0));
+
+        const rowsHtml = week.days.map(day => {
+          // Calculate cumulative store hours across ALL employees for that day
+          let dayStoreMins = 0;
           employees.forEach(emp => {
-            const sh = day.shifts[emp];
-            if (sh) {
-              if (sh.note) {
-                row.push(`${sh.note}${sh.hours ? ` (${sh.hours})` : ""}`);
-              } else {
-                row.push(`${sh.start} - ${sh.end}${sh.hours ? ` (${sh.hours})` : ""}`);
-              }
-              totals[emp] += getShiftMinutes(sh);
-            } else {
-              row.push("");
-            }
+            if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
           });
-          row.push(day.tag || "");
-          aoa.push(row);
+
+          const cellsHtml = exportEmployees.map(emp => {
+            const sh = day.shifts[emp];
+            const isMe = emp === state.myName;
+            const isFriend = emp === state.friendName;
+            const cls = isMe && sh ? "print-highlight-me" : isFriend && sh ? "print-highlight-friend" : "";
+
+            if (!sh) return `<td class="${cls}">—</td>`;
+            weekTotals[emp] += getShiftMinutes(sh);
+
+            if (sh.note) {
+              return `<td class="${cls}"><strong>${sh.note}</strong>${sh.hours ? ` (${sh.hours})` : ""}</td>`;
+            }
+            return `<td class="${cls}">${sh.start}–${sh.end}${sh.hours ? `<br/><span style="font-size:8px;color:#475569;">(${sh.hours}h)</span>` : ""}</td>`;
+          }).join("");
+
+          const cleanTag = cleanDayTag(day.tag);
+          return `
+            <tr>
+              <td class="print-day-col">
+                ${day.shortDay} • ${day.date}
+                ${cleanTag ? `<span style="font-size:8px;background:#e2e8f0;padding:1px 4px;border-radius:3px;margin-left:3px;">${cleanTag}</span>` : ""}
+              </td>
+              <td style="font-weight:600;color:#334155;">${minutesToDuration(dayStoreMins)}</td>
+              ${cellsHtml}
+            </tr>
+          `;
+        }).join("");
+
+        let grandStoreMins = 0;
+        week.days.forEach(d => {
+          employees.forEach(emp => {
+            if (d.shifts[emp]) grandStoreMins += getShiftMinutes(d.shifts[emp]);
+          });
         });
 
-        // Weekly Total row at the bottom (no contract hours)
-        const totalRow = ["Week Total", ""];
-        employees.forEach(emp => {
-          totalRow.push(minutesToDuration(totals[emp]));
-        });
-        totalRow.push("");
-        aoa.push(totalRow);
+        const totalRowHtml = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp])}</td>`).join("");
 
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        // Set clean column widths
-        ws["!cols"] = [
-          { wch: 12 },
-          { wch: 12 },
-          ...employees.map(() => ({ wch: 20 })),
-          { wch: 14 }
-        ];
+        return `
+          <div class="print-week-block">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
+              <div style="font-size:14px;font-weight:700;color:#0f172a;">Team Shift Schedule • ${week.label}</div>
+              <div style="font-size:10px;color:#475569;">First Names Only • Total Store Hours: ${minutesToDuration(grandStoreMins)}h</div>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;min-width:85px;">Date / Day</th>
+                  <th style="min-width:52px;">Store Hrs</th>
+                  ${exportEmployees.map(e => `<th>${e}</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr class="print-total-row">
+                  <td style="text-align:left;">Week Total</td>
+                  <td>${minutesToDuration(grandStoreMins)}</td>
+                  ${totalRowHtml}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
 
-        const safeTabName = (week.tabName || `Week ${idx + 1}`).replace(/[\\/?*[\]:]/g, "-").slice(0, 31);
-        XLSX.utils.book_append_sheet(wb, ws, safeTabName);
-      });
-
-      XLSX.writeFile(wb, "schedule.xlsx");
-      showToast(`Exported clean ${weeks.length}-week schedule.xlsx`);
+      closePdfExportModal();
+      setTimeout(() => {
+        window.print();
+      }, 150);
     }
 
     /*************************************************************************
@@ -1171,7 +1524,7 @@ Disallow: /</pre>
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.classList.add("hidden");
-      }, 3400);
+      }, 3600);
     }
 
     function populateControls() {
@@ -1189,8 +1542,8 @@ Disallow: /</pre>
         btn.type = "button";
         btn.textContent = w.label;
         btn.className = active
-          ? "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm transition"
-          : "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition";
+          ? "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-emerald-600 text-white shadow-sm transition"
+          : "whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition";
         btn.addEventListener("click", () => {
           state.selectedWeekIndex = idx;
           renderAll();
@@ -1216,8 +1569,8 @@ Disallow: /</pre>
       // View mode toggle buttons
       const btnCards = document.getElementById("btnCardsView");
       const btnMatrix = document.getElementById("btnMatrixView");
-      const activeClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm";
-      const inactiveClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+      const activeClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
+      const inactiveClass = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
 
       btnCards.className = state.viewMode === "cards" ? activeClass : inactiveClass;
       btnMatrix.className = state.viewMode === "matrix" ? activeClass : inactiveClass;
@@ -1250,7 +1603,7 @@ Disallow: /</pre>
           }
         });
         badges.push(`
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs sm:text-sm font-medium">
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-medium">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <span><strong>${myName}:</strong> ${shiftCount} day${shiftCount === 1 ? "" : "s"} • <strong>${minutesToDuration(totalMins)}h</strong></span>
           </span>
@@ -1275,15 +1628,15 @@ Disallow: /</pre>
         });
 
         badges.push(`
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-900 border border-slate-300 text-xs sm:text-sm font-medium">
-            <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
             <span><strong>${friendName}:</strong> ${fCount} day${fCount === 1 ? "" : "s"} • <strong>${minutesToDuration(fMins)}h</strong></span>
           </span>
         `);
 
         if (myName && myName !== friendName) {
           badges.push(`
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs sm:text-sm font-medium">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-medium">
               <span>🤝 <strong>Shared Shifts:</strong> ${overlapDetails.length} day${overlapDetails.length === 1 ? "" : "s"}</span>
             </span>
           `);
@@ -1294,7 +1647,7 @@ Disallow: /</pre>
         <div class="flex flex-wrap items-center gap-2">${badges.join("")}</div>
         ${
           overlapDetails.length > 0
-            ? `<div class="text-xs text-amber-800 bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2">
+            ? `<div class="text-xs text-amber-800 dark:text-amber-200 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/70 rounded-xl px-3 py-2">
                 <strong>Overlapping hours:</strong> ${overlapDetails.join(" • ")}
               </div>`
             : ""
@@ -1318,6 +1671,18 @@ Disallow: /</pre>
           ? calculateOverlap(myShift, friendShift)
           : null;
 
+        // Calculate total store hours cumulating ALL active employees for the day
+        let totalStoreMins = 0;
+        let totalWorkingCount = 0;
+        employees.forEach(emp => {
+          const sh = day.shifts[emp];
+          if (sh) {
+            totalWorkingCount++;
+            totalStoreMins += getShiftMinutes(sh);
+          }
+        });
+        const totalStoreHrsFormatted = minutesToDuration(totalStoreMins);
+
         const activeShifts = visibleEmployees
           .filter(emp => Boolean(day.shifts[emp]))
           .map(emp => ({ emp, shift: day.shifts[emp] }));
@@ -1328,61 +1693,67 @@ Disallow: /</pre>
           return rank(a.emp) - rank(b.emp);
         });
 
+        const cleanTag = cleanDayTag(day.tag);
+
         const cardBorder = overlap
-          ? "border-amber-300 ring-1 ring-amber-200/70"
+          ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-200/70 dark:ring-amber-800/50"
           : myShift
-          ? "border-emerald-300"
-          : "border-slate-200/90";
+          ? "border-emerald-300 dark:border-emerald-700"
+          : "border-slate-200/90 dark:border-slate-800";
 
         return `
-          <article class="bg-white rounded-2xl border ${cardBorder} p-4 shadow-sm flex flex-col justify-between transition">
+          <article class="bg-white dark:bg-slate-900 rounded-2xl border ${cardBorder} p-4 shadow-sm flex flex-col justify-between transition">
             <div>
               <!-- Day Card Header -->
-              <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+              <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
                   <div class="flex items-center gap-2">
-                    <h3 class="text-base font-bold text-slate-900">${day.dayName}</h3>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
                     ${
-                      day.tag
-                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-600 border border-slate-200">${day.tag}</span>`
+                      cleanTag
+                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">${cleanTag}</span>`
                         : ""
                     }
                   </div>
-                  <p class="text-xs font-medium text-slate-500 mt-0.5">${day.date}</p>
+                  <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">${day.date}</p>
                 </div>
 
-                <div class="text-right">
+                <!-- Right Side: Working Count + Cumulative Store Hours Directly Underneath -->
+                <div class="text-right flex flex-col items-end gap-1">
                   ${
                     overlap
-                      ? `<span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
                           Overlap ${overlap.start}–${overlap.end}
                         </span>`
                       : myShift
-                      ? `<span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200">
                           Your Shift
                         </span>`
-                      : `<span class="text-xs font-medium text-slate-400">${activeShifts.length} working</span>`
+                      : `<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${totalWorkingCount} working</span>`
                   }
+                  <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-slate-700/80" title="Cumulative store hours across all working employees">
+                    Store: ${totalStoreHrsFormatted}h
+                  </span>
                 </div>
               </div>
 
               <!-- Shift Items -->
               ${
                 activeShifts.length === 0
-                  ? `<div class="py-7 text-center text-xs text-slate-400 italic">No shifts scheduled</div>`
+                  ? `<div class="py-7 text-center text-xs text-slate-400 dark:text-slate-500 italic">No shifts scheduled</div>`
                   : `<div class="space-y-2">
                       ${activeShifts.map(({ emp, shift }) => {
                         const isMe = emp === myName;
                         const isFriend = emp === friendName;
 
-                        let rowStyle = "bg-slate-50/90 border-slate-200/70 text-slate-800";
+                        let rowStyle = "bg-slate-50/90 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-100";
                         let roleTag = "";
 
                         if (isMe) {
-                          rowStyle = "bg-emerald-50 border-emerald-300 text-emerald-950";
+                          rowStyle = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100";
                           roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">You</span>`;
                         } else if (isFriend) {
-                          rowStyle = "bg-amber-50/80 border-amber-300 text-amber-950";
+                          rowStyle = "bg-amber-50/80 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-100";
                           roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-600 text-white">Friend</span>`;
                         }
 
@@ -1400,7 +1771,7 @@ Disallow: /</pre>
                               <span class="text-xs sm:text-sm font-mono font-semibold">${timeLabel}</span>
                               ${
                                 !shift.note && shift.hours
-                                  ? `<span class="ml-1 text-[11px] text-slate-500">(${shift.hours})</span>`
+                                  ? `<span class="ml-1 text-[11px] text-slate-500 dark:text-slate-400">(${shift.hours})</span>`
                                   : ""
                               }
                             </div>
@@ -1440,47 +1811,57 @@ Disallow: /</pre>
         const isMe = emp === myName;
         const isFriend = emp === friendName;
         const thStyle = isMe
-          ? "bg-emerald-100 text-emerald-950"
+          ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-950 dark:text-emerald-200"
           : isFriend
-          ? "bg-amber-100 text-amber-950"
-          : "bg-slate-100 text-slate-800";
+          ? "bg-amber-100 dark:bg-amber-950 text-amber-950 dark:text-amber-200"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100";
 
         return `
-          <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-slate-200 whitespace-nowrap ${thStyle}">
+          <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${thStyle}">
             <div>${emp}</div>
-            ${isMe ? `<div class="text-[10px] font-bold text-emerald-700">YOU</div>` : ""}
-            ${isFriend ? `<div class="text-[10px] font-bold text-amber-700">FRIEND</div>` : ""}
+            ${isMe ? `<div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">YOU</div>` : ""}
+            ${isFriend ? `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-400">FRIEND</div>` : ""}
           </th>
         `;
       }).join("");
+
+      let totalWeekStoreMins = 0;
 
       const bodyRows = week.days.map(day => {
         const overlap = (myName && friendName && myName !== friendName)
           ? calculateOverlap(day.shifts[myName], day.shifts[friendName])
           : null;
 
+        let dayStoreMins = 0;
+        employees.forEach(emp => {
+          if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
+        });
+        totalWeekStoreMins += dayStoreMins;
+
+        const cleanTag = cleanDayTag(day.tag);
+
         const cells = visibleEmployees.map(emp => {
           const shift = day.shifts[emp];
           const isMe = emp === myName;
           const isFriend = emp === friendName;
 
-          let tdStyle = "bg-white";
-          if (isMe && shift) tdStyle = "bg-emerald-50 font-semibold text-emerald-950";
-          else if (isFriend && shift) tdStyle = "bg-amber-50 font-semibold text-amber-950";
-          else if (isMe) tdStyle = "bg-emerald-50/35";
-          else if (isFriend) tdStyle = "bg-amber-50/35";
+          let tdStyle = "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100";
+          if (isMe && shift) tdStyle = "bg-emerald-50 dark:bg-emerald-950/60 font-semibold text-emerald-950 dark:text-emerald-100";
+          else if (isFriend && shift) tdStyle = "bg-amber-50 dark:bg-amber-950/50 font-semibold text-amber-950 dark:text-amber-100";
+          else if (isMe) tdStyle = "bg-emerald-50/35 dark:bg-emerald-950/20";
+          else if (isFriend) tdStyle = "bg-amber-50/35 dark:bg-amber-950/20";
 
-          let content = `<span class="text-slate-300">—</span>`;
+          let content = `<span class="text-slate-300 dark:text-slate-600">—</span>`;
           if (shift) {
             if (shift.note) {
-              content = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
+              content = `<span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/70 text-amber-900 dark:text-amber-200 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
             } else {
-              content = `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] text-slate-500 font-sans">${shift.hours}h</div>` : ""}`;
+              content = `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 font-sans">${shift.hours}h</div>` : ""}`;
             }
           }
 
           return `
-            <td class="px-2.5 py-2.5 text-center border-b border-r border-slate-200/80 whitespace-nowrap text-xs font-mono ${tdStyle}">
+            <td class="px-2.5 py-2.5 text-center border-b border-r border-slate-200/80 dark:border-slate-800 whitespace-nowrap text-xs font-mono ${tdStyle}">
               ${content}
             </td>
           `;
@@ -1488,16 +1869,19 @@ Disallow: /</pre>
 
         return `
           <tr>
-            <td class="sticky-col px-3 py-2.5 border-b border-r border-slate-200 whitespace-nowrap ${
-              overlap ? "bg-amber-50" : "bg-slate-50"
+            <td class="sticky-col px-3 py-2.5 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${
+              overlap ? "bg-amber-50 dark:bg-amber-950/70" : "bg-slate-50 dark:bg-slate-800/95"
             }">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-900">${day.shortDay} • ${day.date.slice(0, 5)}</span>
-                ${day.tag ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-slate-200/80 text-slate-700">${day.tag}</span>` : ""}
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
+                  ${cleanTag ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${cleanTag}</span>` : ""}
+                </div>
+                <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${minutesToDuration(dayStoreMins)}h</span>
               </div>
               ${
                 overlap
-                  ? `<div class="text-[10px] font-semibold text-amber-800 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
+                  ? `<div class="text-[10px] font-semibold text-amber-800 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
                   : ""
               }
             </td>
@@ -1507,19 +1891,19 @@ Disallow: /</pre>
       }).join("");
 
       const totalCells = visibleEmployees.map(emp => `
-        <td class="px-3 py-2.5 text-center text-xs font-bold font-mono bg-slate-100 text-slate-900 border-r border-slate-200">
+        <td class="px-3 py-2.5 text-center text-xs font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-700">
           ${weekTotals[emp]}
         </td>
       `).join("");
 
       container.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="overflow-x-auto max-h-[72vh]">
             <table class="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th class="sticky-corner px-3 py-3 text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border-b border-r border-slate-200 whitespace-nowrap">
-                    Date / Day
+                  <th class="sticky-corner px-3 py-3 text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                    Date / Store Hrs
                   </th>
                   ${headerCells}
                 </tr>
@@ -1529,8 +1913,8 @@ Disallow: /</pre>
               </tbody>
               <tfoot>
                 <tr>
-                  <td class="sticky-col px-3 py-2.5 text-xs font-bold uppercase bg-slate-100 text-slate-800 border-r border-slate-200">
-                    Week Total
+                  <td class="sticky-col px-3 py-2.5 text-xs font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-r border-slate-200 dark:border-slate-700">
+                    Total (${minutesToDuration(totalWeekStoreMins)}h)
                   </td>
                   ${totalCells}
                 </tr>
@@ -1553,9 +1937,49 @@ Disallow: /</pre>
     }
 
     /*************************************************************************
-     * 7. EVENT LISTENERS & AUTO-LOAD SCHEDULE.XLSX ON GITHUB PAGES
+     * 7. EVENT LISTENERS, DRAG & DROP, AND GITHUB PAGES AUTO-LOADER
      *************************************************************************/
+    async function handleExcelFile(file) {
+      if (!file) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: "array", cellFormula: true, cellNF: true });
+        state.workbook = workbook;
+        const parsed = parseWorkbookToSchedule(workbook);
+        state.scheduleData = parsed;
+        state.activeSheetName = parsed.selectedSheet;
+        state.selectedWeekIndex = 0;
+        state.sourceLabel = `${file.name} (${parsed.weeks.length}w)`;
+
+        // Show tab selector if multiple schedule tabs exist
+        const sheetWrap = document.getElementById("sheetSelectorWrap");
+        const sheetSelect = document.getElementById("sheetSelect");
+        if (parsed.scheduleSheets && parsed.scheduleSheets.length > 1) {
+          sheetWrap.classList.remove("hidden");
+          sheetWrap.classList.add("flex");
+          sheetSelect.innerHTML = parsed.scheduleSheets
+            .map(s => `<option value="${s}" ${s === parsed.selectedSheet ? "selected" : ""}>${s}</option>`)
+            .join("");
+        } else {
+          sheetWrap.classList.add("hidden");
+          sheetWrap.classList.remove("flex");
+        }
+
+        renderAll();
+        showToast(`Loaded ${parsed.weeks.length} week(s) from "${file.name}"`);
+      } catch (err) {
+        showToast(err.message || "Could not parse Excel file", "⚠");
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
+      // Initialize Theme
+      applyTheme(state.theme);
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
       // View mode toggle
       document.getElementById("btnCardsView").addEventListener("click", () => {
         state.viewMode = "cards";
@@ -1588,42 +2012,78 @@ Disallow: /</pre>
         renderAll();
       });
 
-      // Export clean multi-week schedule.xlsx
-      document.getElementById("exportCleanBtn").addEventListener("click", exportSanitizedWorkbook);
-
-      // Load raw manager Excel or clean schedule.xlsx
-      document.getElementById("xlsxUpload").addEventListener("change", async e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+      // Sheet tab switcher when raw multi-tab manager workbook is loaded
+      document.getElementById("sheetSelect").addEventListener("change", e => {
+        if (!state.workbook) return;
         try {
-          const buffer = await file.arrayBuffer();
-          const workbook = XLSX.read(buffer, { type: "array" });
-          const parsed = parseWorkbookToSchedule(workbook);
+          const parsed = parseWorkbookToSchedule(state.workbook, e.target.value);
           state.scheduleData = parsed;
+          state.activeSheetName = e.target.value;
           state.selectedWeekIndex = 0;
-          state.sourceLabel = `${file.name} (${parsed.weeks.length}w)`;
+          state.sourceLabel = `${e.target.value} (${parsed.weeks.length}w)`;
           renderAll();
-          showToast(`Parsed ${parsed.weeks.length} week(s) from "${file.name}"`);
+          showToast(`Switched to tab "${e.target.value}"`);
         } catch (err) {
-          showToast(err.message || "Could not parse Excel file", "⚠");
+          showToast(err.message || "Could not parse tab", "⚠");
         }
       });
 
+      // File Input & Drag-and-Drop support
+      document.getElementById("xlsxUpload").addEventListener("change", e => {
+        handleExcelFile(e.target.files?.[0]);
+      });
+
+      const dropZone = document.getElementById("dropZoneSection");
+      dropZone.addEventListener("dragover", e => {
+        e.preventDefault();
+        dropZone.classList.add("ring-2", "ring-emerald-500");
+      });
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("ring-2", "ring-emerald-500");
+      });
+      dropZone.addEventListener("drop", e => {
+        e.preventDefault();
+        dropZone.classList.remove("ring-2", "ring-emerald-500");
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleExcelFile(file);
+      });
+
+      // PDF Export Modal Events
+      document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
+      document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
+      document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
+      document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
+
+      document.querySelectorAll('input[name="pdfScope"]').forEach(radio => {
+        radio.addEventListener("change", e => {
+          const rangeBox = document.getElementById("pdfRangeSelectors");
+          if (e.target.value === "range") {
+            rangeBox.classList.remove("opacity-60", "pointer-events-none");
+          } else {
+            rangeBox.classList.add("opacity-60", "pointer-events-none");
+          }
+        });
+      });
+
+      document.getElementById("pdfModal").addEventListener("click", e => {
+        if (e.target === document.getElementById("pdfModal")) closePdfExportModal();
+      });
+
       // GitHub & Privacy Guide Modal
-      const modal = document.getElementById("guideModal");
-      const openModal = () => {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
+      const guideModal = document.getElementById("guideModal");
+      const openGuide = () => {
+        guideModal.classList.remove("hidden");
+        guideModal.classList.add("flex");
       };
-      const closeModal = () => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
+      const closeGuide = () => {
+        guideModal.classList.add("hidden");
+        guideModal.classList.remove("flex");
       };
-      document.getElementById("openGuideBtn").addEventListener("click", openModal);
-      document.getElementById("closeGuideBtn").addEventListener("click", closeModal);
-      document.getElementById("closeGuideBtnBottom").addEventListener("click", closeModal);
-      modal.addEventListener("click", e => {
-        if (e.target === modal) closeModal();
+      document.getElementById("openGuideBtn").addEventListener("click", openGuide);
+      document.getElementById("closeGuideBtn").addEventListener("click", closeGuide);
+      document.getElementById("closeGuideBtnBottom").addEventListener("click", closeGuide);
+      guideModal.addEventListener("click", e => {
+        if (e.target === guideModal) closeGuide();
       });
 
       // Clipboard helper for robots.txt
@@ -1648,8 +2108,9 @@ Disallow: /</pre>
         const res = await fetch("./schedule.xlsx", { cache: "no-store" });
         if (res.ok) {
           const buf = await res.arrayBuffer();
-          const wb = XLSX.read(buf, { type: "array" });
+          const wb = XLSX.read(buf, { type: "array", cellFormula: true, cellNF: true });
           const parsed = parseWorkbookToSchedule(wb);
+          state.workbook = wb;
           state.scheduleData = parsed;
           state.selectedWeekIndex = 0;
           state.sourceLabel = `Live schedule.xlsx (${parsed.weeks.length}w)`;
