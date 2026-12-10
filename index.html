@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Strict Search Engine & Indexing Prevention -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive" />
+  <title>Team Shift Plan</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- SheetJS for Client-Side Excel (.xlsx) Parsing & Sanitized Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    /* Custom scrollbar & sticky matrix refinement */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    /* Sticky table corner elevation */
+    .sticky-corner {
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 30;
+    }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+    }
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div id="toastInner" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-slate-900 text-white dark:bg-slate-800 border border-slate-700 text-sm font-medium">
+      <span id="toastIcon">✓</span>
+      <span id="toastText">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Shift Schedule</h1>
+            <span id="dataSourceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+              Demo Data
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">First-name view • Unlisted link</p>
+        </div>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-2">
+        <!-- Upload Excel Button -->
+        <label for="xlsxUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
+          <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Load .xlsx</span>
+        </label>
+        <input id="xlsxUpload" type="file" accept=".xlsx,.xls" class="hidden" />
+
+        <!-- Privacy & GitHub Setup Button -->
+        <button id="openGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span class="hidden sm:inline">GitHub & Privacy</span>
+          <span class="sm:hidden">Setup</span>
+        </button>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button id="themeToggle" type="button" aria-label="Toggle color theme" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Filter & View Control Card -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-4">
+      <!-- Top Row: Week Selector + View Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Week Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" id="weekSelectorContainer">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- View Mode Switcher -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
+          <button id="btnCardsView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Cards / Timeline</span>
+          </button>
+          <button id="btnMatrixView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+            <span>Full Matrix</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: Person & Friend Comparison Selectors -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <!-- My Name -->
+        <div>
+          <label for="myNameSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            My Name
+          </label>
+          <select id="myNameSelect" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">— All Team Members —</option>
+          </select>
+        </div>
+
+        <!-- Compare With Friend -->
+        <div>
+          <label for="friendNameSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Compare With (Friend)
+          </label>
+          <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">— None —</option>
+          </select>
+        </div>
+
+        <!-- Filter Scope Toggle -->
+        <div class="flex flex-col justify-end">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 select-none">
+            <input id="onlySelectedToggle" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+            <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Only show selected people</span>
+          </label>
+        </div>
+
+        <!-- Export Clean Web-Ready File -->
+        <div class="flex flex-col justify-end">
+          <button id="exportCleanBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download Clean schedule.xlsx</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Personal / Comparison Summary Strip -->
+      <div id="summaryBanner" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Main Schedule Render Area -->
+    <section id="scheduleContainer">
+      <!-- Cards View or Matrix View injected here -->
+    </section>
+
+  </main>
+
+  <!-- GitHub Pages & Privacy Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Host Privately on GitHub Pages</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Free, fast, mobile-ready, and hidden from Google search.</p>
+        </div>
+        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Step-by-Step Instructions -->
+      <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60">
+          <p class="font-semibold text-emerald-900 dark:text-emerald-300 mb-1">1. Automatic Surname Removal</p>
+          <p class="text-xs leading-relaxed">
+            Whenever you load your manager's raw Excel file here and click <strong>Download Clean schedule.xlsx</strong>, all last names, contract hours, and admin notes are stripped out—leaving only first names and shift times.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <p class="font-semibold text-slate-900 dark:text-white">2. Block Search Engines (<code class="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">robots.txt</code>)</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            This HTML file already includes <code class="text-xs">noindex, nofollow</code> meta tags. Create a second file named <code class="text-xs font-semibold">robots.txt</code> in your GitHub repository with this exact content:
+          </p>
+          <div class="relative">
+            <pre id="robotsContent" class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto">User-agent: *
+Disallow: /</pre>
+            <button id="copyRobotsBtn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-white transition">
+              Copy robots.txt
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="font-semibold text-slate-900 dark:text-white">3. Quick GitHub Pages Setup (2 Minutes)</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <li>Create a new GitHub repository with a non-guessable name (e.g., <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">team-plan-7492x</code>) and do not link it publicly.</li>
+            <li>Upload three files into the root folder:
+              <ul class="list-disc list-inside ml-4 mt-1 space-y-0.5 font-mono text-[11px]">
+                <li>index.html <span class="font-sans text-slate-500">(this web page)</span></li>
+                <li>schedule.xlsx <span class="font-sans text-slate-500">(exported via the green Download button)</span></li>
+                <li>robots.txt <span class="font-sans text-slate-500">(prevents web crawlers)</span></li>
+              </ul>
+            </li>
+            <li>Go to <strong>Settings → Pages → Branch: main / (root) → Save</strong>.</li>
+            <li>Share the generated link in your team chat. Whenever a new week comes out, just drag-and-drop the updated <code class="font-mono">schedule.xlsx</code> into GitHub!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button id="closeGuideBtnBottom" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. BUILT-IN SAMPLE DATA (First names only, based on Dec 2026 schedule)
+     *************************************************************************/
+    const SAMPLE_DATA = {
+      employees: [
+        "Asmaa", "Vivian", "Shabnam", "Ralaha", "Sebastian",
+        "Jumeirah", "Pamela", "Rohan", "Enise", "Meltem",
+        "Berzde", "Mia", "Nele", "Jasemeen", "Maya"
+      ],
+      weeks: [
+        {
+          id: "w1",
+          label: "Week 1 • 07.12 – 13.12",
+          days: [
+            {
+              date: "07.12.26", dayName: "Monday", shortDay: "Mon",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
+                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Enise: { start: "13:00", end: "18:00", hours: "5:00" },
+                Berzde: { start: "14:00", end: "20:30", hours: "6:00" }
+              }
+            },
+            {
+              date: "08.12.26", dayName: "Tuesday", shortDay: "Tue",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "6:00" },
+                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
+                Jasemeen: { start: "17:00", end: "20:00", hours: "3:00" }
+              }
+            },
+            {
+              date: "09.12.26", dayName: "Wednesday", shortDay: "Wed",
+              shifts: {
+                Asmaa: { start: "09:00", end: "22:30", hours: "12:15" },
+                Vivian: { start: "13:30", end: "22:30", hours: "8:00" },
+                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "15:30", end: "22:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Enise: { start: "17:30", end: "22:30", hours: "5:00" }
+              }
+            },
+            {
+              date: "10.12.26", dayName: "Thursday", shortDay: "Thu",
+              shifts: {
+                Shabnam: { start: "10:00", end: "19:00", hours: "8:00" },
+                Ralaha: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" }
+              }
+            },
+            {
+              date: "11.12.26", dayName: "Friday", shortDay: "Fri",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "11:30", end: "20:30", hours: "8:15" },
+                Shabnam: { start: "13:30", end: "22:30", hours: "8:15" },
+                Ralaha: { start: "16:30", end: "22:30", hours: "6:00" },
+                Sebastian: { start: "13:00", end: "18:00", hours: "5:00" },
+                Jumeirah: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" },
+                Enise: { start: "13:30", end: "22:30", hours: "8:00" },
+                Mia: { start: "16:30", end: "20:00", hours: "3:30" },
+                Jasemeen: { start: "16:30", end: "20:00", hours: "3:30" }
+              }
+            },
+            {
+              date: "12.12.26", dayName: "Saturday", shortDay: "Sat",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
+                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
+                Ralaha: { start: "16:30", end: "22:30", hours: "6:00" },
+                Sebastian: { start: "13:00", end: "18:00", hours: "5:00" },
+                Pamela: { start: "12:00", end: "17:00", hours: "5:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Enise: { start: "14:30", end: "22:30", hours: "7:00" },
+                Nele: { start: "13:00", end: "18:00", hours: "5:00" }
+              }
+            },
+            {
+              date: "13.12.26", dayName: "Sunday", shortDay: "Sun",
+              shifts: {
+                Asmaa: { start: "12:30", end: "18:30", hours: "6:00" },
+                Vivian: { start: "12:30", end: "18:30", hours: "6:00" },
+                Shabnam: { start: "12:30", end: "18:30", hours: "6:00" },
+                Ralaha: { start: "12:30", end: "18:30", hours: "6:00" },
+                Sebastian: { start: "12:30", end: "18:30", hours: "6:00" },
+                Pamela: { start: "12:30", end: "18:30", hours: "6:00" },
+                Enise: { start: "12:30", end: "18:30", hours: "6:00" },
+                Maya: { start: "12:30", end: "18:30", hours: "6:00" }
+              }
+            }
+          ]
+        },
+        {
+          id: "w2",
+          label: "Week 2 • 14.12 – 20.12",
+          days: [
+            {
+              date: "14.12.26", dayName: "Monday", shortDay: "Mon",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
+                Vivian: { start: "10:00", end: "19:00", hours: "8:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" }
+              }
+            },
+            {
+              date: "15.12.26", dayName: "Tuesday", shortDay: "Tue",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
+                Shabnam: { start: "11:30", end: "20:30", hours: "8:00" },
+                Pamela: { start: "09:30", end: "14:30", hours: "5:00" }
+              }
+            },
+            {
+              date: "16.12.26", dayName: "Wednesday", shortDay: "Wed",
+              shifts: {
+                Asmaa: { start: "09:00", end: "18:00", hours: "8:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" },
+                Enise: { start: "14:00", end: "20:00", hours: "6:00" }
+              }
+            },
+            {
+              date: "17.12.26", dayName: "Thursday", shortDay: "Thu",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
+                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
+                Sebastian: { start: "14:30", end: "20:30", hours: "6:00" }
+              }
+            },
+            {
+              date: "18.12.26", dayName: "Friday", shortDay: "Fri",
+              shifts: {
+                Asmaa: { start: "09:00", end: "15:00", hours: "5:00" },
+                Rohan: { start: "13:30", end: "20:30", hours: "6:30" },
+                Mia: { start: "16:30", end: "20:00", hours: "3:30" }
+              }
+            },
+            {
+              date: "19.12.26", dayName: "Saturday", shortDay: "Sat",
+              shifts: {
+                Vivian: { start: "11:30", end: "20:30", hours: "8:00" },
+                Shabnam: { start: "13:30", end: "22:30", hours: "8:00" },
+                Rohan: { start: "10:00", end: "15:00", hours: "5:00" }
+              }
+            },
+            {
+              date: "20.12.26", dayName: "Sunday", shortDay: "Sun",
+              shifts: {
+                Maya: { start: "12:30", end: "18:30", hours: "6:00" },
+                Nele: { start: "12:30", end: "18:30", hours: "6:00" }
+              }
+            }
+          ]
+        }
+      ]
+    };
+
+    /*************************************************************************
+     * 2. APPLICATION STATE
+     *************************************************************************/
+    const state = {
+      scheduleData: SAMPLE_DATA,
+      selectedWeekIndex: 0,
+      myName: localStorage.getItem("shift_myName") || "",
+      friendName: localStorage.getItem("shift_friendName") || "",
+      viewMode: localStorage.getItem("shift_viewMode") || (window.innerWidth < 768 ? "cards" : "matrix"),
+      onlySelected: localStorage.getItem("shift_onlySelected") === "true",
+      sourceLabel: "Demo Data"
+    };
+
+    /*************************************************************************
+     * 3. PRIVACY SANITIZER & TIME HELPERS
+     *************************************************************************/
+    /**
+     * Converts full names (e.g., "Rohan Ramachandra") into privacy-safe
+     * first names ("Rohan"), appending a disambiguating initial only if
+     * two employees share the exact same first name.
+     */
+    function sanitizeEmployeeNames(rawNames) {
+      const cleaned = rawNames.map(n => String(n || "").trim()).filter(Boolean);
+      const firstNames = cleaned.map(full => full.split(/\s+/)[0]);
+      const counts = {};
+      firstNames.forEach(fn => {
+        const key = fn.toLowerCase();
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      return cleaned.map((full, idx) => {
+        const parts = full.split(/\s+/);
+        const first = parts[0];
+        if (counts[first.toLowerCase()] > 1 && parts.length > 1) {
+          return `${first} ${parts[parts.length - 1][0].toUpperCase()}.`;
+        }
+        return first;
+      });
+    }
+
+    function timeToMinutes(t) {
+      if (!t || typeof t !== "string" || !t.includes(":")) return null;
+      const [h, m] = t.split(":").map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function minutesToDuration(mins) {
+      if (!mins || mins <= 0) return "0:00";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}:${String(m).padStart(2, "0")}`;
+    }
+
+    function minutesToTime(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function formatExcelTime(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number") {
+        // Excel fractional day (e.g., 0.375 -> 09:00)
+        const totalMins = Math.round(val * 24 * 60);
+        if (totalMins <= 0) return "";
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+      const str = String(val).trim();
+      if (str === "00:00" || str === "0:00" || str === "0" || str === "-") return "";
+      return str;
+    }
+
+    function parseCompactShiftCell(cellText) {
+      // Parses "09:00 - 15:00 (6:00)" or "09:00-15:00"
+      if (!cellText) return null;
+      const str = String(cellText).trim();
+      const match = str.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\((\d{1,2}:\d{2})\))?/);
+      if (!match) return null;
+      const start = match[1].padStart(5, "0");
+      const end = match[2].padStart(5, "0");
+      let hours = match[3];
+      if (!hours) {
+        const diff = (timeToMinutes(end) || 0) - (timeToMinutes(start) || 0);
+        hours = diff > 0 ? minutesToDuration(diff) : "";
+      }
+      return { start, end, hours };
+    }
+
+    function calculateOverlap(shiftA, shiftB) {
+      if (!shiftA || !shiftB) return null;
+      const sA = timeToMinutes(shiftA.start);
+      const eA = timeToMinutes(shiftA.end);
+      const sB = timeToMinutes(shiftB.start);
+      const eB = timeToMinutes(shiftB.end);
+      if (sA === null || eA === null || sB === null || eB === null) return null;
+
+      const overlapStart = Math.max(sA, sB);
+      const overlapEnd = Math.min(eA, eB);
+      const overlapMins = overlapEnd - overlapStart;
+
+      if (overlapMins <= 0) return null;
+      return {
+        start: minutesToTime(overlapStart),
+        end: minutesToTime(overlapEnd),
+        minutes: overlapMins,
+        formatted: `${minutesToTime(overlapStart)}–${minutesToTime(overlapEnd)} (${minutesToDuration(overlapMins)}h)`
+      };
+    }
+
+    function getShiftMinutes(shift) {
+      if (!shift) return 0;
+      if (shift.hours && shift.hours.includes(":")) {
+        const [h, m] = shift.hours.split(":").map(Number);
+        if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
+      }
+      const s = timeToMinutes(shift.start);
+      const e = timeToMinutes(shift.end);
+      return (s !== null && e !== null && e > s) ? (e - s) : 0;
+    }
+
+    /*************************************************************************
+     * 4. EXCEL (.XLSX) PARSER (Supports both Team_View & Admin Layout)
+     *************************************************************************/
+    function parseWorkbookToSchedule(workbook) {
+      // Priority 1: Look for clean "Team_View" sheet
+      const teamSheetName = workbook.SheetNames.find(n => n.toLowerCase().includes("team"));
+      if (teamSheetName) {
+        const sheet = workbook.Sheets[teamSheetName];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        const parsed = parseTeamViewSheet(rows);
+        if (parsed && parsed.weeks.length > 0) return parsed;
+      }
+
+      // Priority 2: Look for month/admin sheet (e.g., Dezember, Admin_Dezember, or first sheet)
+      const adminSheetName =
+        workbook.SheetNames.find(n => /dez|jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|admin/i.test(n)) ||
+        workbook.SheetNames[0];
+      const adminSheet = workbook.Sheets[adminSheetName];
+      const adminRows = XLSX.utils.sheet_to_json(adminSheet, { header: 1, defval: "" });
+      const parsedAdmin = parseAdminSheet(adminRows);
+      if (parsedAdmin && parsedAdmin.weeks.length > 0) return parsedAdmin;
+
+      throw new Error("Could not detect valid shift tables in the Excel file.");
+    }
+
+    function parseTeamViewSheet(rows) {
+      // Find header row containing "Date" and "Day"
+      let headerIdx = rows.findIndex(r =>
+        r.some(c => String(c).trim().toLowerCase() === "date") &&
+        r.some(c => String(c).trim().toLowerCase() === "day")
+      );
+      if (headerIdx === -1) return null;
+
+      const headerRow = rows[headerIdx];
+      const rawNames = [];
+      const colIndices = [];
+
+      headerRow.forEach((cell, idx) => {
+        const txt = String(cell || "").trim();
+        if (idx >= 2 && txt && !/total|contract/i.test(txt)) {
+          rawNames.push(txt);
+          colIndices.push(idx);
+        }
+      });
+
+      const safeNames = sanitizeEmployeeNames(rawNames);
+      const weeks = [];
+      let currentDays = [];
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const dateVal = String(row[0] || "").trim();
+        const dayVal = String(row[1] || "").trim();
+
+        if (/week total/i.test(dateVal) || /week total/i.test(dayVal)) {
+          if (currentDays.length > 0) {
+            weeks.push({
+              id: `w${weeks.length + 1}`,
+              label: `Week ${weeks.length + 1} • ${currentDays[0].date.slice(0, 5)} – ${currentDays[currentDays.length - 1].date.slice(0, 5)}`,
+              days: currentDays
+            });
+            currentDays = [];
+          }
+          continue;
+        }
+
+        if (!dateVal || !dayVal || /contract/i.test(dateVal)) continue;
+
+        const shifts = {};
+        safeNames.forEach((empName, idx) => {
+          const cellVal = row[colIndices[idx]];
+          const parsedShift = parseCompactShiftCell(cellVal);
+          if (parsedShift) {
+            shifts[empName] = parsedShift;
+          }
+        });
+
+        currentDays.push({
+          date: dateVal,
+          dayName: dayVal,
+          shortDay: dayVal.slice(0, 3),
+          shifts
+        });
+      }
+
+      if (currentDays.length > 0) {
+        weeks.push({
+          id: `w${weeks.length + 1}`,
+          label: `Week ${weeks.length + 1} • ${currentDays[0].date.slice(0, 5)} – ${currentDays[currentDays.length - 1].date.slice(0, 5)}`,
+          days: currentDays
+        });
+      }
+
+      return { employees: safeNames, weeks };
+    }
+
+    function parseAdminSheet(rows) {
+      // Detect weekly header blocks where Column A has "NAME"
+      const weeks = [];
+      let globalEmployees = [];
+
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        if (String(row[0] || "").trim().toUpperCase() === "NAME") {
+          // Extract day headers & dates from this row (Cols C..W in steps of 3)
+          const daySpecs = [];
+          for (let c = 2; c <= 20; c += 3) {
+            const dayName = String(row[c] || "").trim();
+            const dateStr = String(row[c + 2] || "").trim();
+            if (dayName) {
+              daySpecs.push({
+                colStart: c,
+                dayName,
+                shortDay: dayName.slice(0, 3),
+                date: dateStr || `Day ${daySpecs.length + 1}`
+              });
+            }
+          }
+
+          // Collect employee rows underneath until blank or total row
+          const weekEmployeesRaw = [];
+          const empRows = [];
+          for (let er = r + 2; er < rows.length; er++) {
+            const eRow = rows[er];
+            const nameCell = String(eRow[0] || "").trim();
+            if (!nameCell || /^(total|name|officeday|delivery)/i.test(nameCell)) break;
+            weekEmployeesRaw.push(nameCell);
+            empRows.push(eRow);
+          }
+
+          const safeWeekEmployees = sanitizeEmployeeNames(weekEmployeesRaw);
+          if (globalEmployees.length === 0) globalEmployees = safeWeekEmployees;
+
+          const days = daySpecs.map(d => {
+            const shifts = {};
+            empRows.forEach((eRow, idx) => {
+              const empName = safeWeekEmployees[idx];
+              const s = formatExcelTime(eRow[d.colStart]);
+              const f = formatExcelTime(eRow[d.colStart + 1]);
+              const h = formatExcelTime(eRow[d.colStart + 2]);
+              if (s && f) {
+                shifts[empName] = { start: s, end: f, hours: h };
+              }
+            });
+            return {
+              date: d.date,
+              dayName: d.dayName,
+              shortDay: d.shortDay,
+              shifts
+            };
+          });
+
+          if (days.length > 0) {
+            weeks.push({
+              id: `w${weeks.length + 1}`,
+              label: `Week ${weeks.length + 1} • ${days[0].date.slice(0, 5)} – ${days[days.length - 1].date.slice(0, 5)}`,
+              days
+            });
+          }
+        }
+      }
+
+      return { employees: globalEmployees, weeks };
+    }
+
+    /*************************************************************************
+     * 5. EXPORT SANITIZED WEB-READY SCHEDULE.XLSX
+     *************************************************************************/
+    function exportSanitizedWorkbook() {
+      const wb = XLSX.utils.book_new();
+      const { employees, weeks } = state.scheduleData;
+      const aoa = [
+        ["TEAM SHIFT SCHEDULE (FIRST NAMES ONLY — WEB READY)"],
+        [],
+        ["Date", "Day", ...employees]
+      ];
+
+      weeks.forEach(week => {
+        const totals = {};
+        employees.forEach(e => (totals[e] = 0));
+
+        week.days.forEach(day => {
+          const row = [day.date, day.dayName];
+          employees.forEach(emp => {
+            const sh = day.shifts[emp];
+            if (sh) {
+              row.push(`${sh.start} - ${sh.end}${sh.hours ? ` (${sh.hours})` : ""}`);
+              totals[emp] += getShiftMinutes(sh);
+            } else {
+              row.push("");
+            }
+          });
+          aoa.push(row);
+        });
+
+        // Add Week Total row
+        const totalRow = ["Week Total", ""];
+        employees.forEach(emp => {
+          totalRow.push(minutesToDuration(totals[emp]));
+        });
+        aoa.push(totalRow);
+        aoa.push([]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      XLSX.utils.book_append_sheet(wb, ws, "Team_View");
+      XLSX.writeFile(wb, "schedule.xlsx");
+      showToast("Exported clean first-name schedule.xlsx");
+    }
+
+    /*************************************************************************
+     * 6. UI RENDERING FUNCTIONS
+     *************************************************************************/
+    function showToast(msg, icon = "✓") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3200);
+    }
+
+    function populateControls() {
+      const { employees, weeks } = state.scheduleData;
+
+      // Week pills
+      const weekContainer = document.getElementById("weekSelectorContainer");
+      weekContainer.innerHTML = "";
+      weeks.forEach((w, idx) => {
+        const active = idx === state.selectedWeekIndex;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = w.label;
+        btn.className = active
+          ? "whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-emerald-600 dark:text-white shadow-sm transition"
+          : "whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition";
+        btn.addEventListener("click", () => {
+          state.selectedWeekIndex = idx;
+          renderAll();
+        });
+        weekContainer.appendChild(btn);
+      });
+
+      // Dropdowns
+      const mySelect = document.getElementById("myNameSelect");
+      const friendSelect = document.getElementById("friendNameSelect");
+
+      mySelect.innerHTML = `<option value="">— All Team Members —</option>` +
+        employees.map(e => `<option value="${e}" ${state.myName === e ? "selected" : ""}>${e}</option>`).join("");
+
+      friendSelect.innerHTML = `<option value="">— None —</option>` +
+        employees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
+
+      // View mode buttons
+      const btnCards = document.getElementById("btnCardsView");
+      const btnMatrix = document.getElementById("btnMatrixView");
+      const activeViewClasses = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
+      const inactiveViewClasses = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900";
+
+      btnCards.className = state.viewMode === "cards" ? activeViewClasses : inactiveViewClasses;
+      btnMatrix.className = state.viewMode === "matrix" ? activeViewClasses : inactiveViewClasses;
+
+      // Only selected toggle
+      document.getElementById("onlySelectedToggle").checked = state.onlySelected;
+      document.getElementById("dataSourceBadge").textContent = state.sourceLabel;
+    }
+
+    function renderSummaryBanner(week) {
+      const banner = document.getElementById("summaryBanner");
+      const { myName, friendName } = state;
+
+      if (!myName && !friendName) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      banner.classList.remove("hidden");
+      const parts = [];
+
+      if (myName) {
+        let count = 0;
+        let mins = 0;
+        week.days.forEach(d => {
+          if (d.shifts[myName]) {
+            count++;
+            mins += getShiftMinutes(d.shifts[myName]);
+          }
+        });
+        parts.push(`
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <strong>${myName}:</strong> ${count} shift${count === 1 ? "" : "s"} • ${minutesToDuration(mins)}h
+          </span>
+        `);
+      }
+
+      if (friendName) {
+        let fCount = 0;
+        let fMins = 0;
+        let sharedDays = 0;
+        let overlapTotalMins = 0;
+
+        week.days.forEach(d => {
+          if (d.shifts[friendName]) {
+            fCount++;
+            fMins += getShiftMinutes(d.shifts[friendName]);
+          }
+          if (myName && d.shifts[myName] && d.shifts[friendName]) {
+            sharedDays++;
+            const ov = calculateOverlap(d.shifts[myName], d.shifts[friendName]);
+            if (ov) overlapTotalMins += ov.minutes;
+          }
+        });
+
+        parts.push(`
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-medium">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            <strong>${friendName}:</strong> ${fCount} shift${fCount === 1 ? "" : "s"} • ${minutesToDuration(fMins)}h
+          </span>
+        `);
+
+        if (myName && myName !== friendName) {
+          parts.push(`
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-medium">
+              🤝 <strong>Together:</strong> ${sharedDays} shared day${sharedDays === 1 ? "" : "s"} (${minutesToDuration(overlapTotalMins)}h overlap)
+            </span>
+          `);
+        }
+      }
+
+      banner.innerHTML = parts.join("");
+    }
+
+    function renderCardsView(week) {
+      const container = document.getElementById("scheduleContainer");
+      const { employees } = state.scheduleData;
+      const { myName, friendName, onlySelected } = state;
+
+      const visibleEmployees = (onlySelected && (myName || friendName))
+        ? employees.filter(e => e === myName || e === friendName)
+        : employees;
+
+      const cardsHtml = week.days.map(day => {
+        const myShift = myName ? day.shifts[myName] : null;
+        const friendShift = friendName ? day.shifts[friendName] : null;
+        const overlap = (myName && friendName && myName !== friendName)
+          ? calculateOverlap(myShift, friendShift)
+          : null;
+
+        // Active shifts for this day
+        const activeList = visibleEmployees
+          .filter(emp => Boolean(day.shifts[emp]))
+          .map(emp => ({ emp, shift: day.shifts[emp] }));
+
+        // Sort so My Name and Friend appear first
+        activeList.sort((a, b) => {
+          const rank = name => (name === myName ? 0 : name === friendName ? 1 : 2);
+          return rank(a.emp) - rank(b.emp);
+        });
+
+        const hasHighlight = Boolean(myShift || friendShift);
+
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-2xl border ${
+            overlap
+              ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-200/60 dark:ring-amber-900/40"
+              : hasHighlight
+              ? "border-emerald-300 dark:border-emerald-800"
+              : "border-slate-200 dark:border-slate-800"
+          } p-4 shadow-sm flex flex-col justify-between transition">
+            <div>
+              <!-- Day Card Header -->
+              <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">${day.date}</p>
+                </div>
+                ${
+                  overlap
+                    ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        Overlap ${overlap.start}–${overlap.end}
+                      </span>`
+                    : myShift
+                    ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                        Your Shift
+                      </span>`
+                    : `<span class="text-xs font-medium text-slate-400">${activeList.length} on duty</span>`
+                }
+              </div>
+
+              <!-- Shift Blocks -->
+              ${
+                activeList.length === 0
+                  ? `<div class="py-6 text-center text-xs text-slate-400 dark:text-slate-500 italic">No shifts scheduled</div>`
+                  : `<div class="space-y-2">
+                      ${activeList.map(({ emp, shift }) => {
+                        const isMe = emp === myName;
+                        const isFriend = emp === friendName;
+                        let cardStyle = "bg-slate-50 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/70 text-slate-800 dark:text-slate-200";
+                        let badge = "";
+
+                        if (isMe) {
+                          cardStyle = "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100";
+                          badge = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">You</span>`;
+                        } else if (isFriend) {
+                          cardStyle = "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-700 text-indigo-950 dark:text-indigo-100";
+                          badge = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-600 text-white">Friend</span>`;
+                        }
+
+                        return `
+                          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${cardStyle}">
+                            <div class="flex items-center">
+                              <span class="text-sm font-semibold">${emp}</span>
+                              ${badge}
+                            </div>
+                            <div class="text-right">
+                              <span class="text-xs sm:text-sm font-mono font-semibold">${shift.start} – ${shift.end}</span>
+                              ${shift.hours ? `<span class="ml-1.5 text-[11px] opacity-75">(${shift.hours})</span>` : ""}
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
+    }
+
+    function renderMatrixView(week) {
+      const container = document.getElementById("scheduleContainer");
+      const { employees } = state.scheduleData;
+      const { myName, friendName, onlySelected } = state;
+
+      const visibleEmployees = (onlySelected && (myName || friendName))
+        ? employees.filter(e => e === myName || e === friendName)
+        : employees;
+
+      // Calculate weekly totals per employee
+      const weekTotals = {};
+      visibleEmployees.forEach(emp => {
+        let mins = 0;
+        week.days.forEach(d => {
+          if (d.shifts[emp]) mins += getShiftMinutes(d.shifts[emp]);
+        });
+        weekTotals[emp] = minutesToDuration(mins);
+      });
+
+      const headerCells = visibleEmployees.map(emp => {
+        const isMe = emp === myName;
+        const isFriend = emp === friendName;
+        const thBg = isMe
+          ? "bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-200"
+          : isFriend
+          ? "bg-indigo-100 text-indigo-950 dark:bg-indigo-950 dark:text-indigo-200"
+          : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200";
+
+        return `
+          <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${thBg}">
+            <div>${emp}</div>
+            ${isMe ? `<div class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">YOU</div>` : ""}
+            ${isFriend ? `<div class="text-[10px] font-semibold text-indigo-700 dark:text-indigo-400">FRIEND</div>` : ""}
+          </th>
+        `;
+      }).join("");
+
+      const bodyRows = week.days.map(day => {
+        const overlap = (myName && friendName && myName !== friendName)
+          ? calculateOverlap(day.shifts[myName], day.shifts[friendName])
+          : null;
+
+        const cells = visibleEmployees.map(emp => {
+          const shift = day.shifts[emp];
+          const isMe = emp === myName;
+          const isFriend = emp === friendName;
+
+          let cellClass = "bg-white dark:bg-slate-900";
+          if (isMe && shift) cellClass = "bg-emerald-50/90 dark:bg-emerald-950/40 font-semibold text-emerald-900 dark:text-emerald-200";
+          else if (isFriend && shift) cellClass = "bg-indigo-50/90 dark:bg-indigo-950/40 font-semibold text-indigo-900 dark:text-indigo-200";
+          else if (isMe) cellClass = "bg-emerald-50/30 dark:bg-emerald-950/15";
+          else if (isFriend) cellClass = "bg-indigo-50/30 dark:bg-indigo-950/15";
+
+          return `
+            <td class="px-2.5 py-2.5 text-center border-b border-r border-slate-200/80 dark:border-slate-800 whitespace-nowrap text-xs font-mono ${cellClass}">
+              ${
+                shift
+                  ? `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] opacity-70 font-sans">${shift.hours}h</div>` : ""}`
+                  : `<span class="text-slate-300 dark:text-slate-700">—</span>`
+              }
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr>
+            <td class="sticky-col px-3 py-2.5 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap ${
+              overlap
+                ? "bg-amber-50 dark:bg-amber-950/50"
+                : "bg-slate-50 dark:bg-slate-900"
+            }">
+              <div class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</div>
+              ${
+                overlap
+                  ? `<div class="text-[10px] font-semibold text-amber-700 dark:text-amber-300">🤝 ${overlap.start}–${overlap.end}</div>`
+                  : ""
+              }
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join("");
+
+      const totalCells = visibleEmployees.map(emp => `
+        <td class="px-3 py-2.5 text-center text-xs font-bold font-mono bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-700">
+          ${weekTotals[emp]}
+        </td>
+      `).join("");
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[72vh]">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr>
+                  <th class="sticky-corner px-3 py-3 text-xs font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                    Date / Day
+                  </th>
+                  ${headerCells}
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyRows}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td class="sticky-col px-3 py-2.5 text-xs font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-r border-slate-200 dark:border-slate-700">
+                    Week Total
+                  </td>
+                  ${totalCells}
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex] || state.scheduleData.weeks[0];
+      populateControls();
+      renderSummaryBanner(week);
+      if (state.viewMode === "cards") {
+        renderCardsView(week);
+      } else {
+        renderMatrixView(week);
+      }
+    }
+
+    /*************************************************************************
+     * 7. EVENT LISTENERS & AUTO-FETCH ON LOAD
+     *************************************************************************/
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Theme initialization
+      const savedTheme = localStorage.getItem("shift_theme");
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("shift_theme", isDark ? "dark" : "light");
+      });
+
+      // View mode buttons
+      document.getElementById("btnCardsView").addEventListener("click", () => {
+        state.viewMode = "cards";
+        localStorage.setItem("shift_viewMode", "cards");
+        renderAll();
+      });
+
+      document.getElementById("btnMatrixView").addEventListener("click", () => {
+        state.viewMode = "matrix";
+        localStorage.setItem("shift_viewMode", "matrix");
+        renderAll();
+      });
+
+      // Dropdowns
+      document.getElementById("myNameSelect").addEventListener("change", e => {
+        state.myName = e.target.value;
+        localStorage.setItem("shift_myName", state.myName);
+        renderAll();
+      });
+
+      document.getElementById("friendNameSelect").addEventListener("change", e => {
+        state.friendName = e.target.value;
+        localStorage.setItem("shift_friendName", state.friendName);
+        renderAll();
+      });
+
+      document.getElementById("onlySelectedToggle").addEventListener("change", e => {
+        state.onlySelected = e.target.checked;
+        localStorage.setItem("shift_onlySelected", String(state.onlySelected));
+        renderAll();
+      });
+
+      // Export clean file
+      document.getElementById("exportCleanBtn").addEventListener("click", exportSanitizedWorkbook);
+
+      // Manual Excel upload
+      document.getElementById("xlsxUpload").addEventListener("change", async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(buffer, { type: "array" });
+          const parsed = parseWorkbookToSchedule(workbook);
+          state.scheduleData = parsed;
+          state.selectedWeekIndex = 0;
+          state.sourceLabel = file.name;
+          renderAll();
+          showToast(`Loaded "${file.name}" (surnames removed)`);
+        } catch (err) {
+          showToast(err.message || "Error reading Excel file", "⚠");
+        }
+      });
+
+      // Modal controls
+      const modal = document.getElementById("guideModal");
+      const openModal = () => {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      };
+      const closeModal = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+      document.getElementById("openGuideBtn").addEventListener("click", openModal);
+      document.getElementById("closeGuideBtn").addEventListener("click", closeModal);
+      document.getElementById("closeGuideBtnBottom").addEventListener("click", closeModal);
+      modal.addEventListener("click", e => {
+        if (e.target === modal) closeModal();
+      });
+
+      // Copy robots.txt helper (using textarea fallback for iFrame compatibility)
+      document.getElementById("copyRobotsBtn").addEventListener("click", () => {
+        const text = document.getElementById("robotsContent").textContent;
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied robots.txt to clipboard");
+      });
+
+      // Initial render with sample data
+      renderAll();
+
+      // Automatically attempt to fetch ./schedule.xlsx when hosted on GitHub Pages
+      try {
+        const response = await fetch("./schedule.xlsx", { cache: "no-store" });
+        if (response.ok) {
+          const arrayBuffer = await response.arrayBuffer();
+          const workbook = XLSX.read(arrayBuffer, { type: "array" });
+          const parsed = parseWorkbookToSchedule(workbook);
+          state.scheduleData = parsed;
+          state.selectedWeekIndex = 0;
+          state.sourceLabel = "Live schedule.xlsx";
+          renderAll();
+        }
+      } catch (_) {
+        // Silently keep built-in demo data when opened standalone without schedule.xlsx
+      }
+    });
+  </script>
+</body>
+</html>
