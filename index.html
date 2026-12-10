@@ -8,13 +8,8 @@
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
   <title>Bath and Body Works, Oberhausen — Shift Schedule</title>
 
-  <!-- Browser Tab Favicon: Royal Blue (#005699) Stacked Bath & Body Works Logo -->
-  <link
-    id="app-favicon"
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23005699'/%3E%3Ctext x='18' y='37' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EBath%3C/text%3E%3Ctext x='18' y='60' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='26' font-weight='400' letter-spacing='-1'%3E%26amp;Body%3C/text%3E%3Ctext x='18' y='83' fill='%23ffffff' font-family='Helvetica Neue,Arial,sans-serif' font-size='28' font-weight='400' letter-spacing='-1'%3EWorks%3C/text%3E%3C/svg%3E"
-  />
+  <!-- Browser Tab Favicon linked to repository BBW_LOGO.jpg -->
+  <link id="app-favicon" rel="icon" type="image/jpeg" href="./BBW_LOGO.jpg" />
 
   <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -41,7 +36,7 @@
 
   <style>
     /* =====================================================================
-       1. MOBILE-LOCKED FULL-BLEED BACKGROUND & GLITCH-FREE LIQUID GLASS
+       1. MOBILE-LOCKED FULL-BLEED BACKGROUND & LIGHTER LIQUID GLASS BLUR
        ===================================================================== */
     body {
       background-color: #06213c;
@@ -49,7 +44,7 @@
       overflow-x: hidden;
     }
 
-    /* GPU-Promoted Fixed Wallpaper Stage (prevents mobile URL-bar scroll jump) */
+    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg */
     #bg-stage {
       position: fixed;
       top: 0;
@@ -59,7 +54,7 @@
       min-height: 100vh;
       background-color: #003a6b;
       background-image:
-        url('./BBW_BG.webp'),
+        url('./BBW_BG.jpg'),
         linear-gradient(135deg, #003a6b 0%, #005699 50%, #081c38 100%);
       background-position: center center;
       background-size: cover;
@@ -83,24 +78,24 @@
       transform: translate3d(0, 0, 0);
       background: radial-gradient(
         circle at 50% 15%,
-        rgba(240, 248, 255, 0.28) 0%,
-        rgba(219, 237, 255, 0.48) 100%
+        rgba(240, 248, 255, 0.22) 0%,
+        rgba(219, 237, 255, 0.40) 100%
       );
       transition: background 0.25s ease;
     }
     html.dark #bg-scrim {
       background: radial-gradient(
         circle at 50% 15%,
-        rgba(5, 15, 30, 0.48) 0%,
-        rgba(3, 10, 22, 0.76) 100%
+        rgba(5, 15, 30, 0.40) 0%,
+        rgba(3, 10, 22, 0.66) 100%
       );
     }
 
-    /* Outer Liquid Glass Panels (ONLY outer surfaces use backdrop-filter) */
+    /* Outer Liquid Glass Panels (Lighter 6px blur so background shines through) */
     .liquid-glass {
-      background: rgba(255, 255, 255, 0.66);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(6px) saturate(135%);
+      -webkit-backdrop-filter: blur(6px) saturate(135%);
       border: 1px solid rgba(255, 255, 255, 0.72);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.8),
@@ -109,7 +104,7 @@
       transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     html.dark .liquid-glass {
-      background: rgba(13, 25, 45, 0.58);
+      background: rgba(13, 25, 45, 0.56);
       border: 1px solid rgba(255, 255, 255, 0.20);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.24),
@@ -118,16 +113,16 @@
 
     /* Elevated Sticky Header Glass */
     .liquid-glass-header {
-      background: rgba(255, 255, 255, 0.74);
-      backdrop-filter: blur(24px) saturate(175%);
-      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(7px) saturate(140%);
+      -webkit-backdrop-filter: blur(7px) saturate(140%);
       border-bottom: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
         inset 0 -1px 0 rgba(255, 255, 255, 0.45),
         0 8px 26px rgba(0, 18, 42, 0.12);
     }
     html.dark .liquid-glass-header {
-      background: rgba(10, 20, 38, 0.68);
+      background: rgba(10, 20, 38, 0.66);
       border-bottom: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.2),
@@ -165,7 +160,7 @@
       color: #f8fafc;
     }
 
-    /* Inner Neutral Pill (no nested backdrop-filter) */
+    /* Inner Neutral Pill */
     .glass-subpill {
       background: rgba(255, 255, 255, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.78);
@@ -175,7 +170,7 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
-    /* Inner Semantic Row / Badge Tints (no nested backdrop-filter) */
+    /* Inner Semantic Row / Badge Tints (Distinct Colors: Emerald = Me, Sky Blue = Friend, Amber = Shared Shift, Violet = Both Off) */
     .subtint-emerald {
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.55);
@@ -185,6 +180,15 @@
       border: 1px solid rgba(52, 211, 153, 0.48);
     }
 
+    .subtint-sky {
+      background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(14, 165, 233, 0.58);
+    }
+    html.dark .subtint-sky {
+      background: rgba(14, 165, 233, 0.24);
+      border: 1px solid rgba(56, 189, 248, 0.52);
+    }
+
     .subtint-amber {
       background: rgba(245, 158, 11, 0.20);
       border: 1px solid rgba(245, 158, 11, 0.62);
@@ -192,6 +196,15 @@
     html.dark .subtint-amber {
       background: rgba(245, 158, 11, 0.24);
       border: 1px solid rgba(251, 191, 36, 0.52);
+    }
+
+    .subtint-violet {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.58);
+    }
+    html.dark .subtint-violet {
+      background: rgba(168, 85, 247, 0.24);
+      border: 1px solid rgba(192, 132, 252, 0.52);
     }
 
     /* Outer Day Card Accent Borders & Glows */
@@ -224,18 +237,18 @@
     }
 
     .card-accent-shared-off {
-      background: rgba(236, 253, 245, 0.72) !important;
-      border: 1.5px solid rgba(16, 185, 129, 0.82) !important;
+      background: rgba(250, 245, 255, 0.72) !important;
+      border: 1.5px solid rgba(168, 85, 247, 0.82) !important;
       box-shadow:
-        inset 0 1px 0 rgba(167, 243, 208, 0.65),
-        0 10px 30px rgba(6, 78, 59, 0.18) !important;
+        inset 0 1px 0 rgba(233, 213, 255, 0.65),
+        0 10px 30px rgba(88, 28, 135, 0.18) !important;
     }
     html.dark .card-accent-shared-off {
-      background: rgba(12, 42, 34, 0.64) !important;
-      border: 1.5px solid rgba(52, 211, 153, 0.75) !important;
+      background: rgba(34, 18, 56, 0.64) !important;
+      border: 1.5px solid rgba(192, 132, 252, 0.75) !important;
       box-shadow:
-        inset 0 1px 0 rgba(52, 211, 153, 0.32),
-        0 12px 32px rgba(2, 44, 34, 0.42) !important;
+        inset 0 1px 0 rgba(192, 132, 252, 0.32),
+        0 12px 32px rgba(59, 7, 100, 0.42) !important;
     }
 
     /* Custom subtle scrollbars */
@@ -272,7 +285,7 @@
       z-index: 20;
     }
 
-    /* Solid-enough opaque sticky headers/columns inside the glass table wrapper (no nested blur) */
+    /* Solid-enough opaque sticky headers/columns inside the glass table wrapper */
     .sticky-cell-surface {
       background-color: rgba(244, 249, 255, 0.94);
       color: #0f172a;
@@ -282,50 +295,9 @@
       color: #f8fafc;
     }
 
-    /* Native Date Input theming */
-    input[type="date"].glass-date {
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      color: #0f172a;
-      transition: border-color 0.18s ease;
-    }
-    html.dark input[type="date"].glass-date {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.17);
-      color: #f8fafc;
-    }
-
-    /* Dedicated Print / PDF Export Styles */
+    /* Dedicated Vector Print / PDF Export Styles */
     #printOutputRoot {
       display: none;
-    }
-
-    /* Print in Theme: Keep the Liquid Glass theme */
-    html.print-themed-glass #appShell,
-    html.print-themed-glass #toast,
-    html.print-themed-glass #pdfModal {
-      display: none !important;
-    }
-    
-    /* Fix for sticky columns in print theme: ensure readable background/text */
-    html.print-themed-glass .sticky-cell-surface {
-      background-color: #f8fafc !important;
-      color: #0f172a !important;
-    }
-    html.print-themed-glass .sticky-col, 
-    html.print-themed-glass .sticky-corner {
-      background-color: #f8fafc !important;
-    }
-
-    /* Print Clean Sheet: High contrast white background */
-    html.print-clean-sheet #appShell,
-    html.print-clean-sheet #toast,
-    html.print-clean-sheet #pdfModal {
-      display: none !important;
-    }
-    html.print-clean-sheet .sticky-cell-surface {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
     }
 
     @media print {
@@ -335,16 +307,18 @@
       }
 
       html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
 
-      html.print-themed-glass body {
-        background: #ffffff !important; /* Force white for print to ensure readability of glass elements if they break */
-      }
-
-      /* Hide interactive app shell when printing */
-      .no-print {
+      .no-print,
+      #appShell,
+      #toast,
+      #pdfModal,
+      #bg-stage,
+      #bg-scrim {
         display: none !important;
       }
 
@@ -396,41 +370,39 @@
         font-weight: 700;
       }
       .print-highlight-friend {
-        background-color: #fef3c7 !important;
-        color: #92400e !important;
+        background-color: #e0f2fe !important;
+        color: #075985 !important;
         font-weight: 700;
       }
 
       .print-card-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        page-break-inside: avoid;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
       }
       .print-card-item {
         border: 1px solid #cbd5e1;
         border-radius: 8px;
-        padding: 10px;
+        padding: 8px;
         break-inside: avoid;
-        background: #fff;
+        background: #ffffff;
         color: #0f172a;
       }
       .print-card-item h3 {
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         color: #0f172a;
         margin: 0 0 6px 0;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 3px;
       }
       .print-card-row {
         display: flex;
         justify-content: space-between;
         font-size: 9px;
         margin-bottom: 3px;
-      }
-      .print-card-row .print-highlight-me,
-      .print-card-row .print-highlight-friend {
-        padding: 2px 4px;
-        border-radius: 4px;
+        padding: 1px 3px;
+        border-radius: 3px;
       }
     }
   </style>
@@ -449,14 +421,9 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Store Branding & Live Status -->
         <div class="flex items-center gap-3">
-          <!-- Stacked Bath & Body Works Royal Blue SVG Logo -->
-          <div class="w-11 h-11 rounded-2xl bg-[#005699] border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden" aria-label="Bath & Body Works Logo">
-            <svg viewBox="0 0 100 100" class="w-full h-full">
-              <rect width="100" height="100" fill="#005699" />
-              <text x="18" y="37" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="-1">Bath</text>
-              <text x="18" y="60" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="-1">&amp;Body</text>
-              <text x="18" y="83" fill="#ffffff" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="-1">Works</text>
-            </svg>
+          <!-- Repository Logo Image (./BBW_LOGO.jpg) -->
+          <div class="w-11 h-11 rounded-2xl bg-[#005699] border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+            <img src="./BBW_LOGO.jpg" alt="Bath and Body Works, Oberhausen Logo" class="w-full h-full object-cover" />
           </div>
 
           <div>
@@ -608,7 +575,7 @@
               disabled
               class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol border-dashed text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
             >
-              <svg class="w-4 h-4 text-amber-500 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 text-sky-500 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                 <circle cx="8.5" cy="7" r="4" />
                 <line x1="20" y1="8" x2="20" y2="14" />
@@ -632,7 +599,7 @@
                   <span>× Remove</span>
                 </button>
               </div>
-              <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
                 <option value="">— None —</option>
               </select>
             </div>
@@ -678,13 +645,13 @@
     </div>
   </div>
 
-  <!-- Export PDF Liquid Glass Modal (Merged with Date Picker & Theme Print) -->
+  <!-- Streamlined Export PDF Modal (Single Week & Week Range Only) -->
   <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
     <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-5">
       <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Export Schedule PDF</h2>
-          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Choose scope, layout, and printing style.</p>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Select a single week or week range and layout style.</p>
         </div>
         <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -695,52 +662,37 @@
       </div>
 
       <div class="space-y-4 text-sm">
-        
-        <!-- 1. Print Scope: Single Week, Week Range, or Single Day -->
+        <!-- 1. Print Scope: Single Week vs Week Range -->
         <div class="space-y-2.5">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Print Scope</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Week Selection</label>
           
-          <div class="grid grid-cols-3 gap-2 mb-2">
-             <button id="scopeBtnSingleWeek" type="button" class="text-xs py-2 rounded-lg glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
-               Single Week
+          <div class="grid grid-cols-2 gap-2.5">
+             <button id="scopeBtnSingleWeek" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+               📅 Single Week
              </button>
-             <button id="scopeBtnRange" type="button" class="text-xs py-2 rounded-lg glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
-               Range
-             </button>
-             <button id="scopeBtnSingleDay" type="button" class="text-xs py-2 rounded-lg glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
-               Single Day
+             <button id="scopeBtnRange" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+               🗓️ Week Range
              </button>
           </div>
 
-          <!-- Content Area for Scope -->
-          <div id="scopeContentArea" class="space-y-2">
-             <!-- Default: Single Week -->
-             <div id="scopeSingleWeekContent" class="hidden">
-                <div class="text-xs text-slate-600 dark:text-slate-300">
-                  Prints the currently selected week in the main navigation.
+          <div id="scopeContentArea" class="space-y-2 pt-1">
+             <div id="scopeSingleWeekContent">
+                <div class="text-xs text-slate-700 dark:text-slate-300">
+                  Exports the currently active calendar week selected in the main bar.
                 </div>
              </div>
 
              <div id="scopeRangeContent" class="hidden">
-               <div class="grid grid-cols-2 gap-2">
+               <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From</label>
-                    <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From Week</label>
+                    <select id="pdfFromSelect" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
                   </div>
                   <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To</label>
-                    <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To Week</label>
+                    <select id="pdfToSelect" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
                   </div>
                </div>
-             </div>
-
-             <div id="scopeSingleDayContent" class="hidden">
-                <div class="space-y-2">
-                   <div class="text-xs text-slate-600 dark:text-slate-300">Select a date from the active week:</div>
-                   <select id="pdfDaySelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
-                      <!-- Populated dynamically -->
-                   </select>
-                </div>
              </div>
           </div>
         </div>
@@ -749,10 +701,10 @@
         <div class="space-y-2">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Layout Style</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="exportLayoutCardsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
+            <button id="exportLayoutCardsBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
               📄 Cards View
             </button>
-            <button id="exportLayoutCalendarBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
+            <button id="exportLayoutCalendarBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
               📅 Calendar View
             </button>
           </div>
@@ -765,16 +717,6 @@
             Only Me (uncheck for All Team)
           </span>
         </label>
-
-        <!-- 4. Print in Theme Option -->
-        <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl glass-subcontrol cursor-pointer">
-          <div>
-            <div class="text-xs font-semibold text-slate-900 dark:text-white">Print in Theme</div>
-            <div class="text-[10px] text-slate-600 dark:text-slate-400">Keep Liquid Glass theme & colors</div>
-          </div>
-          <input id="printInThemeCheckbox" type="checkbox" checked class="w-4 h-4 rounded text-[#005699] focus:ring-sky-400" />
-        </label>
-
       </div>
 
       <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
@@ -870,11 +812,9 @@
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       sourceLabel: "Connecting to schedule.xlsx…",
-      // Export State
-      exportScope: 'singleWeek', // 'singleWeek' | 'range' | 'singleDay'
-      exportLayout: 'calendar', // 'cards' | 'calendar'
-      exportSingleDayIndex: 0, // Index in the selected week's days array
-      printInTheme: true
+      // Export State (Single Week or Week Range only)
+      exportScope: 'singleWeek', // 'singleWeek' | 'range'
+      exportLayout: 'calendar'   // 'cards' | 'calendar'
     };
 
     function applyTheme(theme) {
@@ -1302,14 +1242,12 @@
     }
 
     /*************************************************************************
-     * 5. PDF EXPORT ENGINE (MERGED: RANGE, SINGLE DAY DATE PICKER, THEME PRINT)
+     * 5. PDF EXPORT ENGINE (SINGLE WEEK & WEEK RANGE ONLY)
      *************************************************************************/
     function openPdfExportModal() {
       if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
-      const currentWeek = weeks[state.selectedWeekIndex] || weeks[0];
 
-      // Initialize Range Selectors
       const fromSelect = document.getElementById("pdfFromSelect");
       const toSelect = document.getElementById("pdfToSelect");
 
@@ -1321,19 +1259,9 @@
         .map((w, idx) => `<option value="${idx}" ${idx === weeks.length - 1 ? "selected" : ""}>${w.label}</option>`)
         .join("");
 
-      // Initialize Single Day Select (Dropdown of days in current week)
-      const daySelect = document.getElementById("pdfDaySelect");
-      daySelect.innerHTML = currentWeek.days.map((d, idx) => {
-          return `<option value="${idx}" ${idx === 0 ? "selected" : ""}>${d.dayName} (${d.date})</option>`;
-      }).join("");
-
-      // Initialize Layout Buttons
       setExportLayout(state.exportLayout);
+      setExportScope(state.exportScope);
 
-      // Set default scope
-      setExportScope('singleWeek');
-
-      // Initialize Filter
       const hasSelection = Boolean(state.myName || state.friendName);
       const filterWrap = document.getElementById("pdfFilterWrap");
       const filterCheck = document.getElementById("pdfApplyFilterCheck");
@@ -1356,44 +1284,31 @@
     }
 
     function setExportScope(scope) {
-        state.exportScope = scope;
-        
-        // Update Button Styles
-        const btnSingle = document.getElementById("scopeBtnSingleWeek");
-        const btnRange = document.getElementById("scopeBtnRange");
-        const btnDay = document.getElementById("scopeBtnSingleDay");
-        
-        const activeCls = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
-        const inactiveCls = "border-transparent text-slate-700 dark:text-slate-200";
+      state.exportScope = scope === "range" ? "range" : "singleWeek";
 
-        btnSingle.className = `text-xs py-2 rounded-lg glass-subcontrol font-semibold transition ${scope === 'singleWeek' ? activeCls : inactiveCls}`;
-        btnRange.className = `text-xs py-2 rounded-lg glass-subcontrol font-semibold transition ${scope === 'range' ? activeCls : inactiveCls}`;
-        btnDay.className = `text-xs py-2 rounded-lg glass-subcontrol font-semibold transition ${scope === 'singleDay' ? activeCls : inactiveCls}`;
+      const btnSingle = document.getElementById("scopeBtnSingleWeek");
+      const btnRange = document.getElementById("scopeBtnRange");
 
-        // Toggle Content Visibility
-        document.getElementById("scopeSingleWeekContent").classList.add("hidden");
-        document.getElementById("scopeRangeContent").classList.add("hidden");
-        document.getElementById("scopeSingleDayContent").classList.add("hidden");
+      const activeCls = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
+      const inactiveCls = "border-transparent text-slate-700 dark:text-slate-200";
 
-        if (scope === 'singleWeek') {
-            document.getElementById("scopeSingleWeekContent").classList.remove("hidden");
-        } else if (scope === 'range') {
-            document.getElementById("scopeRangeContent").classList.remove("hidden");
-        } else if (scope === 'singleDay') {
-            document.getElementById("scopeSingleDayContent").classList.remove("hidden");
-        }
+      btnSingle.className = `text-xs py-2.5 rounded-xl glass-subcontrol font-semibold transition ${state.exportScope === "singleWeek" ? activeCls : inactiveCls}`;
+      btnRange.className = `text-xs py-2.5 rounded-xl glass-subcontrol font-semibold transition ${state.exportScope === "range" ? activeCls : inactiveCls}`;
+
+      document.getElementById("scopeSingleWeekContent").classList.toggle("hidden", state.exportScope !== "singleWeek");
+      document.getElementById("scopeRangeContent").classList.toggle("hidden", state.exportScope !== "range");
     }
 
     function setExportLayout(layout) {
-      state.exportLayout = layout === 'cards' ? 'cards' : 'calendar';
+      state.exportLayout = layout === "cards" ? "cards" : "calendar";
       const cardsBtn = document.getElementById("exportLayoutCardsBtn");
       const calBtn = document.getElementById("exportLayoutCalendarBtn");
-      
+
       const activeStyle = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
       const inactiveStyle = "border-transparent text-slate-800 dark:text-slate-100";
-      
-      cardsBtn.className = `px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === 'cards' ? activeStyle : inactiveStyle}`;
-      calBtn.className = `px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === 'calendar' ? activeStyle : inactiveStyle}`;
+
+      cardsBtn.className = `px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === "cards" ? activeStyle : inactiveStyle}`;
+      calBtn.className = `px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === "calendar" ? activeStyle : inactiveStyle}`;
     }
 
     function closePdfExportModal() {
@@ -1405,240 +1320,156 @@
     function executePdfExport() {
       if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
-      
       const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
-      state.printInTheme = document.getElementById("printInThemeCheckbox").checked;
 
       let selectedWeeks = [];
-      let singleDayFilter = null;
-
-      if (state.exportScope === "singleWeek") {
-          // Just print the currently active week in the main UI
-          selectedWeeks = [weeks[state.selectedWeekIndex] || weeks[0]];
-      } else if (state.exportScope === "range") {
+      if (state.exportScope === "range") {
         const fromIdx = Number(document.getElementById("pdfFromSelect").value);
         const toIdx = Number(document.getElementById("pdfToSelect").value);
         const startIdx = Math.min(fromIdx, toIdx);
         const endIdx = Math.max(fromIdx, toIdx);
         selectedWeeks = weeks.slice(startIdx, endIdx + 1);
-      } else if (state.exportScope === "singleDay") {
-        // Find the week containing the selected day
-        // We are using the day from the CURRENTLY ACTIVE WEEK in the main UI for simplicity 
-        // unless we wanted to add a separate week picker for single day, but the user asked for simple options.
-        // The "Single Day" option usually implies picking a day from the context of the current view or a specific date.
-        // Here we assume the day is picked from the active week via the dropdown in the modal.
-        
-        const activeWeek = weeks[state.selectedWeekIndex] || weeks[0];
-        const dayIdx = Number(document.getElementById("pdfDaySelect").value) || 0;
-        
-        if (activeWeek && activeWeek.days[dayIdx]) {
-            singleDayFilter = activeWeek.days[dayIdx].date;
-            selectedWeeks = [activeWeek];
-        }
+      } else {
+        selectedWeeks = [weeks[state.selectedWeekIndex] || weeks[0]];
       }
 
-      if (selectedWeeks.length === 0) {
-        showToast("No valid schedule found for export selection", "⚠️");
-        return;
-      }
-
-      // Prepare Print Root
       const printRoot = document.getElementById("printOutputRoot");
-      
       printRoot.innerHTML = selectedWeeks.map(week => {
         const weekEmployees = week.employees || [];
         const exportEmployees = (applyFilter && (state.myName || state.friendName))
           ? weekEmployees.filter(e => e === state.myName || e === state.friendName)
           : weekEmployees;
 
-        // If singleDayFilter is active, filter the days
-        const daysToRender = singleDayFilter 
-            ? week.days.filter(d => d.date === singleDayFilter) 
-            : week.days;
-
-        if (daysToRender.length === 0) return ""; // Skip if no matching day
-
-        if (state.exportLayout === 'cards') {
-            return generatePrintCards(week, daysToRender, exportEmployees, applyFilter, singleDayFilter);
-        } else {
-            return generatePrintTable(week, daysToRender, exportEmployees, applyFilter, singleDayFilter);
+        if (state.exportLayout === "cards") {
+          return generatePrintCards(week, exportEmployees);
         }
+        return generatePrintTable(week, exportEmployees);
       }).join("");
 
-      // Apply Theme Class
-      const htmlEl = document.documentElement;
-      htmlEl.classList.remove("print-themed-glass", "print-clean-sheet");
-      
-      if (state.printInTheme) {
-          htmlEl.classList.add("print-themed-glass");
-      } else {
-          htmlEl.classList.add("print-clean-sheet");
-      }
-
       closePdfExportModal();
-      
       setTimeout(() => {
         window.print();
-        setTimeout(() => {
-            htmlEl.classList.remove("print-themed-glass", "print-clean-sheet");
-        }, 500);
       }, 150);
     }
 
-    function generatePrintTable(week, daysToRender, exportEmployees, applyFilter, singleDayFilter) {
-        const weekTotals = {};
-        exportEmployees.forEach(e => (weekTotals[e] = 0));
+    function generatePrintTable(week, exportEmployees) {
+      const weekTotals = {};
+      exportEmployees.forEach(e => (weekTotals[e] = 0));
+      let fullWeekStoreMins = 0;
 
-        const rowsHtml = daysToRender.map(day => {
-          let dayStoreMins = 0;
-          week.employees.forEach(emp => {
-            if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
-          });
+      const rowsHtml = week.days.map(day => {
+        let dayStoreMins = 0;
+        week.employees.forEach(emp => {
+          if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
+        });
+        fullWeekStoreMins += dayStoreMins;
 
-          const cellsHtml = exportEmployees.map(emp => {
-            const sh = day.shifts[emp];
-            const isMe = emp === state.myName;
-            const isFriend = emp === state.friendName;
-            const cls = isMe && sh ? "print-highlight-me" : isFriend && sh ? "print-highlight-friend" : "";
+        const cellsHtml = exportEmployees.map(emp => {
+          const sh = day.shifts[emp];
+          const isMe = emp === state.myName;
+          const isFriend = emp === state.friendName;
+          const cls = isMe && sh ? "print-highlight-me" : isFriend && sh ? "print-highlight-friend" : "";
 
-            if (!sh) return `<td class="${cls}">—</td>`;
-            weekTotals[emp] += getShiftMinutes(sh);
+          if (!sh) return `<td class="${cls}">—</td>`;
+          weekTotals[emp] += getShiftMinutes(sh);
 
-            if (sh.note) {
-              return `<td class="${cls}"><strong>${sh.note}</strong>${sh.hours ? ` (${sh.hours})` : ""}</td>`;
-            }
-            return `<td class="${cls}">${sh.start}–${sh.end}${sh.hours ? `<br/><span style="font-size:8px;color:#475569;">(${sh.hours}h)</span>` : ""}</td>`;
-          }).join("");
-
-          const cleanTag = cleanDayTag(day.tag);
-          // If single day, hide the total row logic or keep it consistent? 
-          // Standard is to keep week totals even if printing 1 day? 
-          // Usually printing 1 day just prints that day row.
-          // Let's adjust: if singleDayFilter is active, we probably don't need "Week Total" row unless it's the whole week.
-          // But for simplicity and consistency with "Table", we'll show totals if it's the full week.
-          
-          return `
-            <tr>
-              <td class="print-day-col">
-                ${day.shortDay} • ${day.date}
-                ${cleanTag ? `<span style="font-size:8px;background:#e2e8f0;padding:1px 4px;border-radius:3px;margin-left:3px;">${cleanTag}</span>` : ""}
-              </td>
-              <td style="font-weight:600;color:#334155;">${minutesToDuration(dayStoreMins)}</td>
-              ${cellsHtml}
-            </tr>
-          `;
+          if (sh.note) {
+            return `<td class="${cls}"><strong>${sh.note}</strong>${sh.hours ? ` (${sh.hours})` : ""}</td>`;
+          }
+          return `<td class="${cls}">${sh.start}–${sh.end}${sh.hours ? `<br/><span style="font-size:8px;color:#475569;">(${sh.hours}h)</span>` : ""}</td>`;
         }).join("");
 
-        // Calculate grand total for the week (or just the day if filtering?)
-        // If we are printing a single day, "Week Total" is misleading. 
-        // Let's only show "Week Total" if we are printing the full week (no singleDayFilter).
-        let totalRowHtml = "";
-        if (!singleDayFilter) {
-             let grandStoreMins = 0;
-             week.employees.forEach(emp => {
-               if (week.days.find(d => d.shifts[emp])) {
-                 // Recalculate for full week
-               }
-             });
-             // Simpler: sum up the dayStoreMins we just calculated? No, that's per day.
-             // Let's recalculate for full week if !singleDayFilter
-             let fullWeekMins = 0;
-             week.days.forEach(d => {
-                 week.employees.forEach(emp => {
-                     if (d.shifts[emp]) fullWeekMins += getShiftMinutes(d.shifts[emp]);
-                 });
-             });
-
-             const totalCells = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp] || 0)}</td>`).join("");
-             
-             totalRowHtml = `
-                <tr class="print-total-row">
-                  <td style="text-align:left;">Week Total</td>
-                  <td>${minutesToDuration(fullWeekMins)}</td>
-                  ${totalCells}
-                </tr>
-             `;
-        }
-
-        const titleSuffix = singleDayFilter ? `• ${daysToRender[0].dayName}` : week.label;
-
+        const cleanTag = cleanDayTag(day.tag);
         return `
-          <div class="print-week-block">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-              <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${titleSuffix}</div>
-              <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
-            </div>
-            <table class="print-table">
-              <thead>
-                <tr>
-                  <th style="text-align:left;min-width:85px;">Date / Day</th>
-                  <th style="min-width:52px;">Store Hrs</th>
-                  ${exportEmployees.map(e => `<th>${e}</th>`).join("")}
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-                ${totalRowHtml}
-              </tbody>
-            </table>
-          </div>
+          <tr>
+            <td class="print-day-col">
+              ${day.shortDay} • ${day.date}
+              ${cleanTag ? `<span style="font-size:8px;background:#e2e8f0;padding:1px 4px;border-radius:3px;margin-left:3px;">${cleanTag}</span>` : ""}
+            </td>
+            <td style="font-weight:600;color:#334155;">${minutesToDuration(dayStoreMins)}</td>
+            ${cellsHtml}
+          </tr>
         `;
+      }).join("");
+
+      const totalCells = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp] || 0)}</td>`).join("");
+
+      return `
+        <div class="print-week-block">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
+          </div>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;min-width:85px;">Date / Day</th>
+                <th style="min-width:52px;">Store Hrs</th>
+                ${exportEmployees.map(e => `<th>${e}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="print-total-row">
+                <td style="text-align:left;">Week Total</td>
+                <td>${minutesToDuration(fullWeekStoreMins)}</td>
+                ${totalCells}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
-    function generatePrintCards(week, daysToRender, exportEmployees, applyFilter, singleDayFilter) {
-        const cardsHtml = daysToRender.map(day => {
-            const myShift = state.myName ? day.shifts[state.myName] : null;
-            const friendShift = state.friendName ? day.shifts[state.friendName] : null;
-            const isComparingPair = Boolean(state.myName && state.friendName && state.myName !== state.friendName);
-            const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
-            
-            const visibleShifts = exportEmployees
-                .filter(emp => Boolean(day.shifts[emp]))
-                .map(emp => ({ emp, shift: day.shifts[emp] }));
-            
-            visibleShifts.sort((a, b) => {
-                const rank = n => (n === state.myName ? 0 : n === state.friendName ? 1 : 2);
-                return rank(a.emp) - rank(b.emp);
-            });
+    function generatePrintCards(week, exportEmployees) {
+      const cardsHtml = week.days.map(day => {
+        const myShift = state.myName ? day.shifts[state.myName] : null;
+        const friendShift = state.friendName ? day.shifts[state.friendName] : null;
+        const isComparingPair = Boolean(state.myName && state.friendName && state.myName !== state.friendName);
+        const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
 
-            const rows = visibleShifts.map(({emp, shift}) => {
-                const isMe = emp === state.myName;
-                const isFriend = emp === state.friendName;
-                let cls = "";
-                if (isMe) cls = "print-highlight-me";
-                else if (isFriend) cls = "print-highlight-friend";
-                
-                const timeStr = shift.note ? `${shift.note} ${shift.hours ? '(' + shift.hours + ')' : ''}` : `${shift.start}–${shift.end}`;
-                return `<div class="print-card-row ${cls}"><span>${emp}</span><span>${timeStr}</span></div>`;
-            }).join("");
+        const visibleShifts = exportEmployees
+          .filter(emp => Boolean(day.shifts[emp]))
+          .map(emp => ({ emp, shift: day.shifts[emp] }));
 
-            const badge = overlap ? `🤝 ${overlap.start}–${overlap.end}` : (myShift ? "Your Shift" : "");
+        visibleShifts.sort((a, b) => {
+          const rank = n => (n === state.myName ? 0 : n === state.friendName ? 1 : 2);
+          return rank(a.emp) - rank(b.emp);
+        });
 
-            return `
-                <div class="print-card-item">
-                    <h3>${day.dayName} (${day.date}) ${badge ? `• ${badge}` : ""}</h3>
-                    ${rows || '<div class="text-[10px] italic">No shifts</div>'}
-                </div>
-            `;
+        const rows = visibleShifts.map(({ emp, shift }) => {
+          const isMe = emp === state.myName;
+          const isFriend = emp === state.friendName;
+          const cls = isMe ? "print-highlight-me" : isFriend ? "print-highlight-friend" : "";
+          const timeStr = shift.note ? `${shift.note} ${shift.hours ? "(" + shift.hours + ")" : ""}` : `${shift.start}–${shift.end}`;
+          return `<div class="print-card-row ${cls}"><span>${emp}</span><span>${timeStr}</span></div>`;
         }).join("");
 
-        const titleSuffix = singleDayFilter ? `• ${daysToRender[0].dayName}` : week.label;
+        const badge = overlap ? `🤝 ${overlap.start}–${overlap.end}` : (myShift ? "Your Shift" : "");
 
         return `
-            <div class="print-week-block">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-                    <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${titleSuffix}</div>
-                    <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
-                </div>
-                <div class="print-card-list">
-                    ${cardsHtml}
-                </div>
-            </div>
+          <div class="print-card-item">
+            <h3>${day.dayName} (${day.date}) ${badge ? `• ${badge}` : ""}</h3>
+            ${rows || '<div style="font-size:9px;font-style:italic;">No shifts</div>'}
+          </div>
         `;
+      }).join("");
+
+      return `
+        <div class="print-week-block">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
+          </div>
+          <div class="print-card-list">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
     }
 
     /*************************************************************************
-     * 6. UI RENDERING (LIQUID GLASS WIDGETS, GREEN/ORANGE ACCENTS, SOLO-FIRST)
+     * 6. UI RENDERING (DISTINCT COLORS: EMERALD = ME, SKY BLUE = FRIEND, AMBER = SHARED, VIOLET = BOTH OFF)
      *************************************************************************/
     function showToast(msg, icon = "✓") {
       const toast = document.getElementById("toast");
@@ -1681,13 +1512,11 @@
       const activeWeek = weeks[state.selectedWeekIndex];
       const weekEmployees = activeWeek.employees || [];
 
-      // Enable controls now that schedule data is loaded
       weekDropdown.disabled = false;
       mySelect.disabled = false;
       addFriendBtn.disabled = false;
       exportPdfBtn.disabled = false;
 
-      // University-Style Calendar Week Dropdown + Left/Right Arrow Buttons
       weekDropdown.innerHTML = weeks
         .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
         .join("");
@@ -1695,7 +1524,6 @@
       prevBtn.disabled = state.selectedWeekIndex <= 0;
       nextBtn.disabled = state.selectedWeekIndex >= weeks.length - 1;
 
-      // Preserve saved selection ONLY if the employee exists in the active week's rows
       if (state.myName && !weekEmployees.includes(state.myName)) {
         state.myName = "";
       }
@@ -1712,7 +1540,6 @@
         `<option value="">— None —</option>` +
         weekEmployees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
 
-      // Toggle between "+ Compare with friend" button and active friend dropdown
       if (state.compareOpen || state.friendName) {
         addFriendBtn.classList.add("hidden");
         friendSelectContainer.classList.remove("hidden");
@@ -1721,7 +1548,6 @@
         friendSelectContainer.classList.add("hidden");
       }
 
-      // Update filter toggle label ("Only Me" vs "Only Me & Friend")
       const onlyToggle = document.getElementById("onlySelectedToggle");
       const onlyLabel = document.getElementById("onlySelectedLabel");
       const onlyWrap = document.getElementById("onlySelectedWrap");
@@ -1737,7 +1563,6 @@
         onlyLabel.textContent = (state.myName && state.friendName) ? "Only Me & Friend" : "Only Me";
       }
 
-      // View mode toggle buttons (Cards View vs Calendar View)
       const btnCards = document.getElementById("btnCardsView");
       const btnCalendar = document.getElementById("btnCalendarView");
       const activeClass = "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-white/20 text-slate-900 dark:text-white shadow-sm";
@@ -1806,7 +1631,7 @@
         });
 
         badges.push(`
-          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl glass-subpill text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-medium">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl subtint-sky text-sky-950 dark:text-sky-100 text-xs sm:text-sm font-medium">
             <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
             <span><strong>${friendName}:</strong> ${fCount} day${fCount === 1 ? "" : "s"} • <strong>${minutesToDuration(fMins)}h</strong></span>
           </span>
@@ -1822,7 +1647,7 @@
           const offCount = sharedDaysOff.length;
           const dateSuffix = (offCount > 0 && offCount <= 2) ? ` (${sharedDaysOff.join(", ")})` : "";
           badges.push(`
-            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl subtint-emerald text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm font-medium">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl subtint-violet text-purple-950 dark:text-purple-100 text-xs sm:text-sm font-medium">
               <span>🏖️ <strong>Shared Days Off:</strong> ${offCount} day${offCount === 1 ? "" : "s"}${dateSuffix}</span>
             </span>
           `);
@@ -1854,7 +1679,6 @@
           (!myShift || Boolean(myShift.note)) &&
           (!friendShift || Boolean(friendShift.note));
 
-        // Calculate total store hours cumulating ALL active employees in this week for the day
         let totalStoreMins = 0;
         let totalWorkingCount = 0;
         weekEmployees.forEach(emp => {
@@ -1870,7 +1694,6 @@
           .filter(emp => Boolean(day.shifts[emp]))
           .map(emp => ({ emp, shift: day.shifts[emp] }));
 
-        // Pin My Name and Friend at top of each day's card
         activeShifts.sort((a, b) => {
           const rank = n => (n === myName ? 0 : n === friendName ? 1 : 2);
           return rank(a.emp) - rank(b.emp);
@@ -1878,7 +1701,6 @@
 
         const cleanTag = cleanDayTag(day.tag);
 
-        // Restored vibrant outer green & orange outlines on Cards View
         const cardAccentClass = overlap
           ? "card-accent-shared-shift"
           : isSharedDayOff
@@ -1904,7 +1726,6 @@
                   <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-0.5">${day.date}</p>
                 </div>
 
-                <!-- Right Side: Status Badge + Cumulative Store Hours Directly Underneath -->
                 <div class="text-right flex flex-col items-end gap-1">
                   ${
                     overlap
@@ -1912,7 +1733,7 @@
                           🤝 ${overlap.start}–${overlap.end}
                         </span>`
                       : isSharedDayOff
-                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">
+                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-violet text-purple-950 dark:text-purple-100">
                           🏖️ Both off
                         </span>`
                       : myShift
@@ -1943,8 +1764,8 @@
                           rowStyle = "subtint-emerald text-emerald-950 dark:text-emerald-100";
                           roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-600 text-white">You</span>`;
                         } else if (isFriend) {
-                          rowStyle = "subtint-amber text-amber-950 dark:text-amber-100";
-                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-600 text-white">Friend</span>`;
+                          rowStyle = "subtint-sky text-sky-950 dark:text-sky-100";
+                          roleTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-600 text-white">Friend</span>`;
                         }
 
                         const timeLabel = shift.note
@@ -2002,14 +1823,14 @@
         const thStyle = isMe
           ? "bg-emerald-100/95 dark:bg-emerald-950/90 text-emerald-950 dark:text-emerald-100 border-x-2 border-t-2 border-emerald-500/80"
           : isFriend
-          ? "bg-amber-100/95 dark:bg-amber-950/90 text-amber-950 dark:text-amber-100 border-x-2 border-t-2 border-amber-500/80"
+          ? "bg-sky-100/95 dark:bg-sky-950/90 text-sky-950 dark:text-sky-100 border-x-2 border-t-2 border-sky-500/80"
           : "sticky-cell-surface text-slate-900 dark:text-white";
 
         return `
           <th class="sticky-header px-3 py-3 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${thStyle}">
             <div>${emp}</div>
             ${isMe ? `<div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">YOU</div>` : ""}
-            ${isFriend ? `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-300">FRIEND</div>` : ""}
+            ${isFriend ? `<div class="text-[10px] font-bold text-sky-700 dark:text-sky-300">FRIEND</div>` : ""}
           </th>
         `;
       }).join("");
@@ -2042,11 +1863,15 @@
           const isMe = emp === myName;
           const isFriend = emp === friendName;
 
-          // Continuous Green Column Highlight for YOU, Warm Orange Column Highlight for FRIEND, plus Shared-Day Row Highlights
+          // Distinct colors:
+          // - Shared shift row = Amber/Orange
+          // - Both off row = Violet/Purple (never repeats Green/Blue/Orange!)
+          // - Me column = Emerald Green
+          // - Friend column = Sky Blue (matching blue status dot)
           let tdStyle = overlap
             ? "bg-amber-400/22 dark:bg-amber-400/18 text-slate-900 dark:text-slate-100"
             : isSharedDayOff
-            ? "bg-emerald-400/20 dark:bg-emerald-400/16 text-slate-900 dark:text-slate-100"
+            ? "bg-purple-400/22 dark:bg-purple-400/18 text-slate-900 dark:text-slate-100"
             : "bg-transparent text-slate-900 dark:text-slate-100";
 
           if (isMe) {
@@ -2055,8 +1880,8 @@
               : "bg-emerald-500/14 dark:bg-emerald-500/14 border-x-2 border-emerald-500/75 text-slate-700 dark:text-slate-300";
           } else if (isFriend) {
             tdStyle = shift
-              ? "bg-amber-500/28 dark:bg-amber-500/26 border-x-2 border-amber-500/75 font-bold text-amber-950 dark:text-amber-100"
-              : "bg-amber-500/14 dark:bg-amber-500/14 border-x-2 border-amber-500/75 text-slate-700 dark:text-slate-300";
+              ? "bg-sky-500/28 dark:bg-sky-500/26 border-x-2 border-sky-500/75 font-bold text-sky-950 dark:text-sky-100"
+              : "bg-sky-500/14 dark:bg-sky-500/14 border-x-2 border-sky-500/75 text-slate-700 dark:text-slate-300";
           }
 
           let content = `<span class="text-slate-400 dark:text-slate-500">—</span>`;
@@ -2078,7 +1903,7 @@
         const stickyDayCellTint = overlap
           ? "bg-amber-100/95 dark:bg-amber-950/90 border-l-4 border-l-amber-500"
           : isSharedDayOff
-          ? "bg-emerald-100/95 dark:bg-emerald-950/90 border-l-4 border-l-emerald-500"
+          ? "bg-purple-100/95 dark:bg-purple-950/90 border-l-4 border-l-purple-500"
           : "sticky-cell-surface";
 
         return `
@@ -2095,7 +1920,7 @@
                 overlap
                   ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
                   : isSharedDayOff
-                  ? `<div class="text-[10px] font-bold text-emerald-900 dark:text-emerald-300 mt-0.5">🏖️ Both off</div>`
+                  ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>`
                   : ""
               }
             </td>
@@ -2110,7 +1935,7 @@
         const totalStyle = isMe
           ? "bg-emerald-100/95 dark:bg-emerald-950/90 text-emerald-950 dark:text-emerald-100 border-x-2 border-b-2 border-emerald-500/80"
           : isFriend
-          ? "bg-amber-100/95 dark:bg-amber-950/90 text-amber-950 dark:text-amber-100 border-x-2 border-b-2 border-amber-500/80"
+          ? "bg-sky-100/95 dark:bg-sky-950/90 text-sky-950 dark:text-sky-100 border-x-2 border-b-2 border-sky-500/80"
           : "sticky-cell-surface text-slate-900 dark:text-white";
 
         return `
@@ -2192,14 +2017,12 @@
      * 7. EVENT LISTENERS & GITHUB PAGES LIVE SCHEDULE AUTO-LOADER
      *************************************************************************/
     document.addEventListener("DOMContentLoaded", async () => {
-      // Initialize Theme
       applyTheme(state.theme);
 
       document.getElementById("themeToggleBtn").addEventListener("click", () => {
         applyTheme(state.theme === "dark" ? "light" : "dark");
       });
 
-      // University-Style Week Navigation Controls
       document.getElementById("weekDropdown").addEventListener("change", e => {
         state.selectedWeekIndex = Number(e.target.value);
         renderAll();
@@ -2219,7 +2042,6 @@
         }
       });
 
-      // View mode toggle (Cards View vs Calendar View)
       document.getElementById("btnCardsView").addEventListener("click", () => {
         state.viewMode = "cards";
         localStorage.setItem("shift_viewMode", "cards");
@@ -2232,7 +2054,6 @@
         renderAll();
       });
 
-      // Solo-first "+ Compare with friend" & "Remove" buttons
       document.getElementById("addFriendBtn").addEventListener("click", () => {
         state.compareOpen = true;
         renderAll();
@@ -2246,7 +2067,6 @@
         renderAll();
       });
 
-      // Employee & Friend filters
       document.getElementById("myNameSelect").addEventListener("change", e => {
         state.myName = e.target.value;
         localStorage.setItem("shift_myName", state.myName);
@@ -2270,25 +2090,17 @@
         renderAll();
       });
 
-      // --- Merged PDF Export Modal Event Listeners ---
+      // Streamlined PDF Export Modal Listeners
       document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
 
-      // Scope Buttons
-      document.getElementById("scopeBtnSingleWeek").addEventListener("click", () => setExportScope('singleWeek'));
-      document.getElementById("scopeBtnRange").addEventListener("click", () => setExportScope('range'));
-      document.getElementById("scopeBtnSingleDay").addEventListener("click", () => setExportScope('singleDay'));
+      document.getElementById("scopeBtnSingleWeek").addEventListener("click", () => setExportScope("singleWeek"));
+      document.getElementById("scopeBtnRange").addEventListener("click", () => setExportScope("range"));
 
-      // Layout Buttons
-      document.getElementById("exportLayoutCardsBtn").addEventListener("click", () => setExportLayout('cards'));
-      document.getElementById("exportLayoutCalendarBtn").addEventListener("click", () => setExportLayout('calendar'));
-
-      // Print in Theme Checkbox
-      document.getElementById("printInThemeCheckbox").addEventListener("change", (e) => {
-          state.printInTheme = e.target.checked;
-      });
+      document.getElementById("exportLayoutCardsBtn").addEventListener("click", () => setExportLayout("cards"));
+      document.getElementById("exportLayoutCalendarBtn").addEventListener("click", () => setExportLayout("calendar"));
 
       document.getElementById("pdfModal").addEventListener("click", e => {
         if (e.target === document.getElementById("pdfModal")) closePdfExportModal();
@@ -2310,7 +2122,6 @@
         state.activeSheetName = parsed.selectedSheet;
         state.loadError = null;
 
-        // Default to current real-world ISO calendar week if present, otherwise latest available week
         const todayCw = getISOWeekNumber(new Date());
         const matchingIdx = parsed.weeks.findIndex(w => w.label.startsWith(`CW ${todayCw}:`));
         if (matchingIdx !== -1) {
