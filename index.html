@@ -280,9 +280,66 @@
       background-color: rgba(14, 26, 46, 0.94);
     }
 
+    /* Native Date Input theming */
+    input[type="date"].glass-date {
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      color: #0f172a;
+      transition: border-color 0.18s ease;
+    }
+    html.dark input[type="date"].glass-date {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      color: #f8fafc;
+    }
+
     /* Dedicated Print / PDF Export Styles */
     #printOutputRoot {
       display: none;
+    }
+
+    /* Print in Theme: Keep the Liquid Glass theme */
+    html.print-themed-glass body {
+      background: #071327 !important;
+      color: #f8fafc !important;
+    }
+    html.print-themed-glass body #bg-stage,
+    html.print-themed-glass body #bg-scrim {
+      position: fixed !important;
+    }
+
+    /* Print Clean Sheet: High contrast white background */
+    html.print-clean-sheet body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    html.print-clean-sheet body #bg-stage,
+    html.print-clean-sheet body #bg-scrim {
+      display: none !important;
+    }
+    html.print-clean-sheet body .liquid-glass,
+    html.print-clean-sheet body .glass-subcontrol,
+    html.print-clean-sheet body .glass-subpill,
+    html.print-clean-sheet body .subtint-emerald,
+    html.print-clean-sheet body .subtint-amber {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.print-clean-sheet body .card-accent-me {
+      background: #dcfce7 !important;
+      border-color: #059669 !important;
+    }
+    html.print-clean-sheet body .card-accent-shared-shift {
+      background: #fef3c7 !important;
+      border-color: #d97706 !important;
+    }
+    html.print-clean-sheet body .card-accent-shared-off {
+      background: #dcfce7 !important;
+      border-color: #059669 !important;
     }
 
     @media print {
@@ -292,15 +349,29 @@
       }
 
       html, body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        margin: 0 !important;
-        padding: 0 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
 
-      #bg-stage, #bg-scrim, #appShell, #toast, #pdfModal {
+      html.print-themed-glass {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html.print-themed-glass body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Hide interactive app shell when printing */
+      html.print-themed-glass #appShell,
+      html.print-themed-glass #toast,
+      html.print-themed-glass #pdfModal {
+        display: none !important;
+      }
+
+      html.print-clean-sheet #appShell,
+      html.print-clean-sheet #toast,
+      html.print-clean-sheet #pdfModal {
         display: none !important;
       }
 
@@ -354,6 +425,36 @@
         background-color: #fef3c7 !important;
         color: #92400e !important;
         font-weight: 700;
+      }
+
+      .print-card-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        page-break-inside: avoid;
+      }
+      .print-card-item {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px;
+        break-inside: avoid;
+      }
+      .print-card-item h3 {
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+      }
+      .print-card-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9px;
+        margin-bottom: 3px;
+      }
+      .print-card-row .print-highlight-me,
+      .print-card-row .print-highlight-friend {
+        padding: 2px 4px;
+        border-radius: 4px;
       }
     }
   </style>
@@ -601,13 +702,13 @@
     </div>
   </div>
 
-  <!-- Export PDF Week Range Liquid Glass Modal -->
+  <!-- Export PDF Liquid Glass Modal (Merged with Date Picker & Theme Print) -->
   <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
     <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-5">
       <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Export Clean Schedule PDF</h2>
-          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Landscape A4 Calendar View • First names &amp; shift hours only</p>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Export Schedule PDF</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Choose scope, layout, and printing style.</p>
         </div>
         <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -618,41 +719,71 @@
       </div>
 
       <div class="space-y-4 text-sm">
-        <!-- Scope Options -->
+        
+        <!-- 1. Print Scope: Full Week Range OR Single Day Date Picker -->
         <div class="space-y-2.5">
-          <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
-            <input type="radio" name="pdfScope" value="current" checked class="mt-0.5 text-[#005699] focus:ring-sky-400" />
-            <div>
-              <div class="font-semibold text-slate-900 dark:text-white">Current Week Only</div>
-              <div id="pdfCurrentWeekLabel" class="text-xs text-slate-700 dark:text-slate-300">—</div>
-            </div>
-          </label>
-
-          <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
-            <input type="radio" name="pdfScope" value="range" class="mt-0.5 text-[#005699] focus:ring-sky-400" />
-            <div class="w-full space-y-2">
-              <div class="font-semibold text-slate-900 dark:text-white">Week Range</div>
-              <div id="pdfRangeSelectors" class="grid grid-cols-2 gap-2 pt-1 opacity-60 pointer-events-none transition">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From</label>
-                  <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To</label>
-                  <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Print Scope</label>
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
+              <input type="radio" name="pdfScope" value="range" checked class="mt-0.5 text-[#005699] focus:ring-sky-400" id="scopeRangeRadio" />
+              <div class="w-full space-y-2">
+                <div class="font-semibold text-slate-900 dark:text-white">Week Range (All Days)</div>
+                <div id="pdfRangeSelectors" class="grid grid-cols-2 gap-2 pt-1 transition">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From</label>
+                    <select id="pdfFromSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To</label>
+                    <select id="pdfToSelect" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                  </div>
                 </div>
               </div>
-            </div>
-          </label>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-2xl glass-subcontrol cursor-pointer">
+              <input type="radio" name="pdfScope" value="singleDay" class="mt-0.5 text-[#005699] focus:ring-sky-400" id="scopeSingleDayRadio" />
+              <div class="w-full space-y-2">
+                <div class="font-semibold text-slate-900 dark:text-white">Single Day (Date Picker)</div>
+                <div id="singleDayPickerWrap" class="hidden space-y-1 opacity-60 transition">
+                  <input type="date" id="exportSingleDate" class="glass-date w-full px-3 py-2 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+                  <p id="exportDayPreview" class="text-[10px] text-slate-600 dark:text-slate-400"></p>
+                </div>
+              </div>
+            </label>
+          </div>
         </div>
 
-        <!-- Filter Checkbox -->
+        <!-- 2. Layout Style: Cards vs Calendar -->
+        <div class="space-y-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Layout Style</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="exportLayoutCardsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent">
+              📄 Cards View
+            </button>
+            <button id="exportLayoutCalendarBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent">
+              📅 Calendar View
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Filter Checkbox -->
         <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl subtint-emerald cursor-pointer">
           <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-white/60" />
           <span id="pdfFilterLabel" class="text-xs font-semibold text-emerald-950 dark:text-emerald-100">
             Only Me (uncheck for All Team)
           </span>
         </label>
+
+        <!-- 4. Print in Theme Option -->
+        <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl glass-subcontrol cursor-pointer">
+          <div>
+            <div class="text-xs font-semibold text-slate-900 dark:text-white">Print in Theme</div>
+            <div class="text-[10px] text-slate-600 dark:text-slate-400">Keep Liquid Glass theme & colors</div>
+          </div>
+          <input id="printInThemeCheckbox" type="checkbox" checked class="w-4 h-4 rounded text-[#005699] focus:ring-sky-400" />
+        </label>
+
       </div>
 
       <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
@@ -660,7 +791,7 @@
           Cancel
         </button>
         <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
-          Generate &amp; Print PDF
+          Print / Save PDF
         </button>
       </div>
     </div>
@@ -747,7 +878,12 @@
       viewMode: normalizedSavedView || defaultViewMode,
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-      sourceLabel: "Connecting to schedule.xlsx…"
+      sourceLabel: "Connecting to schedule.xlsx…",
+      // Export State
+      exportScope: 'range', // 'range' | 'singleDay'
+      exportLayout: 'calendar', // 'cards' | 'calendar'
+      exportSingleDateISO: '',
+      printInTheme: true
     };
 
     function applyTheme(theme) {
@@ -1179,15 +1315,14 @@
     }
 
     /*************************************************************************
-     * 5. PDF EXPORT ENGINE (WEEK RANGE & PRIVACY-SAFE LANDSCAPE A4 TABLE)
+     * 5. PDF EXPORT ENGINE (MERGED: RANGE, SINGLE DAY DATE PICKER, THEME PRINT)
      *************************************************************************/
     function openPdfExportModal() {
       if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
       const currentWeek = weeks[state.selectedWeekIndex] || weeks[0];
 
-      document.getElementById("pdfCurrentWeekLabel").textContent = currentWeek.label;
-
+      // Initialize Range Selectors
       const fromSelect = document.getElementById("pdfFromSelect");
       const toSelect = document.getElementById("pdfToSelect");
 
@@ -1199,6 +1334,21 @@
         .map((w, idx) => `<option value="${idx}" ${idx === weeks.length - 1 ? "selected" : ""}>${w.label}</option>`)
         .join("");
 
+      // Initialize Single Day Date Picker
+      const dateInput = document.getElementById("exportSingleDate");
+      const previewEl = document.getElementById("exportDayPreview");
+      
+      // Default to current week's first day if not set
+      if (!state.exportSingleDateISO || !currentWeek.days.some(d => d.date === state.exportSingleDateISO)) {
+        state.exportSingleDateISO = currentWeek.days[0].date;
+      }
+      dateInput.value = state.exportSingleDateISO;
+      updateExportDayPreview(currentWeek);
+
+      // Initialize Layout Buttons
+      setExportLayout(state.exportLayout);
+
+      // Initialize Filter
       const hasSelection = Boolean(state.myName || state.friendName);
       const filterWrap = document.getElementById("pdfFilterWrap");
       const filterCheck = document.getElementById("pdfApplyFilterCheck");
@@ -1220,30 +1370,72 @@
       modal.classList.add("flex");
     }
 
+    function updateExportDayPreview(activeWeek) {
+      const previewEl = document.getElementById("exportDayPreview");
+      const iso = state.exportSingleDateISO;
+      if (!activeWeek) return;
+      const day = activeWeek.days.find(d => d.date === iso);
+      if (day) {
+        previewEl.textContent = `Selected: ${day.dayName}, ${day.date}`;
+      } else {
+        previewEl.textContent = `Selected: ${iso} (Not in active week)`;
+      }
+    }
+
     function closePdfExportModal() {
       const modal = document.getElementById("pdfModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
+    function setExportLayout(layout) {
+      state.exportLayout = layout === 'cards' ? 'cards' : 'calendar';
+      const cardsBtn = document.getElementById("exportLayoutCardsBtn");
+      const calBtn = document.getElementById("exportLayoutCalendarBtn");
+      
+      const activeStyle = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
+      const inactiveStyle = "border-transparent text-slate-800 dark:text-slate-100";
+      
+      cardsBtn.className = `px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === 'cards' ? activeStyle : inactiveStyle}`;
+      calBtn.className = `px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === 'calendar' ? activeStyle : inactiveStyle}`;
+    }
+
     function executePdfExport() {
       if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
-      const scope = document.querySelector('input[name="pdfScope"]:checked')?.value || "current";
+      
+      const scopeRadio = document.querySelector('input[name="pdfScope"]:checked');
+      state.exportScope = scopeRadio ? scopeRadio.value : 'range';
+      state.printInTheme = document.getElementById("printInThemeCheckbox").checked;
+
       const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
 
       let selectedWeeks = [];
-      if (scope === "current") {
-        selectedWeeks = [weeks[state.selectedWeekIndex] || weeks[0]];
-      } else {
+      let singleDayISO = null;
+
+      if (state.exportScope === "range") {
         const fromIdx = Number(document.getElementById("pdfFromSelect").value);
         const toIdx = Number(document.getElementById("pdfToSelect").value);
         const startIdx = Math.min(fromIdx, toIdx);
         const endIdx = Math.max(fromIdx, toIdx);
         selectedWeeks = weeks.slice(startIdx, endIdx + 1);
+      } else if (state.exportScope === "singleDay") {
+        singleDayISO = document.getElementById("exportSingleDate").value;
+        // Find the week containing this date
+        const targetWeekIdx = weeks.findIndex(w => w.days.some(d => d.date === singleDayISO));
+        if (targetWeekIdx !== -1) {
+            selectedWeeks = [weeks[targetWeekIdx]];
+        }
       }
 
+      if (selectedWeeks.length === 0) {
+        showToast("No valid schedule found for export selection", "⚠️");
+        return;
+      }
+
+      // Prepare Print Root
       const printRoot = document.getElementById("printOutputRoot");
+      
       printRoot.innerHTML = selectedWeeks.map(week => {
         const weekEmployees = week.employees || [];
         const exportEmployees = (applyFilter && (state.myName || state.friendName))
@@ -1253,9 +1445,40 @@
         const weekTotals = {};
         exportEmployees.forEach(e => (weekTotals[e] = 0));
 
-        const rowsHtml = week.days.map(day => {
+        // Filter days if single day export
+        const daysToRender = singleDayISO ? week.days.filter(d => d.date === singleDayISO) : week.days;
+
+        if (state.exportLayout === 'cards') {
+            return generatePrintCards(week, daysToRender, exportEmployees, applyFilter);
+        } else {
+            return generatePrintTable(week, daysToRender, exportEmployees, weekTotals, applyFilter);
+        }
+      }).join("");
+
+      // Apply Theme Class
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove("print-themed-glass", "print-clean-sheet");
+      
+      if (state.printInTheme) {
+          htmlEl.classList.add("print-themed-glass");
+      } else {
+          htmlEl.classList.add("print-clean-sheet");
+      }
+
+      closePdfExportModal();
+      
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+            htmlEl.classList.remove("print-themed-glass", "print-clean-sheet");
+        }, 500);
+      }, 150);
+    }
+
+    function generatePrintTable(week, daysToRender, exportEmployees, weekTotals, applyFilter) {
+        const rowsHtml = daysToRender.map(day => {
           let dayStoreMins = 0;
-          weekEmployees.forEach(emp => {
+          week.employees.forEach(emp => {
             if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
           });
 
@@ -1288,13 +1511,13 @@
         }).join("");
 
         let grandStoreMins = 0;
-        week.days.forEach(d => {
-          weekEmployees.forEach(emp => {
+        daysToRender.forEach(d => {
+          week.employees.forEach(emp => {
             if (d.shifts[emp]) grandStoreMins += getShiftMinutes(d.shifts[emp]);
           });
         });
 
-        const totalRowHtml = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp])}</td>`).join("");
+        const totalRowHtml = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp] || 0)}</td>`).join("");
 
         return `
           <div class="print-week-block">
@@ -1321,12 +1544,56 @@
             </table>
           </div>
         `;
-      }).join("");
+    }
 
-      closePdfExportModal();
-      setTimeout(() => {
-        window.print();
-      }, 150);
+    function generatePrintCards(week, daysToRender, exportEmployees, applyFilter) {
+        const cardsHtml = daysToRender.map(day => {
+            const myShift = state.myName ? day.shifts[state.myName] : null;
+            const friendShift = state.friendName ? day.shifts[state.friendName] : null;
+            const isComparingPair = Boolean(state.myName && state.friendName && state.myName !== state.friendName);
+            const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
+            
+            const visibleShifts = exportEmployees
+                .filter(emp => Boolean(day.shifts[emp]))
+                .map(emp => ({ emp, shift: day.shifts[emp] }));
+            
+            visibleShifts.sort((a, b) => {
+                const rank = n => (n === state.myName ? 0 : n === state.friendName ? 1 : 2);
+                return rank(a.emp) - rank(b.emp);
+            });
+
+            const rows = visibleShifts.map(({emp, shift}) => {
+                const isMe = emp === state.myName;
+                const isFriend = emp === state.friendName;
+                let cls = "";
+                if (isMe) cls = "print-highlight-me";
+                else if (isFriend) cls = "print-highlight-friend";
+                
+                const timeStr = shift.note ? `${shift.note} ${shift.hours ? '(' + shift.hours + ')' : ''}` : `${shift.start}–${shift.end}`;
+                return `<div class="print-card-row ${cls}"><span>${emp}</span><span>${timeStr}</span></div>`;
+            }).join("");
+
+            const badge = overlap ? `🤝 ${overlap.start}–${overlap.end}` : (myShift ? "Your Shift" : "");
+
+            return `
+                <div class="print-card-item">
+                    <h3>${day.dayName} (${day.date}) ${badge ? `• ${badge}` : ""}</h3>
+                    ${rows || '<div class="text-[10px] italic">No shifts</div>'}
+                </div>
+            `;
+        }).join("");
+
+        return `
+            <div class="print-week-block">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
+                    <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+                    <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
+                </div>
+                <div class="print-card-list">
+                    ${cardsHtml}
+                </div>
+            </div>
+        `;
     }
 
     /*************************************************************************
@@ -1962,21 +2229,48 @@
         renderAll();
       });
 
-      // PDF Export Modal Events
+      // --- Merged PDF Export Modal Event Listeners ---
       document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
 
+      // Scope Radio Buttons
       document.querySelectorAll('input[name="pdfScope"]').forEach(radio => {
         radio.addEventListener("change", e => {
-          const rangeBox = document.getElementById("pdfRangeSelectors");
-          if (e.target.value === "range") {
-            rangeBox.classList.remove("opacity-60", "pointer-events-none");
-          } else {
-            rangeBox.classList.add("opacity-60", "pointer-events-none");
-          }
+            const rangeBox = document.getElementById("pdfRangeSelectors");
+            const singleDayBox = document.getElementById("singleDayPickerWrap");
+            const dateInput = document.getElementById("exportSingleDate");
+            
+            if (e.target.value === "range") {
+                rangeBox.classList.remove("opacity-60", "pointer-events-none");
+                rangeBox.classList.add("opacity-100");
+                singleDayBox.classList.add("hidden", "opacity-60", "pointer-events-none");
+            } else {
+                rangeBox.classList.add("opacity-60", "pointer-events-none");
+                singleDayBox.classList.remove("hidden");
+                singleDayBox.classList.remove("opacity-60", "pointer-events-none");
+                
+                // Sync date picker with active week
+                const activeWeek = state.scheduleData?.weeks[state.selectedWeekIndex];
+                if (activeWeek) {
+                    if (!dateInput.value || !activeWeek.days.some(d => d.date === dateInput.value)) {
+                        dateInput.value = activeWeek.days[0].date;
+                        state.exportSingleDateISO = activeWeek.days[0].date;
+                    }
+                    updateExportDayPreview(activeWeek);
+                }
+            }
         });
+      });
+
+      // Layout Buttons
+      document.getElementById("exportLayoutCardsBtn").addEventListener("click", () => setExportLayout('cards'));
+      document.getElementById("exportLayoutCalendarBtn").addEventListener("click", () => setExportLayout('calendar'));
+
+      // Print in Theme Checkbox
+      document.getElementById("printInThemeCheckbox").addEventListener("change", (e) => {
+          state.printInTheme = e.target.checked;
       });
 
       document.getElementById("pdfModal").addEventListener("click", e => {
