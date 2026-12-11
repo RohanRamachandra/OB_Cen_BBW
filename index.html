@@ -6,10 +6,10 @@
   <!-- Strict Search Engine & Crawler Prevention -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
-  <title>Bath and Body Works, Oberhausen — Store Roster &amp; Shift Planner</title>
+  <title>Bath &amp; Body Works, Oberhusen — Store Roster &amp; Shift Planner</title>
 
-  <!-- Inline SVG Data URI Favicon -->
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23005699'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-weight='700' font-size='20'%3EBBW%3C/text%3E%3C/svg%3E" />
+  <!-- Browser Tab Favicon matching reference HTML -->
+  <link id="app-favicon" rel="icon" type="image/jpeg" href="./BBW_LOGO.jpg" />
 
   <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -219,6 +219,30 @@
       border: 1px solid rgba(192, 132, 252, 0.52);
     }
 
+    /* Official brand display typography for header title */
+    .bbw-brand-title {
+      font-family: 'Acumin Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    /* Compact amber/gold pill badge for Day Note column (e.g., Umbau, Feinschliff) */
+    .day-note-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.25;
+      background-color: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(217, 119, 6, 0.55);
+      color: #78350f;
+      white-space: nowrap;
+    }
+    html.dark .day-note-badge {
+      background-color: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
     /* Outer Day Card Accent Borders & Glows */
     .card-accent-me {
       border: 1.5px solid rgba(16, 185, 129, 0.78) !important;
@@ -405,6 +429,17 @@
         color: #075985 !important;
         font-weight: 700;
       }
+      .print-day-note-badge {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 9999px;
+        font-size: 8px;
+        font-weight: 700;
+        background-color: #fef3c7 !important;
+        border: 1px solid #d97706 !important;
+        color: #78350f !important;
+        white-space: nowrap;
+      }
 
       .print-card-list {
         display: grid;
@@ -452,9 +487,16 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Store Branding & Status -->
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden bg-white">
-            <!-- BBW Style Monogram Badge -->
-            <svg class="w-8 h-8 text-slate-900" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden bg-white dark:bg-slate-900">
+            <img
+              id="headerLogo"
+              src="./BBW_LOGO_BLACK.jpg"
+              alt="Bath &amp; Body Works Logo"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
+            />
+            <!-- Fallback BBW Monogram Badge if image fails to load -->
+            <svg class="hidden w-8 h-8 text-slate-900 dark:text-white" viewBox="0 0 36 36" fill="none" aria-hidden="true">
               <text x="18" y="12" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="500" font-size="7.5" letter-spacing="0.3">Bath</text>
               <text x="18" y="20.5" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="500" font-size="7.2" letter-spacing="0.2">&amp;Body</text>
               <text x="18" y="29" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="500" font-size="7.2" letter-spacing="0.2">Works</text>
@@ -463,8 +505,8 @@
 
           <div class="min-w-0">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Bath and Body Works, Oberhausen
+              <h1 class="bbw-brand-title text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Bath &amp; Body Works, Oberhusen
               </h1>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200">
                 <span id="dataSourceDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -1189,6 +1231,11 @@
         root.classList.remove("dark");
       }
 
+      const headerLogo = document.getElementById("headerLogo");
+      if (headerLogo) {
+        headerLogo.src = nextTheme === "dark" ? "./BBW_LOGO_WHITE.jpg" : "./BBW_LOGO_BLACK.jpg";
+      }
+
       const sunIcon = document.getElementById("settingsSunIcon");
       const moonIcon = document.getElementById("settingsMoonIcon");
       const themeLabel = document.getElementById("settingsThemeLabel");
@@ -1212,6 +1259,15 @@
         return "";
       }
       return txt;
+    }
+
+    function renderDayNoteBadgeHtml(rawTag, isPrint = false) {
+      const cleaned = cleanDayTag(rawTag);
+      if (!cleaned) {
+        return `<span class="${isPrint ? "text-slate-400" : "text-slate-400 dark:text-slate-500"}">—</span>`;
+      }
+      const cls = isPrint ? "print-day-note-badge" : "day-note-badge";
+      return `<span class="${cls}">${cleaned}</span>`;
     }
 
     function timeToMinutes(t) {
@@ -2493,8 +2549,8 @@
           <tr>
             <td class="print-day-col">
               ${day.shortDay} • ${day.date}
-              ${cleanTag ? `<span style="font-size:8px;background:#e2e8f0;padding:1px 4px;border-radius:3px;margin-left:3px;">${cleanTag}</span>` : ""}
             </td>
+            <td style="text-align:center;">${renderDayNoteBadgeHtml(cleanTag, true)}</td>
             <td style="font-weight:600;color:#334155;">${minutesToDuration(dayStoreMins)}</td>
             ${cellsHtml}
           </tr>
@@ -2506,13 +2562,14 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhusen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <table class="print-table">
             <thead>
               <tr>
                 <th style="text-align:left;min-width:85px;">Date / Day</th>
+                <th style="min-width:74px;">Day Note</th>
                 <th style="min-width:52px;">Store Hrs</th>
                 ${exportEmployees.map(e => `<th>${e}</th>`).join("")}
               </tr>
@@ -2521,6 +2578,7 @@
               ${rowsHtml}
               <tr class="print-total-row">
                 <td style="text-align:left;">Week Total</td>
+                <td>—</td>
                 <td>${minutesToDuration(fullWeekStoreMins)}</td>
                 ${totalCells}
               </tr>
@@ -2555,7 +2613,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhusen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <div class="print-card-list">${cardsHtml}</div>
@@ -2960,15 +3018,29 @@
           weekEmployees.forEach(emp => {
             if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
           });
-          const cleanTag = cleanDayTag(day.tag);
           return `
             <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
               <div>${day.shortDay} • ${day.date.slice(0, 5)}</div>
               <div class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</div>
-              ${cleanTag ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span></div>` : ""}
             </th>
           `;
         }).join("");
+
+        const dayNoteSummaryRow = `
+          <tr>
+            <td class="sticky-col sticky-cell-surface px-3 py-2 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap font-bold text-xs text-slate-800 dark:text-slate-100">
+              Day Note
+            </td>
+            ${week.days.map(day => `
+              <td class="px-2.5 py-2 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap">
+                ${renderDayNoteBadgeHtml(day.tag, false)}
+              </td>
+            `).join("")}
+            <td class="px-3 py-2 text-center text-xs font-bold font-mono border-b border-white/35 dark:border-white/15 whitespace-nowrap sticky-cell-surface">
+              —
+            </td>
+          </tr>
+        `;
 
         const personRows = visibleEmployees.map(emp => {
           const isMe = emp === myName;
@@ -3052,7 +3124,10 @@
                     </th>
                   </tr>
                 </thead>
-                <tbody>${personRows}</tbody>
+                <tbody>
+                  ${dayNoteSummaryRow}
+                  ${personRows}
+                </tbody>
               </table>
             </div>
           </div>
@@ -3140,6 +3215,12 @@
           ? "bg-purple-100/95 dark:bg-purple-950/90 border-l-4 border-l-purple-500"
           : "sticky-cell-surface";
 
+        const noteCellTint = overlap
+          ? "bg-amber-50/90 dark:bg-amber-950/75"
+          : isSharedDayOff
+          ? "bg-purple-50/90 dark:bg-purple-950/75"
+          : "sticky-cell-surface";
+
         return `
           <tr>
             <td class="sticky-col px-2.5 py-2 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${stickyDayCellTint}">
@@ -3147,8 +3228,10 @@
                 <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
                 <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</span>
               </div>
-              ${cleanTag ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span></div>` : ""}
               ${overlap ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>` : isSharedDayOff ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>` : ""}
+            </td>
+            <td class="px-2.5 py-2 text-center border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${noteCellTint}">
+              ${renderDayNoteBadgeHtml(day.tag, false)}
             </td>
             ${cells}
           </tr>
@@ -3174,6 +3257,7 @@
               <thead>
                 <tr>
                   <th class="sticky-corner sticky-cell-surface px-2.5 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">Date / Store Hrs</th>
+                  <th class="sticky-header sticky-cell-surface px-2.5 py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">Day Note</th>
                   ${headerCells}
                 </tr>
               </thead>
@@ -3182,6 +3266,9 @@
                 <tr>
                   <td class="sticky-col sticky-cell-surface px-3 py-2.5 text-xs font-bold uppercase text-slate-900 dark:text-white border-r border-white/35 dark:border-white/15">
                     Week Total (${minutesToDuration(totalWeekStoreMins)}h)
+                  </td>
+                  <td class="sticky-cell-surface px-2.5 py-2.5 text-center text-xs font-bold text-slate-500 dark:text-slate-400 border-r border-white/35 dark:border-white/15">
+                    —
                   </td>
                   ${totalCells}
                 </tr>
