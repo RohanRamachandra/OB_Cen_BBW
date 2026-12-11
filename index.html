@@ -536,7 +536,7 @@
           <!-- View Mode Switcher: Cards View / Calendar View -->
           <div class="inline-flex p-1 rounded-2xl glass-subcontrol self-start md:self-auto shrink-0">
             <button id="btnCardsView" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-white dark:bg-white/20 text-slate-900 dark:text-white shadow-sm">
-              <svg class="w-3.5 h-3.5 text-[#005699] dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 text-sky-900 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="3" y="3" width="7" height="7" rx="1.5" />
                 <rect x="14" y="3" width="7" height="7" rx="1.5" />
                 <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -545,7 +545,7 @@
               <span>Cards View</span>
             </button>
             <button id="btnCalendarView" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white">
-              <svg class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 text-red-900 dark:text-red-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="3" y="4" width="18" height="18" rx="2" />
                 <line x1="16" y1="2" x2="16" y2="6" />
                 <line x1="8" y1="2" x2="8" y2="6" />
@@ -583,14 +583,14 @@
                 <line x1="20" y1="8" x2="20" y2="14" />
                 <line x1="23" y1="11" x2="17" y2="11" />
               </svg>
-              <span>+ Compare with friend</span>
+              <span>+ Compare with a friend</span>
             </button>
 
             <!-- Shown when Compare Mode is opened -->
             <div id="friendSelectContainer" class="hidden">
               <div class="flex items-center justify-between mb-1">
                 <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Compare With (Friend)
+                  Compare With Friend
                 </label>
                 <button
                   id="removeFriendBtn"
@@ -602,7 +602,7 @@
                 </button>
               </div>
               <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
-                <option value="">— None —</option>
+                <option value="">— Select —</option>
               </select>
             </div>
           </div>
@@ -716,7 +716,7 @@
         <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl subtint-emerald cursor-pointer">
           <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-white/60" />
           <span id="pdfFilterLabel" class="text-xs font-semibold text-emerald-950 dark:text-emerald-100">
-            Only Me (uncheck for All Team)
+            Only Me
           </span>
         </label>
       </div>
@@ -725,7 +725,7 @@
         <button id="cancelPdfBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
           Cancel
         </button>
-        <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
+        <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
           Print / Save PDF
         </button>
       </div>
@@ -1276,8 +1276,8 @@
         filterWrap.classList.remove("hidden");
         filterCheck.checked = state.onlySelected;
         filterLabel.textContent = (state.myName && state.friendName)
-          ? "Only Me & Friend (uncheck for All Team)"
-          : "Only Me (uncheck for All Team)";
+          ? "Only Me & Friend"
+          : "Only Me";
       } else {
         filterWrap.classList.add("hidden");
         filterCheck.checked = false;
