@@ -406,29 +406,6 @@
         border-radius: 3px;
       }
     }
-
-    /* Safe fallback sizing & layout so images and buttons never blow up */
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    button, input, select {
-      font-family: inherit;
-    }
-
-    /* Override iOS slashed-zero monospace font with clean Inter tabular numerals */
-    .font-mono {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum" 1, "zero" 0;
-    }
-    
   </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen selection:bg-sky-200 selection:text-sky-950">
