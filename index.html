@@ -43,15 +43,16 @@
       background-color: #06213c;
       min-height: 100vh;
       overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    /* Use clean Inter tabular numerals instead of iOS slashed-zero monospace */
+    /* Use clean Inter tabular numerals across all devices */
     .font-mono {
       font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1, "zero" 0;
     }
-    
+
     /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg */
     #bg-stage {
       position: fixed;
@@ -99,7 +100,7 @@
       );
     }
 
-    /* Outer Liquid Glass Panels (Lighter 6px blur so background shines through) */
+    /* Outer Liquid Glass Panels */
     .liquid-glass {
       background: rgba(255, 255, 255, 0.64);
       backdrop-filter: blur(6px) saturate(135%);
@@ -137,7 +138,7 @@
         0 10px 30px rgba(0, 10, 24, 0.42);
     }
 
-    /* Inner Controls & Rows: NO nested backdrop-filter to eliminate GPU compositing seams */
+    /* Inner Controls & Rows */
     .glass-subcontrol {
       background: rgba(255, 255, 255, 0.58);
       border: 1px solid rgba(255, 255, 255, 0.78);
@@ -178,7 +179,7 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
-    /* Inner Semantic Row / Badge Tints (Distinct Colors: Emerald = Me, Sky Blue = Friend, Amber = Shared Shift, Violet = Both Off) */
+    /* Inner Semantic Row / Badge Tints (Emerald = Me, Sky Blue = Friend, Amber = Shared Shift, Violet = Both Off) */
     .subtint-emerald {
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.55);
@@ -325,6 +326,7 @@
       #appShell,
       #toast,
       #pdfModal,
+      #settingsModal,
       #bg-stage,
       #bg-scrim {
         display: none !important;
@@ -429,12 +431,10 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Store Branding & Live Status -->
         <div class="flex items-center gap-3">
-          <!-- Repository Logo Image (./BBW_LOGO.jpg) -->
           <!-- Repository Logo Image (switches between BBW_LOGO_WHITE.jpg & BBW_LOGO_BLACK.jpg) -->
-           <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
-             <img id="headerLogo" src="./BBW_LOGO_WHITE.jpg" alt="Bath and Body Works, Oberhausen Logo" class="w-full h-full object-cover" />
-           </div>
-
+          <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+            <img id="headerLogo" src="./BBW_LOGO_WHITE.jpg" alt="Bath and Body Works, Oberhausen Logo" class="w-full h-full object-cover" />
+          </div>
 
           <div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -452,27 +452,15 @@
           </div>
         </div>
 
-        <!-- Pro Mode Header Controls -->
+        <!-- Header Controls: Settings & Export PDF -->
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Light / Dark Theme Selector Button -->
-          <button id="themeToggleBtn" type="button" aria-label="Toggle Light or Dark Theme" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
-            <!-- Sun Icon (shown in dark mode) -->
-            <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="5" />
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-              <line x1="1" y1="12" x2="3" y2="12" />
-              <line x1="21" y1="12" x2="23" y2="12" />
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          <!-- Settings Modal Button -->
+          <button id="openSettingsBtn" type="button" aria-label="Open Display Settings" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+            <svg class="w-4 h-4 text-sky-900 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
-            <!-- Moon Icon (shown in light mode) -->
-            <svg id="moonIcon" class="w-4 h-4 text-violet-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            <span id="themeLabel">Dark</span>
+            <span>Settings</span>
           </button>
 
           <!-- Export PDF Button -->
@@ -492,11 +480,11 @@
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-      <!-- Liquid Glass Control Panel: University-Style Week Navigator, View Toggle & Filters -->
+      <!-- Liquid Glass Control Panel: ISO Week Navigator, View Toggle & Filters -->
       <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4 no-print">
-        <!-- Top Row: University-Style ISO Week Navigator & View Mode Switcher -->
+        <!-- Top Row: ISO Week Navigator & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- University-Style Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] -->
+          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] -->
           <div class="flex items-center gap-1.5 w-full md:w-auto">
             <button
               id="prevWeekBtn"
@@ -578,7 +566,6 @@
 
           <!-- Compare With Friend (Solo-First Button OR Active Friend Selector) -->
           <div>
-            <!-- Shown when in Solo Mode -->
             <button
               id="addFriendBtn"
               type="button"
@@ -594,7 +581,6 @@
               <span>+ Compare with a friend</span>
             </button>
 
-            <!-- Shown when Compare Mode is opened -->
             <div id="friendSelectContainer" class="hidden">
               <div class="flex items-center justify-between mb-1">
                 <label for="friendNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
@@ -610,7 +596,7 @@
                 </button>
               </div>
               <select id="friendNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400">
-                <option value="">— Select —</option>
+                <option value="">— None —</option>
               </select>
             </div>
           </div>
@@ -632,7 +618,6 @@
 
       <!-- Active Week Schedule Display -->
       <section id="scheduleContainer">
-        <!-- Loading / Error / Cards / Calendar View rendered here -->
         <div class="liquid-glass rounded-3xl p-10 text-center">
           <div class="inline-flex items-center justify-center w-11 h-11 rounded-full glass-subpill text-[#005699] dark:text-sky-300 mb-3 animate-spin">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -652,6 +637,96 @@
     <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
       <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
       <span id="toastText">Ready</span>
+    </div>
+  </div>
+
+  <!-- Settings Modal: Theme, Calendar Rows/Columns & Sort Toggles -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Display Settings</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Theme, calendar layout, and sorting preferences.</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <!-- Theme Toggle -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl glass-subcontrol">
+          <div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Theme Mode</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Switch between Light and Dark glass</div>
+          </div>
+          <button id="settingsThemeBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
+            <svg id="settingsSunIcon" class="w-3.5 h-3.5 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg id="settingsMoonIcon" class="w-3.5 h-3.5 text-violet-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span id="settingsThemeLabel">Dark</span>
+          </button>
+        </div>
+
+        <!-- Calendar Transpose Switch -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl glass-subcontrol">
+          <div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Calendar Axis</div>
+            <div id="settingsTransposeHint" class="text-[11px] text-slate-600 dark:text-slate-300">Days as rows (mobile friendly)</div>
+          </div>
+          <button id="settingsTransposeBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
+            <span id="settingsTransposeLabel">Days as Rows</span>
+          </button>
+        </div>
+
+        <!-- Cards View Sort Toggle + Direction Toggle -->
+        <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900 dark:text-white">Cards View Sort</span>
+            <button id="cardsSortDirBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
+              Asc ↑
+            </button>
+          </div>
+          <button id="cardsSortFieldBtn" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-[#009969]/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-100 border border-[#009969]/35 dark:border-emerald-400/35">
+            <span id="cardsSortFieldLabel">Sort By: Start Time</span>
+            <span class="text-[10px] uppercase tracking-wider opacity-80">Toggle</span>
+          </button>
+        </div>
+
+        <!-- Calendar View Sort Toggle + Direction Toggle -->
+        <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900 dark:text-white">Calendar View Sort</span>
+            <button id="calendarSortDirBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
+              Asc ↑
+            </button>
+          </div>
+          <button id="calendarSortFieldBtn" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-[#009969]/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-100 border border-[#009969]/35 dark:border-emerald-400/35">
+            <span id="calendarSortFieldLabel">Sort By: Alphabetical</span>
+            <span class="text-[10px] uppercase tracking-wider opacity-80">Toggle</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-white/35 dark:border-white/15 flex justify-end">
+        <button id="doneSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
+          Done
+        </button>
+      </div>
     </div>
   </div>
 
@@ -675,35 +750,35 @@
         <!-- 1. Print Scope: Single Week vs Week Range -->
         <div class="space-y-2.5">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Week Selection</label>
-          
+
           <div class="grid grid-cols-2 gap-2.5">
-             <button id="scopeBtnSingleWeek" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
-               📅 Single Week
-             </button>
-             <button id="scopeBtnRange" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
-               🗓️ Week Range
-             </button>
+            <button id="scopeBtnSingleWeek" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+              📅 Single Week
+            </button>
+            <button id="scopeBtnRange" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+              🗓️ Week Range
+            </button>
           </div>
 
           <div id="scopeContentArea" class="space-y-2 pt-1">
-             <div id="scopeSingleWeekContent">
-                <div class="text-xs text-slate-700 dark:text-slate-300">
-                  Exports the currently active calendar week selected in the main bar.
-                </div>
-             </div>
+            <div id="scopeSingleWeekContent">
+              <div class="text-xs text-slate-700 dark:text-slate-300">
+                Exports the currently active calendar week selected in the main bar.
+              </div>
+            </div>
 
-             <div id="scopeRangeContent" class="hidden">
-               <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From Week</label>
-                    <select id="pdfFromSelect" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To Week</label>
-                    <select id="pdfToSelect" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
-                  </div>
-               </div>
-             </div>
+            <div id="scopeRangeContent" class="hidden">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">From Week</label>
+                  <select id="pdfFromSelect" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-700 dark:text-slate-300 mb-1">To Week</label>
+                  <select id="pdfToSelect" class="w-full px-2.5 py-2 rounded-xl text-xs font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -803,7 +878,7 @@
     }
 
     /*************************************************************************
-     * 2. APPLICATION STATE & THEME CONTROLLER (ZERO HARDCODED SCHEDULE DATA)
+     * 2. APPLICATION STATE & THEME/SETTINGS CONTROLLER (ZERO DUMMY DATA)
      *************************************************************************/
     const defaultViewMode = window.innerWidth >= 768 ? "calendar" : "cards";
     const savedView = localStorage.getItem("shift_viewMode");
@@ -819,37 +894,112 @@
       friendName: localStorage.getItem("shift_friendName") || "",
       compareOpen: Boolean(localStorage.getItem("shift_friendName")),
       viewMode: normalizedSavedView || defaultViewMode,
+      transposeCalendar: localStorage.getItem("shift_transposeCalendar") === "true",
+      cardsSortField: localStorage.getItem("shift_cardsSortField") || "startTime", // 'startTime' | 'alpha'
+      cardsSortDir: localStorage.getItem("shift_cardsSortDir") || "asc", // 'asc' | 'desc'
+      calendarSortField: localStorage.getItem("shift_calendarSortField") || "alpha", // 'alpha' | 'hours'
+      calendarSortDir: localStorage.getItem("shift_calendarSortDir") || "asc", // 'asc' | 'desc'
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       sourceLabel: "Connecting to schedule.xlsx…",
-      // Export State (Single Week or Week Range only)
-      exportScope: 'singleWeek', // 'singleWeek' | 'range'
-      exportLayout: 'calendar'   // 'cards' | 'calendar'
+      exportScope: "singleWeek", // 'singleWeek' | 'range'
+      exportLayout: "calendar"   // 'cards' | 'calendar'
     };
 
     function applyTheme(theme) {
-  state.theme = theme;
-  localStorage.setItem("shift_theme", theme);
-  const htmlEl = document.documentElement;
-  const sunIcon = document.getElementById("sunIcon");
-  const moonIcon = document.getElementById("moonIcon");
-  const themeLabel = document.getElementById("themeLabel");
-  const headerLogo = document.getElementById("headerLogo");
+      state.theme = theme;
+      localStorage.setItem("shift_theme", theme);
+      const htmlEl = document.documentElement;
+      const headerLogo = document.getElementById("headerLogo");
+      const settingsSunIcon = document.getElementById("settingsSunIcon");
+      const settingsMoonIcon = document.getElementById("settingsMoonIcon");
+      const settingsThemeLabel = document.getElementById("settingsThemeLabel");
 
-  if (theme === "dark") {
-    htmlEl.classList.add("dark");
-    sunIcon.classList.remove("hidden");
-    moonIcon.classList.add("hidden");
-    themeLabel.textContent = "Light";
-    if (headerLogo) headerLogo.src = "./BBW_LOGO_WHITE.jpg";
-  } else {
-    htmlEl.classList.remove("dark");
-    sunIcon.classList.add("hidden");
-    moonIcon.classList.remove("hidden");
-    themeLabel.textContent = "Dark";
-    if (headerLogo) headerLogo.src = "./BBW_LOGO_BLACK.jpg";
-  }
-}
+      if (theme === "dark") {
+        htmlEl.classList.add("dark");
+        if (headerLogo) headerLogo.src = "./BBW_LOGO_WHITE.jpg";
+        if (settingsSunIcon) settingsSunIcon.classList.remove("hidden");
+        if (settingsMoonIcon) settingsMoonIcon.classList.add("hidden");
+        if (settingsThemeLabel) settingsThemeLabel.textContent = "Light";
+      } else {
+        htmlEl.classList.remove("dark");
+        if (headerLogo) headerLogo.src = "./BBW_LOGO_BLACK.jpg";
+        if (settingsSunIcon) settingsSunIcon.classList.add("hidden");
+        if (settingsMoonIcon) settingsMoonIcon.classList.remove("hidden");
+        if (settingsThemeLabel) settingsThemeLabel.textContent = "Dark";
+      }
+    }
+
+    function openSettingsModal() {
+      syncSettingsModalLabels();
+      const modal = document.getElementById("settingsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settingsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function syncSettingsModalLabels() {
+      const transposeLabel = document.getElementById("settingsTransposeLabel");
+      const transposeHint = document.getElementById("settingsTransposeHint");
+      if (state.transposeCalendar) {
+        if (transposeLabel) transposeLabel.textContent = "People as Rows";
+        if (transposeHint) transposeHint.textContent = "Team members as rows, days as columns";
+      } else {
+        if (transposeLabel) transposeLabel.textContent = "Days as Rows";
+        if (transposeHint) transposeHint.textContent = "Days as rows (mobile friendly)";
+      }
+
+      const cardsFieldLabel = document.getElementById("cardsSortFieldLabel");
+      if (cardsFieldLabel) {
+        cardsFieldLabel.textContent = state.cardsSortField === "alpha"
+          ? "Sort By: Alphabetical"
+          : "Sort By: Start Time";
+      }
+
+      const cardsDirBtn = document.getElementById("cardsSortDirBtn");
+      if (cardsDirBtn) cardsDirBtn.textContent = state.cardsSortDir === "desc" ? "Desc ↓" : "Asc ↑";
+
+      const calFieldLabel = document.getElementById("calendarSortFieldLabel");
+      if (calFieldLabel) {
+        calFieldLabel.textContent = state.calendarSortField === "hours"
+          ? "Sort By: Working Hours"
+          : "Sort By: Alphabetical";
+      }
+
+      const calDirBtn = document.getElementById("calendarSortDirBtn");
+      if (calDirBtn) calDirBtn.textContent = state.calendarSortDir === "desc" ? "Desc ↓" : "Asc ↑";
+
+      applyTheme(state.theme);
+    }
+
+    function getSortedEmployeesForCalendar(week, employees) {
+      const dirFactor = state.calendarSortDir === "desc" ? -1 : 1;
+      const list = [...employees];
+
+      if (state.calendarSortField === "hours") {
+        const totals = {};
+        list.forEach(emp => {
+          let mins = 0;
+          week.days.forEach(d => {
+            if (d.shifts[emp]) mins += getShiftMinutes(d.shifts[emp]);
+          });
+          totals[emp] = mins;
+        });
+        list.sort((a, b) => {
+          const diff = (totals[a] - totals[b]) * dirFactor;
+          return diff !== 0 ? diff : a.localeCompare(b, undefined, { sensitivity: "base" }) * dirFactor;
+        });
+      } else {
+        list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }) * dirFactor);
+      }
+
+      return list;
+    }
 
     /*************************************************************************
      * 3. PRIVACY SANITIZER, TAG FILTER & FORMULA-AWARE TIME UTILITIES
@@ -1052,7 +1202,6 @@
     }
 
     function parseWorkbookToSchedule(workbook, preferredSheetName = null) {
-      // 1. Check for clean multi-tab / compact table format first
       if (!preferredSheetName) {
         const cleanWeeks = [];
 
@@ -1074,7 +1223,6 @@
         }
       }
 
-      // 2. Parse manager single-sheet stacked weekly blocks (every NAME header row)
       const scheduleSheets = workbook.SheetNames.filter(name => {
         const rows = extractSheetCellMatrix(workbook.Sheets[name]);
         return rows.some(r => String(r[0] || "").trim().toUpperCase() === "NAME");
@@ -1208,7 +1356,6 @@
             empRows.push(eRow);
           }
 
-          // Strict per-week employee roster: only employees listed in THIS weekly block
           const safeBlockNames = sanitizeEmployeeNames(rawBlockNames);
 
           const days = daySpecs.map(d => {
@@ -1499,17 +1646,6 @@
     /*************************************************************************
      * 6. UI RENDERING (DISTINCT COLORS: EMERALD = ME, SKY BLUE = FRIEND, AMBER = SHARED, VIOLET = BOTH OFF)
      *************************************************************************/
-    function showToast(msg, icon = "✓") {
-      const toast = document.getElementById("toast");
-      document.getElementById("toastText").textContent = msg;
-      document.getElementById("toastIcon").textContent = icon;
-      toast.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 3400);
-    }
-
     function populateControls() {
       const weekDropdown = document.getElementById("weekDropdown");
       const prevBtn = document.getElementById("prevWeekBtn");
@@ -1539,6 +1675,9 @@
 
       const activeWeek = weeks[state.selectedWeekIndex];
       const weekEmployees = activeWeek.employees || [];
+      const dropdownEmployees = [...weekEmployees].sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: "base" })
+      );
 
       weekDropdown.disabled = false;
       mySelect.disabled = false;
@@ -1562,11 +1701,11 @@
 
       mySelect.innerHTML =
         `<option value="">— All Team Members —</option>` +
-        weekEmployees.map(e => `<option value="${e}" ${state.myName === e ? "selected" : ""}>${e}</option>`).join("");
+        dropdownEmployees.map(e => `<option value="${e}" ${state.myName === e ? "selected" : ""}>${e}</option>`).join("");
 
       friendSelect.innerHTML =
         `<option value="">— None —</option>` +
-        weekEmployees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
+        dropdownEmployees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
 
       if (state.compareOpen || state.friendName) {
         addFriendBtn.classList.add("hidden");
@@ -1688,7 +1827,8 @@
     function renderCardsView(week) {
       const container = document.getElementById("scheduleContainer");
       const weekEmployees = week.employees || [];
-      const { myName, friendName, onlySelected } = state;
+      const { myName, friendName, onlySelected, cardsSortField, cardsSortDir } = state;
+      const dirFactor = cardsSortDir === "desc" ? -1 : 1;
 
       const visibleEmployees = (onlySelected && (myName || friendName))
         ? weekEmployees.filter(e => e === myName || e === friendName)
@@ -1723,8 +1863,17 @@
           .map(emp => ({ emp, shift: day.shifts[emp] }));
 
         activeShifts.sort((a, b) => {
-          const rank = n => (n === myName ? 0 : n === friendName ? 1 : 2);
-          return rank(a.emp) - rank(b.emp);
+          if (cardsSortField === "alpha") {
+            return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" }) * dirFactor;
+          }
+          const startA = timeToMinutes(a.shift.start);
+          const startB = timeToMinutes(b.shift.start);
+          if (startA !== null && startB !== null && startA !== startB) {
+            return (startA - startB) * dirFactor;
+          }
+          if (startA === null && startB !== null) return 1 * dirFactor;
+          if (startA !== null && startB === null) return -1 * dirFactor;
+          return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" }) * dirFactor;
         });
 
         const cleanTag = cleanDayTag(day.tag);
@@ -1743,33 +1892,36 @@
               <!-- Day Card Header -->
               <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-white/35 dark:border-white/15">
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
                     ${
-                      cleanTag
-                        ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wide glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span>`
+                      overlap
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">
+                            🤝 ${overlap.start}–${overlap.end}
+                          </span>`
+                        : isSharedDayOff
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-violet text-purple-950 dark:text-purple-100">
+                            🏖️ Both off
+                          </span>`
+                        : myShift
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">
+                            Your Shift
+                          </span>`
                         : ""
                     }
                   </div>
-                  <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-0.5">${day.date}</p>
+                  <div class="flex items-center gap-2 flex-wrap mt-0.5">
+                    <p class="text-xs font-medium text-slate-700 dark:text-slate-300">${day.date}</p>
+                    ${
+                      cleanTag
+                        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span>`
+                        : ""
+                    }
+                  </div>
                 </div>
 
                 <div class="text-right flex flex-col items-end gap-1">
-                  ${
-                    overlap
-                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">
-                          🤝 ${overlap.start}–${overlap.end}
-                        </span>`
-                      : isSharedDayOff
-                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-violet text-purple-950 dark:text-purple-100">
-                          🏖️ Both off
-                        </span>`
-                      : myShift
-                      ? `<span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">
-                          Your Shift
-                        </span>`
-                      : `<span class="text-xs font-bold text-slate-800 dark:text-slate-200">${totalWorkingCount} working</span>`
-                  }
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${totalWorkingCount} working</span>
                   <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 glass-subpill px-2 py-0.5 rounded-lg" title="Cumulative store hours across all working employees">
                     Store: ${totalStoreHrsFormatted}h
                   </span>
@@ -1830,11 +1982,13 @@
     function renderCalendarView(week) {
       const container = document.getElementById("scheduleContainer");
       const weekEmployees = week.employees || [];
-      const { myName, friendName, onlySelected } = state;
+      const { myName, friendName, onlySelected, transposeCalendar } = state;
 
-      const visibleEmployees = (onlySelected && (myName || friendName))
+      const filteredEmployees = (onlySelected && (myName || friendName))
         ? weekEmployees.filter(e => e === myName || e === friendName)
         : weekEmployees;
+
+      const visibleEmployees = getSortedEmployeesForCalendar(week, filteredEmployees);
 
       const weekTotals = {};
       visibleEmployees.forEach(emp => {
@@ -1844,6 +1998,121 @@
         });
         weekTotals[emp] = minutesToDuration(mins);
       });
+
+      let totalWeekStoreMins = 0;
+      week.days.forEach(day => {
+        weekEmployees.forEach(emp => {
+          if (day.shifts[emp]) totalWeekStoreMins += getShiftMinutes(day.shifts[emp]);
+        });
+      });
+
+      if (transposeCalendar) {
+        const dayHeaderCells = week.days.map(day => {
+          let dayStoreMins = 0;
+          weekEmployees.forEach(emp => {
+            if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
+          });
+          const cleanTag = cleanDayTag(day.tag);
+          return `
+            <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
+              <div>${day.shortDay} • ${day.date.slice(0, 5)}</div>
+              <div class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</div>
+              ${cleanTag ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span></div>` : ""}
+            </th>
+          `;
+        }).join("");
+
+        const personRows = visibleEmployees.map(emp => {
+          const isMe = emp === myName;
+          const isFriend = emp === friendName;
+          const rowLabelStyle = isMe
+            ? "bg-emerald-100/95 dark:bg-emerald-950/90 text-emerald-950 dark:text-emerald-100 border-l-4 border-l-emerald-500"
+            : isFriend
+            ? "bg-sky-100/95 dark:bg-sky-950/90 text-sky-950 dark:text-sky-100 border-l-4 border-l-sky-500"
+            : "sticky-cell-surface text-slate-900 dark:text-white";
+
+          const cells = week.days.map(day => {
+            const shift = day.shifts[emp];
+            const myShift = myName ? day.shifts[myName] : null;
+            const friendShift = friendName ? day.shifts[friendName] : null;
+            const isComparingPair = Boolean(myName && friendName && myName !== friendName);
+            const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
+            const isSharedDayOff = isComparingPair &&
+              (!myShift || Boolean(myShift.note)) &&
+              (!friendShift || Boolean(friendShift.note));
+
+            let tdStyle = overlap
+              ? "bg-amber-400/22 dark:bg-amber-400/18 text-slate-900 dark:text-slate-100"
+              : isSharedDayOff
+              ? "bg-purple-400/22 dark:bg-purple-400/18 text-slate-900 dark:text-slate-100"
+              : "bg-transparent text-slate-900 dark:text-slate-100";
+
+            if (isMe) {
+              tdStyle = shift
+                ? "bg-emerald-500/28 dark:bg-emerald-500/26 font-bold text-emerald-950 dark:text-emerald-100"
+                : "bg-emerald-500/14 dark:bg-emerald-500/14 text-slate-700 dark:text-slate-300";
+            } else if (isFriend) {
+              tdStyle = shift
+                ? "bg-sky-500/28 dark:bg-sky-500/26 font-bold text-sky-950 dark:text-sky-100"
+                : "bg-sky-500/14 dark:bg-sky-500/14 text-slate-700 dark:text-slate-300";
+            }
+
+            let content = `<span class="text-slate-400 dark:text-slate-500">—</span>`;
+            if (shift) {
+              if (shift.note) {
+                content = `<span class="px-2 py-0.5 rounded-lg subtint-amber text-amber-950 dark:text-amber-100 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
+              } else {
+                content = `<div>${formatDisplayTime(shift.start)}–${formatDisplayTime(shift.end)}</div>${shift.hours ? `<div class="text-[10px] text-slate-700 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
+              }
+            }
+
+            return `
+              <td class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle}">
+                ${content}
+              </td>
+            `;
+          }).join("");
+
+          return `
+            <tr>
+              <td class="sticky-col px-3 py-2.5 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap font-bold text-xs ${rowLabelStyle}">
+                <div>${emp}</div>
+                ${isMe ? `<div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">YOU</div>` : ""}
+                ${isFriend ? `<div class="text-[10px] font-bold text-sky-700 dark:text-sky-300">FRIEND</div>` : ""}
+              </td>
+              ${cells}
+              <td class="px-3 py-2.5 text-center text-xs font-bold font-mono border-b border-white/35 dark:border-white/15 whitespace-nowrap ${rowLabelStyle}">
+                ${weekTotals[emp]}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="liquid-glass rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[72vh]">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr>
+                    <th class="sticky-corner sticky-cell-surface px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
+                      Team Member
+                    </th>
+                    ${dayHeaderCells}
+                    <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b whitespace-nowrap">
+                      <div>WEEK TOTAL</div>
+                      <div class="text-[10px] font-mono font-bold text-[#009969] dark:text-emerald-300 mt-0.5">${minutesToDuration(totalWeekStoreMins)}h</div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${personRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       const headerCells = visibleEmployees.map(emp => {
         const isMe = emp === myName;
@@ -1863,8 +2132,6 @@
         `;
       }).join("");
 
-      let totalWeekStoreMins = 0;
-
       const bodyRows = week.days.map(day => {
         const myShift = myName ? day.shifts[myName] : null;
         const friendShift = friendName ? day.shifts[friendName] : null;
@@ -1882,7 +2149,6 @@
         weekEmployees.forEach(emp => {
           if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
         });
-        totalWeekStoreMins += dayStoreMins;
 
         const cleanTag = cleanDayTag(day.tag);
 
@@ -1891,11 +2157,6 @@
           const isMe = emp === myName;
           const isFriend = emp === friendName;
 
-          // Distinct colors:
-          // - Shared shift row = Amber/Orange
-          // - Both off row = Violet/Purple (never repeats Green/Blue/Orange!)
-          // - Me column = Emerald Green
-          // - Friend column = Sky Blue (matching blue status dot)
           let tdStyle = overlap
             ? "bg-amber-400/22 dark:bg-amber-400/18 text-slate-900 dark:text-slate-100"
             : isSharedDayOff
@@ -1917,7 +2178,7 @@
             if (shift.note) {
               content = `<span class="px-2 py-0.5 rounded-lg subtint-amber text-amber-950 dark:text-amber-100 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
             } else {
-                content = `<div>${formatDisplayTime(shift.start)}–${formatDisplayTime(shift.end)}</div>${shift.hours ? `<div class="text-[10px] text-slate-700 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
+              content = `<div>${formatDisplayTime(shift.start)}–${formatDisplayTime(shift.end)}</div>${shift.hours ? `<div class="text-[10px] text-slate-700 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
             }
           }
 
@@ -1936,14 +2197,16 @@
 
         return `
           <tr>
-            <td class="sticky-col px-3 py-2.5 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${stickyDayCellTint}">
+            <td class="sticky-col px-2.5 py-2 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${stickyDayCellTint}">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
-                  ${cleanTag ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span>` : ""}
-                </div>
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
                 <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</span>
               </div>
+              ${
+                cleanTag
+                  ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span></div>`
+                  : ""
+              }
               ${
                 overlap
                   ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
@@ -1979,7 +2242,7 @@
             <table class="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th class="sticky-corner sticky-cell-surface px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
+                  <th class="sticky-corner sticky-cell-surface px-2.5 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
                     Date / Store Hrs
                   </th>
                   ${headerCells}
@@ -2042,13 +2305,57 @@
     }
 
     /*************************************************************************
-     * 7. EVENT LISTENERS & GITHUB PAGES LIVE SCHEDULE AUTO-LOADER
+     * 7. EVENT LISTENERS & LIVE SCHEDULE AUTO-LOADER
      *************************************************************************/
     document.addEventListener("DOMContentLoaded", async () => {
       applyTheme(state.theme);
+      syncSettingsModalLabels();
 
-      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      // Settings Modal Event Listeners
+      document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
+      document.getElementById("doneSettingsBtn").addEventListener("click", closeSettingsModal);
+      document.getElementById("settingsModal").addEventListener("click", e => {
+        if (e.target === document.getElementById("settingsModal")) closeSettingsModal();
+      });
+
+      document.getElementById("settingsThemeBtn").addEventListener("click", () => {
         applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      document.getElementById("settingsTransposeBtn").addEventListener("click", () => {
+        state.transposeCalendar = !state.transposeCalendar;
+        localStorage.setItem("shift_transposeCalendar", String(state.transposeCalendar));
+        syncSettingsModalLabels();
+        renderAll();
+      });
+
+      document.getElementById("cardsSortFieldBtn").addEventListener("click", () => {
+        state.cardsSortField = state.cardsSortField === "startTime" ? "alpha" : "startTime";
+        localStorage.setItem("shift_cardsSortField", state.cardsSortField);
+        syncSettingsModalLabels();
+        renderAll();
+      });
+
+      document.getElementById("cardsSortDirBtn").addEventListener("click", () => {
+        state.cardsSortDir = state.cardsSortDir === "asc" ? "desc" : "asc";
+        localStorage.setItem("shift_cardsSortDir", state.cardsSortDir);
+        syncSettingsModalLabels();
+        renderAll();
+      });
+
+      document.getElementById("calendarSortFieldBtn").addEventListener("click", () => {
+        state.calendarSortField = state.calendarSortField === "alpha" ? "hours" : "alpha";
+        localStorage.setItem("shift_calendarSortField", state.calendarSortField);
+        syncSettingsModalLabels();
+        renderAll();
+      });
+
+      document.getElementById("calendarSortDirBtn").addEventListener("click", () => {
+        state.calendarSortDir = state.calendarSortDir === "asc" ? "desc" : "asc";
+        localStorage.setItem("shift_calendarSortDir", state.calendarSortDir);
+        syncSettingsModalLabels();
+        renderAll();
       });
 
       document.getElementById("weekDropdown").addEventListener("change", e => {
