@@ -44,12 +44,29 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
+
+    /* Safe fallback sizing & layout so images and buttons never blow up */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
     /* Override iOS slashed-zero monospace font with clean Inter tabular numerals */
     .font-mono {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1, "zero" 0;
     }
+    
     /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg */
     #bg-stage {
       position: fixed;
