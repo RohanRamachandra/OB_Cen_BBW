@@ -6,7 +6,7 @@
   <!-- Strict Search Engine & Crawler Prevention -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
-  <title>Bath and Body Works, Oberhausen — Shift Schedule</title>
+  <title>Bath and Body Works, Oberhausen — Live Edit Preview</title>
 
   <!-- Browser Tab Favicon linked to repository BBW_LOGO.jpg -->
   <link id="app-favicon" rel="icon" type="image/jpeg" href="./BBW_LOGO.jpg" />
@@ -32,9 +32,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- SheetJS for Client-Side Excel (.xlsx / .xls) Parsing -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
   <style>
     /* =====================================================================
        1. MOBILE-LOCKED FULL-BLEED BACKGROUND & LIGHTER LIQUID GLASS BLUR
@@ -53,7 +50,7 @@
       font-feature-settings: "tnum" 1, "zero" 0;
     }
 
-    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg */
+    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg with fallback */
     #bg-stage {
       position: fixed;
       top: 0;
@@ -160,11 +157,13 @@
     }
 
     /* Native Select Option Readability in Dark/Light */
-    select.glass-subcontrol option {
+    select.glass-subcontrol option,
+    select.modal-input option {
       background-color: #ffffff;
       color: #0f172a;
     }
-    html.dark select.glass-subcontrol option {
+    html.dark select.glass-subcontrol option,
+    html.dark select.modal-input option {
       background-color: #0f1c30;
       color: #f8fafc;
     }
@@ -179,7 +178,7 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
-    /* Inner Semantic Row / Badge Tints (Emerald = Me, Sky Blue = Friend, Amber = Shared Shift, Violet = Both Off) */
+    /* Inner Semantic Row / Badge Tints */
     .subtint-emerald {
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.55);
@@ -260,6 +259,21 @@
         0 12px 32px rgba(59, 7, 100, 0.42) !important;
     }
 
+    /* Subtle edit affordance on shift rows/cells when Edit Mode is active */
+    .editable-row {
+      cursor: pointer;
+    }
+    .editable-row:hover {
+      outline: 2px solid rgba(245, 158, 11, 0.75);
+      outline-offset: -1px;
+    }
+    .editable-cell {
+      cursor: pointer;
+    }
+    .editable-cell:hover {
+      box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.85);
+    }
+
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
@@ -294,7 +308,6 @@
       z-index: 20;
     }
 
-    /* Solid-enough opaque sticky headers/columns inside the glass table wrapper */
     .sticky-cell-surface {
       background-color: rgba(244, 249, 255, 0.94);
       color: #0f172a;
@@ -327,6 +340,11 @@
       #toast,
       #pdfModal,
       #settingsModal,
+      #editShiftModal,
+      #addEmployeeModal,
+      #addWeekModal,
+      #passcodeModal,
+      #commitConfirmModal,
       #bg-stage,
       #bg-scrim {
         display: none !important;
@@ -429,11 +447,16 @@
     <!-- Top Liquid Glass Navigation Header -->
     <header class="sticky top-0 z-40 liquid-glass-header transition-colors no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- Store Branding & Live Status -->
+        <!-- Store Branding & Status -->
         <div class="flex items-center gap-3">
-          <!-- Repository Logo Image (switches between BBW_LOGO_WHITE.jpg & BBW_LOGO_BLACK.jpg) -->
-          <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
-            <img id="headerLogo" src="./BBW_LOGO_WHITE.jpg" alt="Bath and Body Works, Oberhausen Logo" class="w-full h-full object-cover" />
+          <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden bg-[#005699]">
+            <img
+              id="headerLogo"
+              src="./BBW_LOGO_WHITE.jpg"
+              alt="Bath and Body Works, Oberhausen Logo"
+              class="w-full h-full object-cover"
+              onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'text-white font-bold text-xs\'>BBW</span>';"
+            />
           </div>
 
           <div>
@@ -441,30 +464,71 @@
               <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                 Bath and Body Works, Oberhausen
               </h1>
-              <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200">
-                <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="dataSourceText">Connecting to schedule.xlsx…</span>
+              <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-100">
+                <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span id="dataSourceText">Live Schedule • Saved</span>
               </span>
             </div>
             <p class="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Managed by Asmaa
+              Managed by Asmaa • Store Roster &amp; Shift Planner
             </p>
           </div>
         </div>
 
-        <!-- Header Controls: Settings & Export PDF -->
+        <!-- Header Controls: Edit Mode Controls (only visible when unlocked), Settings & Export PDF -->
         <div class="flex items-center gap-2 flex-wrap">
+          <!-- Touch-Guard Toggle ("Editing ON" / "Touches Locked") while in Edit Mode -->
+          <button
+            id="editingOnBadge"
+            type="button"
+            aria-pressed="true"
+            title="Toggle tap/click shift editing ON or OFF to prevent accidental touches"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white border border-amber-300 shadow-md transition select-none"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            <span id="touchEditToggleLabel">Editing ON</span>
+          </button>
+
+          <!-- Dynamic Action Button: "Exit" when editCount === 0, "Commit Changes" when editCount > 0 -->
+          <button
+            id="commitChangesBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-300/60 shadow-md transition"
+          >
+            <svg id="commitBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span id="commitBtnLabel">Exit</span>
+          </button>
+
+          <!-- Reset Button (Hidden until unlocked in Edit Mode) -->
+          <button
+            id="resetDummyDataBtn"
+            type="button"
+            title="Revert uncommitted session edits (does not modify external Excel files)"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+            </svg>
+            <span>Reset</span>
+          </button>
+
           <!-- Settings Modal Button -->
           <button id="openSettingsBtn" type="button" aria-label="Open Display Settings" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
             <svg class="w-4 h-4 text-sky-900 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
             <span>Settings</span>
           </button>
 
           <!-- Export PDF Button -->
-          <button id="openPdfModalBtn" type="button" disabled class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#009969] hover:bg-[#009945] disabled:opacity-45 disabled:pointer-events-none text-white border border-white/35 shadow-md transition">
+          <button id="openPdfModalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/35 shadow-md transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
@@ -480,18 +544,33 @@
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
+      <!-- Live Edit Helper Strip (Visible ONLY when Edit Mode is unlocked via Settings) -->
+      <div id="editModeBanner" class="hidden liquid-glass rounded-2xl px-4 py-3 border-2 border-amber-500/75 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-amber-950 dark:text-amber-100">
+          <span id="editSessionStatusPill" class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold uppercase">Edit Mode</span>
+          <span id="editModeBannerHint">Tap any shift row or calendar cell to edit. Saved in browser storage (not written back to schedule.xls).</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="quickAddShiftBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+            + Add / Edit Shift
+          </button>
+          <button id="addEmployeeBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-sm transition">
+            + Add Employee
+          </button>
+        </div>
+      </div>
+
       <!-- Liquid Glass Control Panel: ISO Week Navigator, View Toggle & Filters -->
       <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4 no-print">
-        <!-- Top Row: ISO Week Navigator & View Mode Switcher -->
+        <!-- Top Row: ISO Week Navigator (+ Add Week button beside right arrow) & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] -->
-          <div class="flex items-center gap-1.5 w-full md:w-auto">
+          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] [ + Add Week ] -->
+          <div class="flex items-center gap-1.5 w-full md:w-auto flex-wrap sm:flex-nowrap">
             <button
               id="prevWeekBtn"
               type="button"
               aria-label="Previous Calendar Week"
               title="Previous Calendar Week"
-              disabled
               class="p-2.5 rounded-xl glass-subcontrol text-slate-800 dark:text-slate-100 disabled:opacity-40 disabled:pointer-events-none shrink-0"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -499,15 +578,12 @@
               </svg>
             </button>
 
-            <div class="relative flex-1 md:min-w-[275px]">
+            <div class="relative flex-1 md:min-w-[265px]">
               <select
                 id="weekDropdown"
                 aria-label="Select Calendar Week"
-                disabled
-                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400 disabled:opacity-50 cursor-pointer"
-              >
-                <option value="">Loading weeks…</option>
-              </select>
+                class="w-full appearance-none pl-3.5 pr-9 py-2 rounded-xl text-xs sm:text-sm font-bold glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+              ></select>
               <div class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-slate-600 dark:text-slate-300">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <polyline points="6 9 12 15 18 9" />
@@ -520,12 +596,26 @@
               type="button"
               aria-label="Next Calendar Week"
               title="Next Calendar Week"
-              disabled
               class="p-2.5 rounded-xl glass-subcontrol text-slate-800 dark:text-slate-100 disabled:opacity-40 disabled:pointer-events-none shrink-0"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <polyline points="9 18 15 12 9 6" />
               </svg>
+            </button>
+
+            <!-- Add New Week Button Right Beside the Right Arrow (Only visible in Edit Mode) -->
+            <button
+              id="addNewWeekBtn"
+              type="button"
+              aria-label="Add New Calendar Week"
+              title="Add New Calendar Week"
+              class="hidden items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold glass-subcontrol text-[#005699] dark:text-sky-300 border border-sky-400/50 hover:bg-sky-500/15 transition shrink-0"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>New Week</span>
             </button>
           </div>
 
@@ -559,18 +649,17 @@
             <label for="myNameSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               My Name
             </label>
-            <select id="myNameSelect" disabled class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-50">
+            <select id="myNameSelect" class="w-full px-3 py-2 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
               <option value="">— All Team Members —</option>
             </select>
           </div>
 
-          <!-- Compare With Friend (Solo-First Button OR Active Friend Selector) -->
+          <!-- Compare With Friend -->
           <div>
             <button
               id="addFriendBtn"
               type="button"
-              disabled
-              class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol border-dashed text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
+              class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol border-dashed text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2"
             >
               <svg class="w-4 h-4 text-sky-500 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -611,23 +700,11 @@
         </div>
 
         <!-- Dynamic Personal, Shared Shifts & Shared Days Off Status Banner -->
-        <div id="summaryBanner" class="hidden pt-3 border-t border-white/35 dark:border-white/15">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="summaryBanner" class="hidden pt-3 border-t border-white/35 dark:border-white/15"></div>
       </section>
 
       <!-- Active Week Schedule Display -->
-      <section id="scheduleContainer">
-        <div class="liquid-glass rounded-3xl p-10 text-center">
-          <div class="inline-flex items-center justify-center w-11 h-11 rounded-full glass-subpill text-[#005699] dark:text-sky-300 mb-3 animate-spin">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-            </svg>
-          </div>
-          <p class="text-sm font-bold text-slate-900 dark:text-white">Loading store schedule from schedule.xlsx…</p>
-          <p class="text-xs text-slate-700 dark:text-slate-300 mt-1">Parsing active weeks and team rosters</p>
-        </div>
-      </section>
+      <section id="scheduleContainer"></section>
 
     </main>
   </div>
@@ -640,13 +717,213 @@
     </div>
   </div>
 
-  <!-- Settings Modal: Theme, Calendar Axis & Fixed-Order Sort Options -->
+  <!-- Live Shift Editor Modal -->
+  <div id="editShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Edit Shift</h2>
+          <p id="editModalSubtitle" class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Update shift times or absence note.</p>
+        </div>
+        <button id="closeEditModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editDaySelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Day</label>
+            <select id="editDaySelect" class="modal-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+          </div>
+          <div>
+            <label for="editEmpSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Team Member</label>
+            <select id="editEmpSelect" class="modal-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editStartInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Start Time</label>
+            <input id="editStartInput" type="time" class="w-full px-3 py-2 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="editEndInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">End Time</label>
+            <input id="editEndInput" type="time" class="w-full px-3 py-2 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Note / Leave (Optional)</label>
+            <input id="editNoteInput" type="text" placeholder="e.g. Urlaub, Krank" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm glass-subcontrol text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="editHoursInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Net Hours (Auto)</label>
+            <input id="editHoursInput" type="text" placeholder="e.g. 5:30" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <p id="editValidationMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-between gap-2">
+        <button id="clearShiftBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/40 transition">
+          Clear Shift (Off)
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelEditBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+            Cancel
+          </button>
+          <button id="saveShiftBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
+            Save Shift
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Employee Modal -->
+  <div id="addEmployeeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Add Team Member</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Add a new employee to the roster for current and future weeks.</p>
+        </div>
+        <button id="closeAddEmpModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label for="newEmployeeNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            Employee First Name
+          </label>
+          <input
+            id="newEmployeeNameInput"
+            type="text"
+            placeholder="e.g. Sophia"
+            autocomplete="off"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400"
+          />
+        </div>
+
+        <label class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-2xl glass-subcontrol cursor-pointer select-none">
+          <input id="addEmpAllWeeksCheck" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60" />
+          <span class="text-xs text-slate-800 dark:text-slate-100 leading-snug">
+            <strong>Include in current week &amp; all future weeks</strong>
+            <span class="block text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Automatically adds this member to the current week, any later weeks, and all newly created weeks.</span>
+          </span>
+        </label>
+
+        <p id="addEmpValidationMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
+        <button id="cancelAddEmpBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+          Cancel
+        </button>
+        <button id="confirmAddEmpBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
+          Add Employee
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Week Modal -->
+  <div id="addWeekModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Add New Calendar Week</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Create a new Mon–Sun schedule week with your full team roster.</p>
+        </div>
+        <button id="closeAddWeekModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label for="newWeekMondayInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+            Week Start Date (Monday)
+          </label>
+          <input
+            id="newWeekMondayInput"
+            type="date"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400"
+          />
+          <p id="newWeekPreviewLabel" class="text-xs font-semibold text-sky-900 dark:text-sky-300 mt-1.5"></p>
+        </div>
+
+        <label class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-2xl glass-subcontrol cursor-pointer select-none">
+          <input id="copyPrevWeekShiftsCheck" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60" />
+          <span class="text-xs text-slate-800 dark:text-slate-100 leading-snug">
+            <strong>Copy shift template from previous week</strong>
+            <span class="block text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Optional: pre-fill shifts from the latest week so you only adjust changes.</span>
+          </span>
+        </label>
+
+        <p id="addWeekValidationMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
+        <button id="cancelAddWeekBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+          Cancel
+        </button>
+        <button id="confirmAddWeekBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
+          Create Week
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commit Changes Confirmation Modal -->
+  <div id="commitConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-sm w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-2xl subtint-emerald flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Commit Schedule Changes?</h2>
+          <p id="commitSummaryText" class="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
+            This will save all schedule updates, added weeks, and new team members, and lock Edit Mode back inside Settings.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
+        <button id="cancelCommitBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+          Keep Editing
+        </button>
+        <button id="confirmCommitBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-300/60 shadow-md transition">
+          Confirm &amp; Lock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal: Theme, Calendar Axis, Sort Options & Passcode-Protected Edit Mode -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
     <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Display Settings</h2>
-          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Theme, calendar layout, and sorting preferences.</p>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Display &amp; Manager Settings</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Theme, calendar layout, sorting, and manager edit access.</p>
         </div>
         <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -693,7 +970,7 @@
           </button>
         </div>
 
-        <!-- Cards View Sort Selector (2 fixed options: Start Time earliest first | Alphabetical A–Z) -->
+        <!-- Cards View Sort Selector -->
         <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
           <div class="text-xs font-bold text-slate-900 dark:text-white">Cards View Sort</div>
           <div class="grid grid-cols-2 gap-2">
@@ -706,7 +983,7 @@
           </div>
         </div>
 
-        <!-- Calendar View Sort Selector (2 fixed options: Alphabetical A–Z | Working Hours most to least) -->
+        <!-- Calendar View Sort Selector -->
         <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
           <div class="text-xs font-bold text-slate-900 dark:text-white">Calendar View Sort</div>
           <div class="grid grid-cols-2 gap-2">
@@ -715,6 +992,69 @@
             </button>
             <button id="calendarSortHoursBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
               Working Hours (Most)
+            </button>
+          </div>
+        </div>
+
+        <!-- Manager Edit Mode Access (Passcode Protected: 1111) -->
+        <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2.5 border border-amber-400/45">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span>Manager Edit Mode</span>
+              </div>
+              <div id="settingsEditStatusHint" class="text-[11px] text-slate-600 dark:text-slate-300">
+                Passcode required to edit shifts, add weeks, or add staff
+              </div>
+            </div>
+            <button
+              id="settingsEnterEditBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition shrink-0"
+            >
+              Enter Edit Mode
+            </button>
+          </div>
+
+          <!-- Inline Passcode Entry Box inside Settings -->
+          <div id="passcodePromptBox" class="hidden pt-2 border-t border-white/30 dark:border-white/15 space-y-2">
+            <label for="editPasscodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              Enter 4-Digit Passcode
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="editPasscodeInput"
+                type="password"
+                inputmode="numeric"
+                maxlength="8"
+                placeholder="••••"
+                class="flex-1 px-3 py-1.5 rounded-xl text-sm font-mono tracking-widest glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+              <button
+                id="verifyPasscodeBtn"
+                type="button"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#009969] hover:bg-[#009945] text-white transition"
+              >
+                Unlock
+              </button>
+            </div>
+            <p id="passcodeErrorMsg" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+              Incorrect passcode. Please try again.
+            </p>
+          </div>
+
+          <!-- Factory Reset to Default Dummy Schedule (Available inside Settings when unlocked) -->
+          <div id="settingsFactoryResetRow" class="hidden pt-2 border-t border-white/30 dark:border-white/15 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Factory Reset</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">Restores initial baseline schedule (browser only; external Excel file is untouched)</div>
+            </div>
+            <button id="factoryResetBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/40 transition shrink-0">
+              Factory Reset
             </button>
           </div>
         </div>
@@ -728,7 +1068,7 @@
     </div>
   </div>
 
-  <!-- Streamlined Export PDF Modal (Single Week & Week Range Only) -->
+  <!-- Export PDF Modal -->
   <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
     <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-5">
       <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
@@ -745,10 +1085,8 @@
       </div>
 
       <div class="space-y-4 text-sm">
-        <!-- 1. Print Scope: Single Week vs Week Range -->
         <div class="space-y-2.5">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Week Selection</label>
-
           <div class="grid grid-cols-2 gap-2.5">
             <button id="scopeBtnSingleWeek" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
               📅 Single Week
@@ -759,10 +1097,8 @@
           </div>
 
           <div id="scopeContentArea" class="space-y-2 pt-1">
-            <div id="scopeSingleWeekContent">
-              <div class="text-xs text-slate-700 dark:text-slate-300">
-                Exports the currently active calendar week selected in the main bar.
-              </div>
+            <div id="scopeSingleWeekContent" class="text-xs text-slate-700 dark:text-slate-300">
+              Exports the currently active calendar week selected in the main bar.
             </div>
 
             <div id="scopeRangeContent" class="hidden">
@@ -780,7 +1116,6 @@
           </div>
         </div>
 
-        <!-- 2. Layout Style: Cards vs Calendar -->
         <div class="space-y-2">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Layout Style</label>
           <div class="grid grid-cols-2 gap-2.5">
@@ -793,12 +1128,9 @@
           </div>
         </div>
 
-        <!-- 3. Filter Checkbox -->
         <label id="pdfFilterWrap" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl subtint-emerald cursor-pointer">
           <input id="pdfApplyFilterCheck" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-white/60" />
-          <span id="pdfFilterLabel" class="text-xs font-semibold text-emerald-950 dark:text-emerald-100">
-            Only Me
-          </span>
+          <span id="pdfFilterLabel" class="text-xs font-semibold text-emerald-950 dark:text-emerald-100">Only Me</span>
         </label>
       </div>
 
@@ -813,215 +1145,345 @@
     </div>
   </div>
 
-  <!-- Dedicated Vector Print Container (Only visible during Print / Save as PDF) -->
+  <!-- Dedicated Vector Print Container -->
   <div id="printOutputRoot"></div>
 
   <script>
     /*************************************************************************
-     * 1. ISO CALENDAR WEEK UTILITIES & TIMESTAMP FORMATTERS
+     * 1. DEFAULT SCHEDULE DATA & STORAGE PERSISTENCE
      *************************************************************************/
-    function parseDotDate(dateStr) {
-      if (!dateStr || typeof dateStr !== "string") return null;
-      const parts = dateStr.trim().split(".");
-      if (parts.length < 3) return null;
-      const day = parseInt(parts[0], 10);
-      const month = parseInt(parts[1], 10);
-      let year = parseInt(parts[2], 10);
-      if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
-      if (year < 100) year += 2000;
-      return new Date(Date.UTC(year, month - 1, day));
+    const EDIT_PASSCODE = "1111";
+    const STORAGE_KEY_SCHEDULE = "bbw_oberhausen_committed_schedule_v1";
+
+    const DEFAULT_ROSTER = [
+      "Asmaa",
+      "Vivian",
+      "Shabnam",
+      "Ralaha",
+      "Sebastian",
+      "Jumeirah",
+      "Pamela",
+      "Rohan",
+      "Enise",
+      "Meltem",
+      "Berzde",
+      "Mia"
+    ];
+
+    function createDummyScheduleData() {
+      const roster = [...DEFAULT_ROSTER];
+
+      function makeShift(start, end, note = "", explicitHours = "") {
+        if (note) {
+          return { start: "", end: "", hours: explicitHours || "", note };
+        }
+        return {
+          start,
+          end,
+          hours: explicitHours || computeShiftHoursWithManagerBreakRule(start, end)
+        };
+      }
+
+      return {
+        selectedSheet: "StoreSchedule",
+        masterEmployees: [...roster],
+        weeks: [
+          {
+            id: "cw49_preview",
+            tabName: "30.11 - 06.12",
+            label: "CW 49: 30.11 – 06.12.2026",
+            employees: [...roster],
+            days: [
+              {
+                date: "30.11.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+                shifts: {
+                  Asmaa: makeShift("09:00", "15:00"),
+                  Vivian: makeShift("11:30", "20:30"),
+                  Shabnam: makeShift("10:00", "19:00"),
+                  Sebastian: makeShift("14:30", "20:30"),
+                  Jumeirah: makeShift("13:00", "18:00"),
+                  Pamela: makeShift("10:00", "15:00"),
+                  Enise: makeShift("13:00", "18:00"),
+                  Berzde: makeShift("15:30", "20:30")
+                }
+              },
+              {
+                date: "01.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
+                shifts: {
+                  Asmaa: makeShift("09:00", "15:00"),
+                  Ralaha: makeShift("11:30", "20:30"),
+                  Sebastian: makeShift("14:30", "20:30"),
+                  Pamela: makeShift("09:30", "14:30"),
+                  Rohan: makeShift("10:00", "15:00"),
+                  Mia: makeShift("16:30", "20:00")
+                }
+              },
+              {
+                date: "02.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+                shifts: {
+                  Asmaa: makeShift("09:00", "18:00"),
+                  Vivian: makeShift("09:00", "18:00"),
+                  Shabnam: makeShift("11:30", "20:30"),
+                  Ralaha: makeShift("10:00", "19:00"),
+                  Jumeirah: makeShift("16:30", "20:30"),
+                  Pamela: makeShift("09:30", "14:30"),
+                  Rohan: makeShift("10:00", "15:00"),
+                  Berzde: makeShift("17:00", "20:00")
+                }
+              },
+              {
+                date: "03.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
+                shifts: {
+                  Asmaa: makeShift("09:00", "15:00"),
+                  Vivian: makeShift("10:00", "19:00"),
+                  Shabnam: makeShift("11:30", "20:30"),
+                  Sebastian: makeShift("14:30", "20:30"),
+                  Jumeirah: makeShift("13:00", "18:00")
+                }
+              },
+              {
+                date: "04.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
+                shifts: {
+                  Asmaa: makeShift("09:00", "15:00"),
+                  Vivian: makeShift("11:30", "20:30"),
+                  Shabnam: makeShift("13:30", "22:30"),
+                  Ralaha: makeShift("11:30", "20:30"),
+                  Sebastian: makeShift("16:30", "22:30"),
+                  Jumeirah: makeShift("17:30", "22:30"),
+                  Rohan: makeShift("13:00", "18:00"),
+                  Enise: makeShift("12:00", "19:30"),
+                  Mia: makeShift("16:30", "20:00")
+                }
+              },
+              {
+                date: "05.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
+                shifts: {
+                  Vivian: makeShift("10:00", "19:00"),
+                  Shabnam: makeShift("13:30", "22:30"),
+                  Ralaha: makeShift("11:30", "20:30"),
+                  Sebastian: makeShift("16:30", "22:30"),
+                  Jumeirah: makeShift("17:30", "22:30"),
+                  Rohan: makeShift("13:00", "18:00"),
+                  Enise: makeShift("12:00", "19:30"),
+                  Mia: makeShift("16:00", "20:00")
+                }
+              },
+              {
+                date: "06.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
+                shifts: {}
+              }
+            ]
+          },
+          {
+            id: "cw50_preview",
+            tabName: "07.12 - 13.12",
+            label: "CW 50: 07.12 – 13.12.2026",
+            employees: [...roster],
+            days: [
+              {
+                date: "07.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
+                shifts: {
+                  Asmaa: makeShift("09:00", "15:00"),
+                  Vivian: makeShift("10:00", "19:00"),
+                  Sebastian: makeShift("14:30", "20:30"),
+                  Pamela: makeShift("09:30", "14:30"),
+                  Rohan: makeShift("10:00", "15:00"),
+                  Enise: makeShift("13:00", "18:00"),
+                  Berzde: makeShift("14:00", "20:30")
+                }
+              },
+              {
+                date: "08.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
+                shifts: {
+                  Asmaa: makeShift("09:00", "15:00"),
+                  Vivian: makeShift("11:30", "20:30"),
+                  Shabnam: makeShift("11:30", "20:30"),
+                  Mia: makeShift("16:30", "20:00"),
+                  Meltem: makeShift("14:00", "19:00")
+                }
+              },
+              {
+                date: "09.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
+                shifts: {
+                  Asmaa: makeShift("09:00", "22:30"),
+                  Vivian: makeShift("13:30", "22:30"),
+                  Shabnam: makeShift("10:00", "19:00"),
+                  Ralaha: makeShift("11:30", "20:30"),
+                  Sebastian: makeShift("15:30", "22:30"),
+                  Jumeirah: makeShift("13:00", "18:00"),
+                  Pamela: makeShift("09:30", "14:30"),
+                  Rohan: makeShift("10:00", "15:00"),
+                  Enise: makeShift("17:30", "22:30")
+                }
+              },
+              {
+                date: "10.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
+                shifts: {
+                  Vivian: makeShift("11:00", "15:00"),
+                  Shabnam: makeShift("10:00", "19:00"),
+                  Ralaha: makeShift("11:30", "20:30"),
+                  Sebastian: makeShift("14:30", "20:30"),
+                  Jumeirah: makeShift("13:00", "18:00"),
+                  Pamela: makeShift("09:30", "14:30"),
+                  Rohan: makeShift("10:00", "15:00"),
+                  Asmaa: makeShift("", "", "Urlaub", "5:00")
+                }
+              },
+              {
+                date: "11.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
+                shifts: {
+                  Asmaa: makeShift("09:00", "18:00"),
+                  Shabnam: makeShift("13:30", "22:30"),
+                  Ralaha: makeShift("11:00", "20:00"),
+                  Sebastian: makeShift("16:30", "22:30"),
+                  Jumeirah: makeShift("13:00", "18:00"),
+                  Pamela: makeShift("09:30", "14:30"),
+                  Enise: makeShift("13:30", "22:30"),
+                  Mia: makeShift("16:30", "20:00")
+                }
+              },
+              {
+                date: "12.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
+                shifts: {
+                  Asmaa: makeShift("09:00", "18:00"),
+                  Vivian: makeShift("11:30", "20:30"),
+                  Shabnam: makeShift("13:30", "22:30"),
+                  Ralaha: makeShift("16:30", "22:30"),
+                  Sebastian: makeShift("13:00", "18:00"),
+                  Pamela: makeShift("10:00", "15:00"),
+                  Rohan: makeShift("10:00", "15:00"),
+                  Enise: makeShift("14:30", "22:30")
+                }
+              },
+              {
+                date: "13.12.26", dayName: "Sunday", shortDay: "Sun", tag: "Advents-Sonntag",
+                shifts: {
+                  Asmaa: makeShift("12:30", "18:30"),
+                  Vivian: makeShift("12:30", "18:30"),
+                  Shabnam: makeShift("12:30", "18:30"),
+                  Ralaha: makeShift("12:30", "18:30"),
+                  Sebastian: makeShift("12:30", "18:30"),
+                  Pamela: makeShift("12:30", "18:30"),
+                  Enise: makeShift("12:30", "18:30"),
+                  Meltem: makeShift("12:30", "18:30")
+                }
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadInitialCommittedSchedule() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SCHEDULE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
+            if (!Array.isArray(parsed.masterEmployees)) {
+              const allNames = new Set(DEFAULT_ROSTER);
+              parsed.weeks.forEach(w => (w.employees || []).forEach(e => allNames.add(e)));
+              parsed.masterEmployees = Array.from(allNames);
+            }
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn("Unable to read saved schedule:", err);
+      }
+      return createDummyScheduleData();
+    }
+
+    function persistCommittedSchedule(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SCHEDULE, JSON.stringify(data));
+      } catch (err) {
+        console.warn("Unable to persist schedule:", err);
+      }
+    }
+
+    /*************************************************************************
+     * 2. ISO CALENDAR WEEK & DATE HELPERS
+     *************************************************************************/
+    function parseGermanShortDate(ddmmyy) {
+      // Converts "13.12.26" -> Date(2026, 11, 13)
+      const parts = String(ddmmyy || "").split(".").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      const year = parts[2] < 100 ? 2000 + parts[2] : parts[2];
+      return new Date(year, parts[1] - 1, parts[0]);
+    }
+
+    function formatDateDDMMYY(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yy = String(dateObj.getFullYear()).slice(-2);
+      return `${dd}.${mm}.${yy}`;
+    }
+
+    function formatDateDDMM(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      return `${dd}.${mm}`;
+    }
+
+    function formatDateISO(dateObj) {
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
     }
 
     function getISOWeekNumber(dateObj) {
-      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
-      const d = new Date(Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate()));
-      const dayNum = d.getUTCDay() || 7;
-      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      const target = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = target.getUTCDay() || 7;
+      target.setUTCDate(target.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
+      return Math.ceil((((target - yearStart) / 86400000) + 1) / 7);
     }
 
-    function formatIsoWeekLabel(days, fallbackIndex = 1) {
-      if (!days || days.length === 0) return `CW ${fallbackIndex}`;
-      const firstDateStr = days[0].date || "";
-      const lastDateStr = days[days.length - 1].date || "";
-      const firstDateObj = parseDotDate(firstDateStr);
-      const lastDateObj = parseDotDate(lastDateStr);
-      const cw = firstDateObj ? getISOWeekNumber(firstDateObj) : null;
-
-      const startShort = firstDateStr.slice(0, 5);
-      const endShort = lastDateStr.slice(0, 5);
-      const endYear = lastDateObj
-        ? lastDateObj.getUTCFullYear()
-        : (firstDateObj ? firstDateObj.getUTCFullYear() : "2026");
-
-      return cw
-        ? `CW ${cw}: ${startShort} – ${endShort}.${endYear}`
-        : `Week ${fallbackIndex}: ${startShort} – ${endShort}.${endYear}`;
+    function snapToMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
     }
 
-    function formatRelativeUpdatedLabel(lastModifiedHeader) {
-      if (!lastModifiedHeader) return "Live. last updated today";
-      const modDate = new Date(lastModifiedHeader);
-      if (isNaN(modDate.getTime())) return "Live. last updated today";
-
-      const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const startOfMod = new Date(modDate.getFullYear(), modDate.getMonth(), modDate.getDate());
-      const diffDays = Math.max(0, Math.round((startOfToday - startOfMod) / 86400000));
-
-      if (diffDays === 0) return "Live. last updated today";
-      if (diffDays === 1) return "Live. last updated 1 day ago";
-      return `Live. last updated ${diffDays} days ago`;
+    function buildWeekMetadataFromMonday(mondayDate) {
+      const mon = snapToMonday(mondayDate);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const cw = getISOWeekNumber(mon);
+      const cwStr = String(cw).padStart(2, "0");
+      return {
+        monday: mon,
+        sunday: sun,
+        cw,
+        tabName: `${formatDateDDMM(mon)} - ${formatDateDDMM(sun)}`,
+        label: `CW ${cwStr}: ${formatDateDDMM(mon)} – ${formatDateDDMM(sun)}.${sun.getFullYear()}`
+      };
     }
 
-    /*************************************************************************
-     * 2. APPLICATION STATE & THEME/SETTINGS CONTROLLER (FIXED ONE-WAY SORTING)
-     *************************************************************************/
-    const defaultViewMode = window.innerWidth >= 768 ? "calendar" : "cards";
-    const savedView = localStorage.getItem("shift_viewMode");
-    const normalizedSavedView = savedView === "matrix" ? "calendar" : savedView;
-
-    const savedCardsSort = localStorage.getItem("shift_cardsSort");
-    const savedCalendarSort = localStorage.getItem("shift_calendarSort");
-
-    const state = {
-      workbook: null,
-      activeSheetName: "",
-      scheduleData: null, // Loaded strictly from ./schedule.xlsx
-      loadError: null,
-      selectedWeekIndex: 0,
-      myName: localStorage.getItem("shift_myName") || "",
-      friendName: localStorage.getItem("shift_friendName") || "",
-      compareOpen: Boolean(localStorage.getItem("shift_friendName")),
-      viewMode: normalizedSavedView || defaultViewMode,
-      transposeCalendar: localStorage.getItem("shift_transposeCalendar") === "true",
-      // Fixed single-direction sort modes:
-      // Cards: 'startTime' (earliest first, default) | 'alpha' (A–Z)
-      cardsSort: (savedCardsSort === "alpha" || savedCardsSort === "startTime") ? savedCardsSort : "startTime",
-      // Calendar: 'alpha' (A–Z, default) | 'hours' (most to least)
-      calendarSort: (savedCalendarSort === "hours" || savedCalendarSort === "alpha") ? savedCalendarSort : "alpha",
-      onlySelected: localStorage.getItem("shift_onlySelected") === "true",
-      theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-      sourceLabel: "Connecting to schedule.xlsx…",
-      exportScope: "singleWeek", // 'singleWeek' | 'range'
-      exportLayout: "calendar"   // 'cards' | 'calendar'
-    };
-
-    function applyTheme(theme) {
-      state.theme = theme;
-      localStorage.setItem("shift_theme", theme);
-      const htmlEl = document.documentElement;
-      const headerLogo = document.getElementById("headerLogo");
-      const settingsSunIcon = document.getElementById("settingsSunIcon");
-      const settingsMoonIcon = document.getElementById("settingsMoonIcon");
-      const settingsThemeLabel = document.getElementById("settingsThemeLabel");
-
-      if (theme === "dark") {
-        htmlEl.classList.add("dark");
-        if (headerLogo) headerLogo.src = "./BBW_LOGO_WHITE.jpg";
-        if (settingsSunIcon) settingsSunIcon.classList.remove("hidden");
-        if (settingsMoonIcon) settingsMoonIcon.classList.add("hidden");
-        if (settingsThemeLabel) settingsThemeLabel.textContent = "Light";
-      } else {
-        htmlEl.classList.remove("dark");
-        if (headerLogo) headerLogo.src = "./BBW_LOGO_BLACK.jpg";
-        if (settingsSunIcon) settingsSunIcon.classList.add("hidden");
-        if (settingsMoonIcon) settingsMoonIcon.classList.remove("hidden");
-        if (settingsThemeLabel) settingsThemeLabel.textContent = "Dark";
-      }
-    }
-
-    function openSettingsModal() {
-      syncSettingsModalLabels();
-      const modal = document.getElementById("settingsModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeSettingsModal() {
-      const modal = document.getElementById("settingsModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function syncSettingsModalLabels() {
-      const transposeLabel = document.getElementById("settingsTransposeLabel");
-      const transposeHint = document.getElementById("settingsTransposeHint");
-      if (state.transposeCalendar) {
-        if (transposeLabel) transposeLabel.textContent = "People as Rows";
-        if (transposeHint) transposeHint.textContent = "Team members as rows, days as columns";
-      } else {
-        if (transposeLabel) transposeLabel.textContent = "Days as Rows";
-        if (transposeHint) transposeHint.textContent = "Days as rows (mobile friendly)";
-      }
-
-      const activeSortCls = "bg-[#009969] text-white border-[#009969] font-bold shadow-sm";
-      const inactiveSortCls = "bg-white/75 dark:bg-white/10 text-slate-800 dark:text-slate-100 border-white/60 dark:border-white/20";
-
-      const cardsStartBtn = document.getElementById("cardsSortStartTimeBtn");
-      const cardsAlphaBtn = document.getElementById("cardsSortAlphaBtn");
-      if (cardsStartBtn && cardsAlphaBtn) {
-        cardsStartBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "startTime" ? activeSortCls : inactiveSortCls}`;
-        cardsAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "alpha" ? activeSortCls : inactiveSortCls}`;
-      }
-
-      const calAlphaBtn = document.getElementById("calendarSortAlphaBtn");
-      const calHoursBtn = document.getElementById("calendarSortHoursBtn");
-      if (calAlphaBtn && calHoursBtn) {
-        calAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "alpha" ? activeSortCls : inactiveSortCls}`;
-        calHoursBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "hours" ? activeSortCls : inactiveSortCls}`;
-      }
-
-      applyTheme(state.theme);
-    }
-
-    // Calendar View sorting: Alphabetical (A–Z) OR Working Hours (most to least)
-    function getSortedEmployeesForCalendar(week, employees) {
-      const list = [...employees];
-
-      if (state.calendarSort === "hours") {
-        const totals = {};
-        list.forEach(emp => {
-          let mins = 0;
-          week.days.forEach(d => {
-            if (d.shifts[emp]) mins += getShiftMinutes(d.shifts[emp]);
-          });
-          totals[emp] = mins;
-        });
-        list.sort((a, b) => {
-          const diff = totals[b] - totals[a]; // Most to least
-          return diff !== 0 ? diff : a.localeCompare(b, undefined, { sensitivity: "base" });
-        });
-      } else {
-        list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })); // A–Z
-      }
-
-      return list;
-    }
-
-    /*************************************************************************
-     * 3. PRIVACY SANITIZER, TAG FILTER & FORMULA-AWARE TIME UTILITIES
-     *************************************************************************/
-    function sanitizeEmployeeNames(rawNames) {
-      const cleaned = rawNames.map(n => String(n || "").trim()).filter(Boolean);
-      const firstNames = cleaned.map(full => full.split(/\s+/)[0]);
-      const counts = {};
-      firstNames.forEach(fn => {
-        const key = fn.toLowerCase();
-        counts[key] = (counts[key] || 0) + 1;
-      });
-
-      return cleaned.map(full => {
-        const parts = full.split(/\s+/);
-        const first = parts[0];
-        if (counts[first.toLowerCase()] > 1 && parts.length > 1) {
-          return `${first} ${parts[parts.length - 1][0].toUpperCase()}.`;
+    function getSuggestedNextMonday() {
+      const weeks = state.scheduleData.weeks || [];
+      if (weeks.length > 0) {
+        const lastWeek = weeks[weeks.length - 1];
+        const lastDay = lastWeek.days && lastWeek.days[lastWeek.days.length - 1];
+        const parsedLast = lastDay ? parseGermanShortDate(lastDay.date) : null;
+        if (parsedLast) {
+          const nextMon = new Date(parsedLast.getFullYear(), parsedLast.getMonth(), parsedLast.getDate() + 1);
+          return snapToMonday(nextMon);
         }
-        return first;
-      });
+      }
+      return snapToMonday(new Date());
     }
 
+    /*************************************************************************
+     * 3. TIME & SHIFT CALCULATION UTILITIES
+     *************************************************************************/
     function cleanDayTag(rawTag) {
       const txt = String(rawTag || "").trim();
       if (!txt || /^(delivery|officeday|late night shopping)$/i.test(txt)) {
@@ -1050,7 +1512,6 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    // Detect whether the user's device/OS uses 12-hour (AM/PM) or 24-hour clock
     const SYSTEM_USES_12H = Boolean(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12);
 
     function formatDisplayTime(timeStr) {
@@ -1070,71 +1531,11 @@
       const e = timeToMinutes(endStr);
       if (s === null || e === null || e <= s) return "";
       const span = e - s;
-      const breakMins = span > 540 ? 45 : span > 360 ? 30 : 0;
+      // Deduct a full 60-minute (1h) break for shifts of 9 hours or more (e.g., 10:00–19:00 = 540m -> 8:00h),
+      // 30 minutes for shifts over 6 hours (360m), and 0 minutes for shifts up to 6 hours (e.g., 09:00–15:00 = 6:00h).
+      const breakMins = span >= 540 ? 60 : span > 360 ? 30 : 0;
       const net = span - breakMins;
       return net > 0 ? minutesToDuration(net) : "";
-    }
-
-    function formatExcelTime(val) {
-      if (val === null || val === undefined || val === "") return "";
-      if (typeof val === "number") {
-        if (val > 0 && val < 1.5) {
-          const totalMins = Math.round(val * 24 * 60);
-          if (totalMins <= 0) return "";
-          const h = Math.floor(totalMins / 60);
-          const m = totalMins % 60;
-          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-        }
-        if (val >= 1.5 && val <= 24) {
-          const h = Math.floor(val);
-          const m = Math.round((val - h) * 60);
-          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-        }
-        return "";
-      }
-      const str = String(val).trim();
-      if (!str || str === "00:00" || str === "0:00" || str === "0" || str === "-") return "";
-      if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(str)) {
-        const [h, m] = str.split(":");
-        return `${h.padStart(2, "0")}:${m.padStart(2, "0")}`;
-      }
-      return str;
-    }
-
-    function formatExcelDate(val) {
-      if (val === null || val === undefined || val === "") return "";
-      if (typeof val === "number" && val > 30000) {
-        const utcDays = Math.floor(val - 25569);
-        const dateObj = new Date(utcDays * 86400 * 1000);
-        const dd = String(dateObj.getUTCDate()).padStart(2, "0");
-        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
-        const yy = String(dateObj.getUTCFullYear()).slice(-2);
-        return `${dd}.${mm}.${yy}`;
-      }
-      return String(val).trim();
-    }
-
-    function parseCompactShiftCell(cellText) {
-      if (!cellText) return null;
-      const str = String(cellText).trim();
-      if (!str) return null;
-
-      const noteMatch = str.match(/^([A-Za-zÄÖÜäöüß]+)(?:\s*\((\d{1,2}:\d{2})\))?$/);
-      if (noteMatch) {
-        return {
-          start: "",
-          end: "",
-          hours: noteMatch[2] || "",
-          note: noteMatch[1]
-        };
-      }
-
-      const match = str.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\((\d{1,2}:\d{2})\))?/);
-      if (!match) return null;
-      const start = match[1].padStart(5, "0");
-      const end = match[2].padStart(5, "0");
-      const hours = match[3] || computeShiftHoursWithManagerBreakRule(start, end);
-      return { start, end, hours };
     }
 
     function getShiftMinutes(shift) {
@@ -1173,255 +1574,580 @@
     }
 
     /*************************************************************************
-     * 4. FORMULA-AWARE SINGLE-SHEET & MULTI-TAB EXCEL PARSER (PER-WEEK ROSTERS)
+     * 4. APPLICATION STATE, PASSCODE UNLOCK, COMMIT & SETTINGS
      *************************************************************************/
-    function extractSheetCellMatrix(sheet) {
-      if (!sheet || !sheet["!ref"]) return [];
-      const range = XLSX.utils.decode_range(sheet["!ref"]);
-      const matrix = [];
+    const defaultViewMode = window.innerWidth >= 768 ? "calendar" : "cards";
+    const savedView = localStorage.getItem("shift_preview_viewMode");
+    const savedCardsSort = localStorage.getItem("shift_preview_cardsSort");
+    const savedCalendarSort = localStorage.getItem("shift_preview_calendarSort");
 
-      for (let r = range.s.r; r <= range.e.r; r++) {
-        const rowArr = [];
-        for (let c = range.s.c; c <= range.e.c; c++) {
-          const addr = XLSX.utils.encode_cell({ r, c });
-          const cell = sheet[addr];
-          if (!cell) {
-            rowArr.push("");
-          } else if (cell.v !== undefined && cell.v !== null) {
-            rowArr.push(cell.v);
-          } else if (cell.w !== undefined && cell.w !== null) {
-            rowArr.push(cell.w);
-          } else {
-            rowArr.push("");
-          }
-        }
-        matrix.push(rowArr);
-      }
-      return matrix;
+    const initialSchedule = loadInitialCommittedSchedule();
+
+    const state = {
+      committedSnapshot: cloneData(initialSchedule),
+      scheduleData: cloneData(initialSchedule),
+      selectedWeekIndex: Math.min(1, initialSchedule.weeks.length - 1),
+      myName: "Asmaa",
+      friendName: "",
+      compareOpen: false,
+      editMode: false, // Locked by default; unlocked via passcode 1111 inside Settings
+      touchEditEnabled: true, // Toggles tap/click shift editing ON/OFF while in Edit Mode
+      pendingActionAfterUnlock: null, // e.g., "addWeek" if user clicked + New Week while locked
+      editCount: 0,
+      viewMode: (savedView === "cards" || savedView === "calendar") ? savedView : defaultViewMode,
+      transposeCalendar: localStorage.getItem("shift_preview_transpose") === "true",
+      cardsSort: (savedCardsSort === "alpha" || savedCardsSort === "startTime") ? savedCardsSort : "startTime",
+      calendarSort: (savedCalendarSort === "hours" || savedCalendarSort === "alpha") ? savedCalendarSort : "alpha",
+      onlySelected: false,
+      theme: localStorage.getItem("shift_preview_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      exportScope: "singleWeek",
+      exportLayout: "calendar"
+    };
+
+    let toastTimer = null;
+    function showToast(message, icon = "✓") {
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toastText");
+      const toastIcon = document.getElementById("toastIcon");
+      if (!toast || !toastText || !toastIcon) return;
+
+      toastIcon.textContent = icon;
+      toastText.textContent = message;
+      toast.classList.remove("hidden");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2600);
     }
 
-    function parseWorkbookToSchedule(workbook, preferredSheetName = null) {
-      if (!preferredSheetName) {
-        const cleanWeeks = [];
+    function applyTheme(theme) {
+      state.theme = theme;
+      localStorage.setItem("shift_preview_theme", theme);
+      const htmlEl = document.documentElement;
+      const settingsSunIcon = document.getElementById("settingsSunIcon");
+      const settingsMoonIcon = document.getElementById("settingsMoonIcon");
+      const settingsThemeLabel = document.getElementById("settingsThemeLabel");
 
-        workbook.SheetNames.forEach((sheetName, idx) => {
-          const sheet = workbook.Sheets[sheetName];
-          const rows = extractSheetCellMatrix(sheet);
-          const parsedTabs = parseCleanTeamTabs(rows, sheetName, idx);
-          if (parsedTabs && parsedTabs.length > 0) {
-            parsedTabs.forEach(w => cleanWeeks.push(w));
-          }
+      if (theme === "dark") {
+        htmlEl.classList.add("dark");
+        if (settingsSunIcon) settingsSunIcon.classList.remove("hidden");
+        if (settingsMoonIcon) settingsMoonIcon.classList.add("hidden");
+        if (settingsThemeLabel) settingsThemeLabel.textContent = "Light";
+      } else {
+        htmlEl.classList.remove("dark");
+        if (settingsSunIcon) settingsSunIcon.classList.add("hidden");
+        if (settingsMoonIcon) settingsMoonIcon.classList.remove("hidden");
+        if (settingsThemeLabel) settingsThemeLabel.textContent = "Dark";
+      }
+    }
+
+    function openSettingsModal(autoFocusPasscode = false) {
+      syncSettingsModalLabels();
+      const passcodeBox = document.getElementById("passcodePromptBox");
+      const passcodeErr = document.getElementById("passcodeErrorMsg");
+      const passcodeInput = document.getElementById("editPasscodeInput");
+
+      passcodeErr.classList.add("hidden");
+      passcodeInput.value = "";
+
+      if (autoFocusPasscode && !state.editMode) {
+        passcodeBox.classList.remove("hidden");
+      } else {
+        passcodeBox.classList.add("hidden");
+      }
+
+      const modal = document.getElementById("settingsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (autoFocusPasscode && !state.editMode) {
+        setTimeout(() => passcodeInput.focus(), 60);
+      }
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settingsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.pendingActionAfterUnlock = null;
+    }
+
+    function syncSettingsModalLabels() {
+      const transposeLabel = document.getElementById("settingsTransposeLabel");
+      const transposeHint = document.getElementById("settingsTransposeHint");
+      if (state.transposeCalendar) {
+        if (transposeLabel) transposeLabel.textContent = "People as Rows";
+        if (transposeHint) transposeHint.textContent = "Team members as rows, days as columns";
+      } else {
+        if (transposeLabel) transposeLabel.textContent = "Days as Rows";
+        if (transposeHint) transposeHint.textContent = "Days as rows (mobile friendly)";
+      }
+
+      const activeSortCls = "bg-[#009969] text-white border-[#009969] font-bold shadow-sm";
+      const inactiveSortCls = "bg-white/75 dark:bg-white/10 text-slate-800 dark:text-slate-100 border-white/60 dark:border-white/20";
+
+      const cardsStartBtn = document.getElementById("cardsSortStartTimeBtn");
+      const cardsAlphaBtn = document.getElementById("cardsSortAlphaBtn");
+      if (cardsStartBtn && cardsAlphaBtn) {
+        cardsStartBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "startTime" ? activeSortCls : inactiveSortCls}`;
+        cardsAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "alpha" ? activeSortCls : inactiveSortCls}`;
+      }
+
+      const calAlphaBtn = document.getElementById("calendarSortAlphaBtn");
+      const calHoursBtn = document.getElementById("calendarSortHoursBtn");
+      if (calAlphaBtn && calHoursBtn) {
+        calAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "alpha" ? activeSortCls : inactiveSortCls}`;
+        calHoursBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "hours" ? activeSortCls : inactiveSortCls}`;
+      }
+
+      // Sync Edit Mode Section inside Settings
+      const enterEditBtn = document.getElementById("settingsEnterEditBtn");
+      const editHint = document.getElementById("settingsEditStatusHint");
+      const factoryRow = document.getElementById("settingsFactoryResetRow");
+
+      if (state.editMode) {
+        enterEditBtn.textContent = "Unlocked";
+        enterEditBtn.disabled = true;
+        enterEditBtn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white opacity-90 cursor-default shrink-0";
+        editHint.textContent = "Edit Mode is active. Use Commit Changes in the top bar when done.";
+        factoryRow.classList.remove("hidden");
+      } else {
+        enterEditBtn.textContent = "Enter Edit Mode";
+        enterEditBtn.disabled = false;
+        enterEditBtn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition shrink-0";
+        editHint.textContent = "Passcode required to edit shifts, add weeks, or add staff";
+        factoryRow.classList.add("hidden");
+      }
+
+      applyTheme(state.theme);
+    }
+
+    function attemptUnlockEditMode() {
+      const inputEl = document.getElementById("editPasscodeInput");
+      const errEl = document.getElementById("passcodeErrorMsg");
+      const entered = String(inputEl.value || "").trim();
+
+      if (entered === EDIT_PASSCODE) {
+        errEl.classList.add("hidden");
+        inputEl.value = "";
+        state.editMode = true;
+        const followUp = state.pendingActionAfterUnlock;
+        closeSettingsModal();
+        renderAll();
+        showToast("Edit Mode unlocked", "🔓");
+
+        if (followUp === "addWeek") {
+          setTimeout(() => openAddWeekModal(), 120);
+        }
+      } else {
+        errEl.classList.remove("hidden");
+        inputEl.select();
+      }
+    }
+
+    function openCommitConfirmModal() {
+      const summaryEl = document.getElementById("commitSummaryText");
+      summaryEl.textContent = `You made ${state.editCount} update${state.editCount === 1 ? "" : "s"}. Confirm to commit all changes to browser storage and lock Edit Mode back inside Settings.`;
+
+      const modal = document.getElementById("commitConfirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCommitConfirmModal() {
+      const modal = document.getElementById("commitConfirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function exitEditModeWithoutChanges() {
+      state.editCount = 0;
+      state.editMode = false;
+      state.touchEditEnabled = true;
+      renderAll();
+      showToast("Exited Edit Mode", "🔒");
+    }
+
+    function executeCommitChanges() {
+      state.committedSnapshot = cloneData(state.scheduleData);
+      persistCommittedSchedule(state.committedSnapshot);
+      state.editCount = 0;
+      state.editMode = false;
+      state.touchEditEnabled = true;
+      closeCommitConfirmModal();
+      renderAll();
+      showToast("All changes committed & Edit Mode locked", "✓");
+    }
+
+    function getSortedEmployeesForCalendar(week, employees) {
+      const list = [...employees];
+      if (state.calendarSort === "hours") {
+        const totals = {};
+        list.forEach(emp => {
+          let mins = 0;
+          week.days.forEach(d => {
+            if (d.shifts[emp]) mins += getShiftMinutes(d.shifts[emp]);
+          });
+          totals[emp] = mins;
         });
-
-        if (cleanWeeks.length > 0) {
-          return {
-            selectedSheet: workbook.SheetNames[0],
-            scheduleSheets: workbook.SheetNames,
-            weeks: cleanWeeks
-          };
-        }
+        list.sort((a, b) => {
+          const diff = totals[b] - totals[a];
+          return diff !== 0 ? diff : a.localeCompare(b, undefined, { sensitivity: "base" });
+        });
+      } else {
+        list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
       }
-
-      const scheduleSheets = workbook.SheetNames.filter(name => {
-        const rows = extractSheetCellMatrix(workbook.Sheets[name]);
-        return rows.some(r => String(r[0] || "").trim().toUpperCase() === "NAME");
-      });
-
-      const targetSheetName =
-        (preferredSheetName && workbook.SheetNames.includes(preferredSheetName) ? preferredSheetName : null) ||
-        scheduleSheets.find(n => /dez/i.test(n)) ||
-        scheduleSheets[0] ||
-        workbook.SheetNames[0];
-
-      const rawSheet = workbook.Sheets[targetSheetName];
-      const rawRows = extractSheetCellMatrix(rawSheet);
-      const parsedRaw = parseManagerSingleSheet(rawRows);
-
-      if (parsedRaw && parsedRaw.weeks.length > 0) {
-        return {
-          selectedSheet: targetSheetName,
-          scheduleSheets: scheduleSheets.length > 0 ? scheduleSheets : workbook.SheetNames,
-          weeks: parsedRaw.weeks
-        };
-      }
-
-      throw new Error("No valid weekly shift tables found in schedule.xlsx.");
-    }
-
-    function parseCleanTeamTabs(rows, sheetName, idx) {
-      const results = [];
-      for (let r = 0; r < rows.length; r++) {
-        const row = rows[r];
-        if (
-          String(row[0] || "").trim().toLowerCase() === "date" &&
-          String(row[1] || "").trim().toLowerCase() === "day"
-        ) {
-          const rawNames = [];
-          const colIndices = [];
-          row.forEach((cell, cIdx) => {
-            const txt = String(cell || "").trim();
-            if (cIdx >= 2 && txt && !/total|contract|note/i.test(txt)) {
-              rawNames.push(txt);
-              colIndices.push(cIdx);
-            }
-          });
-
-          const safeNames = sanitizeEmployeeNames(rawNames);
-          const days = [];
-
-          for (let dr = r + 1; dr < rows.length; dr++) {
-            const dRow = rows[dr];
-            const dateVal = formatExcelDate(dRow[0]);
-            const dayVal = String(dRow[1] || "").trim();
-            const tagVal = cleanDayTag(dRow[colIndices[colIndices.length - 1] + 1]);
-
-            if (!dateVal || /week total/i.test(dateVal) || /date/i.test(dateVal)) break;
-
-            const shifts = {};
-            safeNames.forEach((empName, i) => {
-              const parsed = parseCompactShiftCell(dRow[colIndices[i]]);
-              if (parsed) shifts[empName] = parsed;
-            });
-
-            days.push({
-              date: dateVal,
-              dayName: dayVal || dateVal,
-              shortDay: (dayVal || dateVal).slice(0, 3),
-              tag: tagVal,
-              shifts
-            });
-          }
-
-          if (days.length > 0) {
-            const weekNum = results.length + idx + 1;
-            results.push({
-              id: `w${idx + 1}_${results.length + 1}`,
-              tabName: `${days[0].date.slice(0, 5)} - ${days[days.length - 1].date.slice(0, 5)}`,
-              label: formatIsoWeekLabel(days, weekNum),
-              employees: safeNames,
-              days
-            });
-          }
-        }
-      }
-      return results;
-    }
-
-    function parseManagerSingleSheet(rows) {
-      const weeks = [];
-
-      for (let r = 0; r < rows.length; r++) {
-        const row = rows[r];
-        if (String(row[0] || "").trim().toUpperCase() === "NAME") {
-          const tagRow = r > 0 ? rows[r - 1] : [];
-
-          const daySpecs = [];
-          for (let c = 2; c <= 20; c += 3) {
-            const dayName = String(row[c] || "").trim();
-            const dateStr = formatExcelDate(row[c + 2]);
-            const rawTag = [tagRow[c], tagRow[c + 1], tagRow[c + 2]]
-              .map(v => cleanDayTag(v))
-              .find(Boolean) || "";
-
-            if (dayName) {
-              daySpecs.push({
-                colStart: c,
-                dayName,
-                shortDay: dayName.slice(0, 3),
-                date: dateStr || `Day ${daySpecs.length + 1}`,
-                tag: rawTag
-              });
-            }
-          }
-
-          let empStartRow = r + 1;
-          if (
-            empStartRow < rows.length &&
-            String(rows[empStartRow][2] || "").trim().toLowerCase() === "start"
-          ) {
-            empStartRow++;
-          }
-
-          const rawBlockNames = [];
-          const empRows = [];
-
-          for (let er = empStartRow; er < rows.length; er++) {
-            const eRow = rows[er];
-            const firstCell = String(eRow[0] || "").trim();
-            if (!firstCell || /^(total|name|officeday|delivery|umbau|feinschliff|late night)/i.test(firstCell)) {
-              break;
-            }
-            rawBlockNames.push(firstCell);
-            empRows.push(eRow);
-          }
-
-          const safeBlockNames = sanitizeEmployeeNames(rawBlockNames);
-
-          const days = daySpecs.map(d => {
-            const shifts = {};
-            empRows.forEach((eRow, idx) => {
-              const empName = safeBlockNames[idx];
-              const rawStart = eRow[d.colStart];
-              const rawFinish = eRow[d.colStart + 1];
-              const rawHours = eRow[d.colStart + 2];
-
-              const startStr = formatExcelTime(rawStart);
-              const finishStr = formatExcelTime(rawFinish);
-              let hoursStr = formatExcelTime(rawHours);
-
-              if (startStr && !startStr.includes(":") && /[a-zA-Z]/.test(startStr)) {
-                shifts[empName] = {
-                  start: "",
-                  end: "",
-                  hours: hoursStr,
-                  note: startStr
-                };
-              } else if (startStr && finishStr && startStr.includes(":") && finishStr.includes(":")) {
-                if (!hoursStr) {
-                  hoursStr = computeShiftHoursWithManagerBreakRule(startStr, finishStr);
-                }
-                shifts[empName] = {
-                  start: startStr,
-                  end: finishStr,
-                  hours: hoursStr
-                };
-              }
-            });
-
-            return {
-              date: d.date,
-              dayName: d.dayName,
-              shortDay: d.shortDay,
-              tag: cleanDayTag(d.tag),
-              shifts
-            };
-          });
-
-          if (days.length > 0 && empRows.length > 0) {
-            const startShort = days[0].date.slice(0, 5);
-            const endShort = days[days.length - 1].date.slice(0, 5);
-            const weekNum = weeks.length + 1;
-            weeks.push({
-              id: `w${weekNum}`,
-              tabName: `${startShort} - ${endShort}`,
-              label: formatIsoWeekLabel(days, weekNum),
-              employees: safeBlockNames,
-              days
-            });
-          }
-        }
-      }
-
-      return { weeks };
+      return list;
     }
 
     /*************************************************************************
-     * 5. PDF EXPORT ENGINE (SINGLE WEEK & WEEK RANGE ONLY)
+     * 5. ADD NEW WEEK & ADD NEW EMPLOYEE WORKFLOWS
+     *************************************************************************/
+    function openAddWeekModal() {
+      if (!state.editMode) {
+        state.pendingActionAfterUnlock = "addWeek";
+        openSettingsModal(true);
+        showToast("Enter passcode to add a new week", "🔒");
+        return;
+      }
+
+      const nextMon = getSuggestedNextMonday();
+      const dateInput = document.getElementById("newWeekMondayInput");
+      const errMsg = document.getElementById("addWeekValidationMsg");
+      const copyCheck = document.getElementById("copyPrevWeekShiftsCheck");
+
+      errMsg.classList.add("hidden");
+      copyCheck.checked = false;
+      dateInput.value = formatDateISO(nextMon);
+      updateNewWeekPreviewText();
+
+      const modal = document.getElementById("addWeekModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function updateNewWeekPreviewText() {
+      const val = document.getElementById("newWeekMondayInput").value;
+      const previewEl = document.getElementById("newWeekPreviewLabel");
+      if (!val) {
+        previewEl.textContent = "";
+        return;
+      }
+      const [y, m, d] = val.split("-").map(Number);
+      const picked = new Date(y, m - 1, d);
+      const meta = buildWeekMetadataFromMonday(picked);
+      previewEl.textContent = `Creates: ${meta.label} (Mon–Sun)`;
+    }
+
+    function closeAddWeekModal() {
+      const modal = document.getElementById("addWeekModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function createAndSwitchToNewWeek() {
+      const val = document.getElementById("newWeekMondayInput").value;
+      const errMsg = document.getElementById("addWeekValidationMsg");
+      const copyPrevShifts = document.getElementById("copyPrevWeekShiftsCheck").checked;
+
+      if (!val) {
+        errMsg.textContent = "Please choose a valid start date.";
+        errMsg.classList.remove("hidden");
+        return;
+      }
+
+      const [y, m, d] = val.split("-").map(Number);
+      const picked = new Date(y, m - 1, d);
+      const meta = buildWeekMetadataFromMonday(picked);
+
+      // Prevent duplicate week label
+      const duplicate = state.scheduleData.weeks.some(w => w.label === meta.label);
+      if (duplicate) {
+        errMsg.textContent = `${meta.label} already exists in the schedule.`;
+        errMsg.classList.remove("hidden");
+        return;
+      }
+
+      // Collect complete master roster + any employees in existing weeks
+      const allRosterSet = new Set(state.scheduleData.masterEmployees || DEFAULT_ROSTER);
+      state.scheduleData.weeks.forEach(w => (w.employees || []).forEach(emp => allRosterSet.add(emp)));
+      const fullEmployees = Array.from(allRosterSet);
+
+      const dayNames = [
+        { full: "Monday", short: "Mon" },
+        { full: "Tuesday", short: "Tue" },
+        { full: "Wednesday", short: "Wed" },
+        { full: "Thursday", short: "Thu" },
+        { full: "Friday", short: "Fri" },
+        { full: "Saturday", short: "Sat" },
+        { full: "Sunday", short: "Sun" }
+      ];
+
+      const templateWeek = copyPrevShifts && state.scheduleData.weeks.length > 0
+        ? state.scheduleData.weeks[state.scheduleData.weeks.length - 1]
+        : null;
+
+      const newDays = dayNames.map((dn, idx) => {
+        const curDate = new Date(meta.monday.getFullYear(), meta.monday.getMonth(), meta.monday.getDate() + idx);
+        const copiedShifts = {};
+        if (templateWeek && templateWeek.days[idx] && templateWeek.days[idx].shifts) {
+          Object.entries(templateWeek.days[idx].shifts).forEach(([emp, sh]) => {
+            if (sh && !sh.note) {
+              copiedShifts[emp] = { ...sh };
+            }
+          });
+        }
+        return {
+          date: formatDateDDMMYY(curDate),
+          dayName: dn.full,
+          shortDay: dn.short,
+          tag: "",
+          shifts: copiedShifts
+        };
+      });
+
+      const newWeekObj = {
+        id: `cw${meta.cw}_${meta.monday.getFullYear()}_${Date.now()}`,
+        tabName: meta.tabName,
+        label: meta.label,
+        employees: fullEmployees,
+        days: newDays
+      };
+
+      state.scheduleData.weeks.push(newWeekObj);
+      // Sort weeks chronologically by first day's date
+      state.scheduleData.weeks.sort((a, b) => {
+        const da = parseGermanShortDate(a.days[0]?.date);
+        const db = parseGermanShortDate(b.days[0]?.date);
+        if (!da || !db) return 0;
+        return da - db;
+      });
+
+      const createdIdx = state.scheduleData.weeks.findIndex(w => w.id === newWeekObj.id);
+      state.selectedWeekIndex = createdIdx >= 0 ? createdIdx : state.scheduleData.weeks.length - 1;
+      state.editCount++;
+
+      closeAddWeekModal();
+      renderAll();
+      showToast(`Added ${meta.label}`, "📅");
+    }
+
+    function openAddEmployeeModal() {
+      const nameInput = document.getElementById("newEmployeeNameInput");
+      const errMsg = document.getElementById("addEmpValidationMsg");
+      const allWeeksCheck = document.getElementById("addEmpAllWeeksCheck");
+
+      nameInput.value = "";
+      errMsg.classList.add("hidden");
+      errMsg.textContent = "";
+      allWeeksCheck.checked = true;
+
+      const modal = document.getElementById("addEmployeeModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => nameInput.focus(), 60);
+    }
+
+    function closeAddEmployeeModal() {
+      const modal = document.getElementById("addEmployeeModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmAddEmployee() {
+      const nameInput = document.getElementById("newEmployeeNameInput");
+      const errMsg = document.getElementById("addEmpValidationMsg");
+      const includeCurrentAndFuture = document.getElementById("addEmpAllWeeksCheck").checked;
+
+      const rawName = String(nameInput.value || "").trim().replace(/\s+/g, " ");
+      if (!rawName) {
+        errMsg.textContent = "Please enter the employee's name.";
+        errMsg.classList.remove("hidden");
+        return;
+      }
+
+      // Format nicely (capitalize first letter if all lowercase)
+      const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+      const currentWeek = state.scheduleData.weeks[state.selectedWeekIndex];
+      const masterList = state.scheduleData.masterEmployees || [];
+
+      const existsInCurrent = currentWeek && currentWeek.employees.some(e => e.toLowerCase() === formattedName.toLowerCase());
+      const existsInMaster = masterList.some(e => e.toLowerCase() === formattedName.toLowerCase());
+
+      if (existsInCurrent && existsInMaster) {
+        errMsg.textContent = `"${formattedName}" is already in the team roster.`;
+        errMsg.classList.remove("hidden");
+        return;
+      }
+
+      // Always add to masterEmployees so all future created weeks automatically include them
+      if (!existsInMaster) {
+        state.scheduleData.masterEmployees.push(formattedName);
+      }
+
+      // Add to current week and all subsequent weeks (or just current week if unchecked)
+      state.scheduleData.weeks.forEach((week, idx) => {
+        const shouldAddToWeek = includeCurrentAndFuture
+          ? idx >= state.selectedWeekIndex
+          : idx === state.selectedWeekIndex;
+
+        if (shouldAddToWeek && !week.employees.some(e => e.toLowerCase() === formattedName.toLowerCase())) {
+          week.employees.push(formattedName);
+        }
+      });
+
+      state.editCount++;
+      closeAddEmployeeModal();
+      renderAll();
+      showToast(`Added ${formattedName} to team roster`, "👤");
+    }
+
+    /*************************************************************************
+     * 6. LIVE SHIFT EDITOR MODAL LOGIC
+     *************************************************************************/
+    function openEditShiftModal(dayIndex = 0, empName = "") {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      if (!week) return;
+
+      const daySelect = document.getElementById("editDaySelect");
+      const empSelect = document.getElementById("editEmpSelect");
+      const validationMsg = document.getElementById("editValidationMsg");
+      validationMsg.classList.add("hidden");
+      validationMsg.textContent = "";
+
+      daySelect.innerHTML = week.days
+        .map((d, idx) => `<option value="${idx}" ${idx === Number(dayIndex) ? "selected" : ""}>${d.shortDay} • ${d.date.slice(0, 5)}</option>`)
+        .join("");
+
+      const sortedEmps = [...week.employees].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      const targetEmp = empName && week.employees.includes(empName) ? empName : (state.myName || sortedEmps[0] || "");
+
+      empSelect.innerHTML = sortedEmps
+        .map(e => `<option value="${e}" ${e === targetEmp ? "selected" : ""}>${e}</option>`)
+        .join("");
+
+      populateEditFieldsFromCurrentSelection();
+
+      const modal = document.getElementById("editShiftModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function populateEditFieldsFromCurrentSelection() {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      const dayIdx = Number(document.getElementById("editDaySelect").value);
+      const empName = document.getElementById("editEmpSelect").value;
+      const day = week.days[dayIdx];
+      const existing = day ? day.shifts[empName] : null;
+
+      const startInput = document.getElementById("editStartInput");
+      const endInput = document.getElementById("editEndInput");
+      const noteInput = document.getElementById("editNoteInput");
+      const hoursInput = document.getElementById("editHoursInput");
+      const subtitle = document.getElementById("editModalSubtitle");
+
+      subtitle.textContent = `${week.label} • ${day.dayName} (${day.date})`;
+
+      if (existing) {
+        startInput.value = existing.start || "";
+        endInput.value = existing.end || "";
+        noteInput.value = existing.note || "";
+        hoursInput.value = existing.hours || computeShiftHoursWithManagerBreakRule(existing.start, existing.end);
+      } else {
+        startInput.value = "09:00";
+        endInput.value = "15:00";
+        noteInput.value = "";
+        hoursInput.value = computeShiftHoursWithManagerBreakRule("09:00", "15:00");
+      }
+    }
+
+    function autoRecalculateEditHours() {
+      const startVal = document.getElementById("editStartInput").value;
+      const endVal = document.getElementById("editEndInput").value;
+      const noteVal = document.getElementById("editNoteInput").value.trim();
+      const hoursInput = document.getElementById("editHoursInput");
+
+      if (noteVal && !startVal && !endVal) {
+        return;
+      }
+      if (startVal && endVal) {
+        const computed = computeShiftHoursWithManagerBreakRule(startVal, endVal);
+        if (computed) hoursInput.value = computed;
+      }
+    }
+
+    function closeEditShiftModal() {
+      const modal = document.getElementById("editShiftModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveEditedShift() {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      const dayIdx = Number(document.getElementById("editDaySelect").value);
+      const empName = document.getElementById("editEmpSelect").value;
+      const startVal = document.getElementById("editStartInput").value;
+      const endVal = document.getElementById("editEndInput").value;
+      const noteVal = document.getElementById("editNoteInput").value.trim();
+      let hoursVal = document.getElementById("editHoursInput").value.trim();
+      const validationMsg = document.getElementById("editValidationMsg");
+
+      const day = week.days[dayIdx];
+      if (!day || !empName) return;
+
+      if (noteVal && (!startVal || !endVal)) {
+        day.shifts[empName] = {
+          start: "",
+          end: "",
+          hours: hoursVal,
+          note: noteVal
+        };
+      } else {
+        const sMins = timeToMinutes(startVal);
+        const eMins = timeToMinutes(endVal);
+        if (sMins === null || eMins === null || eMins <= sMins) {
+          validationMsg.textContent = "End time must be later than start time (or enter a note like Urlaub).";
+          validationMsg.classList.remove("hidden");
+          return;
+        }
+        if (!hoursVal) {
+          hoursVal = computeShiftHoursWithManagerBreakRule(startVal, endVal);
+        }
+        day.shifts[empName] = {
+          start: startVal,
+          end: endVal,
+          hours: hoursVal,
+          ...(noteVal ? { note: noteVal } : {})
+        };
+      }
+
+      state.editCount++;
+      closeEditShiftModal();
+      renderAll();
+      showToast(`Updated ${empName} on ${day.shortDay}`);
+    }
+
+    function clearSelectedShift() {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      const dayIdx = Number(document.getElementById("editDaySelect").value);
+      const empName = document.getElementById("editEmpSelect").value;
+      const day = week.days[dayIdx];
+      if (!day || !empName) return;
+
+      delete day.shifts[empName];
+      state.editCount++;
+      closeEditShiftModal();
+      renderAll();
+      showToast(`Cleared ${empName}'s shift on ${day.shortDay}`, "🗑️");
+    }
+
+    /*************************************************************************
+     * 7. PDF EXPORT ENGINE
      *************************************************************************/
     function openPdfExportModal() {
-      if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
-
       const fromSelect = document.getElementById("pdfFromSelect");
       const toSelect = document.getElementById("pdfToSelect");
 
@@ -1444,9 +2170,7 @@
       if (hasSelection) {
         filterWrap.classList.remove("hidden");
         filterCheck.checked = state.onlySelected;
-        filterLabel.textContent = (state.myName && state.friendName)
-          ? "Only Me & Friend"
-          : "Only Me";
+        filterLabel.textContent = (state.myName && state.friendName) ? "Only Me & Friend" : "Only Me";
       } else {
         filterWrap.classList.add("hidden");
         filterCheck.checked = false;
@@ -1459,16 +2183,13 @@
 
     function setExportScope(scope) {
       state.exportScope = scope === "range" ? "range" : "singleWeek";
-
       const btnSingle = document.getElementById("scopeBtnSingleWeek");
       const btnRange = document.getElementById("scopeBtnRange");
-
       const activeCls = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
       const inactiveCls = "border-transparent text-slate-700 dark:text-slate-200";
 
       btnSingle.className = `text-xs py-2.5 rounded-xl glass-subcontrol font-semibold transition ${state.exportScope === "singleWeek" ? activeCls : inactiveCls}`;
       btnRange.className = `text-xs py-2.5 rounded-xl glass-subcontrol font-semibold transition ${state.exportScope === "range" ? activeCls : inactiveCls}`;
-
       document.getElementById("scopeSingleWeekContent").classList.toggle("hidden", state.exportScope !== "singleWeek");
       document.getElementById("scopeRangeContent").classList.toggle("hidden", state.exportScope !== "range");
     }
@@ -1477,7 +2198,6 @@
       state.exportLayout = layout === "cards" ? "cards" : "calendar";
       const cardsBtn = document.getElementById("exportLayoutCardsBtn");
       const calBtn = document.getElementById("exportLayoutCalendarBtn");
-
       const activeStyle = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
       const inactiveStyle = "border-transparent text-slate-800 dark:text-slate-100";
 
@@ -1492,7 +2212,6 @@
     }
 
     function executePdfExport() {
-      if (!state.scheduleData || !state.scheduleData.weeks.length) return;
       const { weeks } = state.scheduleData;
       const applyFilter = document.getElementById("pdfApplyFilterCheck").checked;
 
@@ -1500,9 +2219,7 @@
       if (state.exportScope === "range") {
         const fromIdx = Number(document.getElementById("pdfFromSelect").value);
         const toIdx = Number(document.getElementById("pdfToSelect").value);
-        const startIdx = Math.min(fromIdx, toIdx);
-        const endIdx = Math.max(fromIdx, toIdx);
-        selectedWeeks = weeks.slice(startIdx, endIdx + 1);
+        selectedWeeks = weeks.slice(Math.min(fromIdx, toIdx), Math.max(fromIdx, toIdx) + 1);
       } else {
         selectedWeeks = [weeks[state.selectedWeekIndex] || weeks[0]];
       }
@@ -1514,16 +2231,13 @@
           ? weekEmployees.filter(e => e === state.myName || e === state.friendName)
           : weekEmployees;
 
-        if (state.exportLayout === "cards") {
-          return generatePrintCards(week, exportEmployees);
-        }
-        return generatePrintTable(week, exportEmployees);
+        return state.exportLayout === "cards"
+          ? generatePrintCards(week, exportEmployees)
+          : generatePrintTable(week, exportEmployees);
       }).join("");
 
       closePdfExportModal();
-      setTimeout(() => {
-        window.print();
-      }, 150);
+      setTimeout(() => window.print(), 150);
     }
 
     function generatePrintTable(week, exportEmployees) {
@@ -1597,19 +2311,9 @@
 
     function generatePrintCards(week, exportEmployees) {
       const cardsHtml = week.days.map(day => {
-        const myShift = state.myName ? day.shifts[state.myName] : null;
-        const friendShift = state.friendName ? day.shifts[state.friendName] : null;
-        const isComparingPair = Boolean(state.myName && state.friendName && state.myName !== state.friendName);
-        const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
-
         const visibleShifts = exportEmployees
           .filter(emp => Boolean(day.shifts[emp]))
           .map(emp => ({ emp, shift: day.shifts[emp] }));
-
-        visibleShifts.sort((a, b) => {
-          const rank = n => (n === state.myName ? 0 : n === state.friendName ? 1 : 2);
-          return rank(a.emp) - rank(b.emp);
-        });
 
         const rows = visibleShifts.map(({ emp, shift }) => {
           const isMe = emp === state.myName;
@@ -1619,11 +2323,9 @@
           return `<div class="print-card-row ${cls}"><span>${emp}</span><span>${timeStr}</span></div>`;
         }).join("");
 
-        const badge = overlap ? `🤝 ${overlap.start}–${overlap.end}` : (myShift ? "Your Shift" : "");
-
         return `
           <div class="print-card-item">
-            <h3>${day.dayName} (${day.date}) ${badge ? `• ${badge}` : ""}</h3>
+            <h3>${day.dayName} (${day.date})</h3>
             ${rows || '<div style="font-size:9px;font-style:italic;">No shifts</div>'}
           </div>
         `;
@@ -1635,15 +2337,13 @@
             <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath and Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
-          <div class="print-card-list">
-            ${cardsHtml}
-          </div>
+          <div class="print-card-list">${cardsHtml}</div>
         </div>
       `;
     }
 
     /*************************************************************************
-     * 6. UI RENDERING (DISTINCT COLORS: EMERALD = ME, SKY BLUE = FRIEND, AMBER = SHARED, VIOLET = BOTH OFF)
+     * 8. UI RENDERING
      *************************************************************************/
     function populateControls() {
       const weekDropdown = document.getElementById("weekDropdown");
@@ -1653,35 +2353,72 @@
       const friendSelect = document.getElementById("friendNameSelect");
       const addFriendBtn = document.getElementById("addFriendBtn");
       const friendSelectContainer = document.getElementById("friendSelectContainer");
-      const exportPdfBtn = document.getElementById("openPdfModalBtn");
 
-      document.getElementById("dataSourceText").textContent = state.sourceLabel;
+      const editingOnBadge = document.getElementById("editingOnBadge");
+      const touchEditToggleLabel = document.getElementById("touchEditToggleLabel");
+      const commitChangesBtn = document.getElementById("commitChangesBtn");
+      const commitBtnLabel = document.getElementById("commitBtnLabel");
+      const resetBtn = document.getElementById("resetDummyDataBtn");
+      const addNewWeekBtn = document.getElementById("addNewWeekBtn");
+      const editBanner = document.getElementById("editModeBanner");
+      const editModeBannerHint = document.getElementById("editModeBannerHint");
 
-      if (!state.scheduleData || !state.scheduleData.weeks.length) {
-        weekDropdown.disabled = true;
-        prevBtn.disabled = true;
-        nextBtn.disabled = true;
-        mySelect.disabled = true;
-        addFriendBtn.disabled = true;
-        exportPdfBtn.disabled = true;
-        return;
+      const sourceBadge = document.getElementById("dataSourceBadge");
+      const sourceDot = document.getElementById("dataSourceDot");
+      const sourceText = document.getElementById("dataSourceText");
+
+      if (state.editMode) {
+        editingOnBadge.classList.remove("hidden");
+        editingOnBadge.setAttribute("aria-pressed", String(state.touchEditEnabled));
+        if (state.touchEditEnabled) {
+          editingOnBadge.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white border border-amber-300 shadow-md transition select-none cursor-pointer";
+          touchEditToggleLabel.textContent = "Editing ON";
+          editModeBannerHint.textContent = "Tap any shift row or calendar cell to edit. Saved in browser storage (not written back to schedule.xls).";
+        } else {
+          editingOnBadge.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 hover:bg-slate-800 text-amber-200 border border-amber-400/50 shadow-md transition select-none cursor-pointer";
+          touchEditToggleLabel.textContent = "Touches OFF";
+          editModeBannerHint.textContent = "Shift tap/click editing is paused to prevent accidental touches. Toggle Editing ON anytime.";
+        }
+
+        commitChangesBtn.classList.remove("hidden");
+        if (state.editCount > 0) {
+          commitBtnLabel.textContent = "Commit Changes";
+          commitChangesBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-300/60 shadow-md transition";
+        } else {
+          commitBtnLabel.textContent = "Exit";
+          commitChangesBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold glass-subcontrol text-slate-900 dark:text-white border border-white/60 transition";
+        }
+
+        resetBtn.classList.remove("hidden");
+        addNewWeekBtn.classList.remove("hidden");
+        addNewWeekBtn.classList.add("inline-flex");
+        editBanner.classList.remove("hidden");
+
+        sourceBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-amber text-amber-950 dark:text-amber-100";
+        sourceDot.className = "w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse";
+        sourceText.textContent = state.editCount > 0
+          ? `Uncommitted Changes (${state.editCount})`
+          : "Edit Mode Active";
+      } else {
+        editingOnBadge.classList.add("hidden");
+        commitChangesBtn.classList.add("hidden");
+        resetBtn.classList.add("hidden");
+        addNewWeekBtn.classList.add("hidden");
+        addNewWeekBtn.classList.remove("inline-flex");
+        editBanner.classList.add("hidden");
+
+        sourceBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-100";
+        sourceDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
+        sourceText.textContent = "Live Schedule • Saved Locally";
       }
 
       const { weeks } = state.scheduleData;
       if (state.selectedWeekIndex >= weeks.length) {
-        state.selectedWeekIndex = 0;
+        state.selectedWeekIndex = Math.max(0, weeks.length - 1);
       }
-
-      const activeWeek = weeks[state.selectedWeekIndex];
+      const activeWeek = weeks[state.selectedWeekIndex] || weeks[0];
       const weekEmployees = activeWeek.employees || [];
-      const dropdownEmployees = [...weekEmployees].sort((a, b) =>
-        a.localeCompare(b, undefined, { sensitivity: "base" })
-      );
-
-      weekDropdown.disabled = false;
-      mySelect.disabled = false;
-      addFriendBtn.disabled = false;
-      exportPdfBtn.disabled = false;
+      const dropdownEmployees = [...weekEmployees].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 
       weekDropdown.innerHTML = weeks
         .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
@@ -1689,14 +2426,6 @@
 
       prevBtn.disabled = state.selectedWeekIndex <= 0;
       nextBtn.disabled = state.selectedWeekIndex >= weeks.length - 1;
-
-      if (state.myName && !weekEmployees.includes(state.myName)) {
-        state.myName = "";
-      }
-      if (state.friendName && !weekEmployees.includes(state.friendName)) {
-        state.friendName = "";
-        state.compareOpen = false;
-      }
 
       mySelect.innerHTML =
         `<option value="">— All Team Members —</option>` +
@@ -1780,17 +2509,12 @@
             if (!sh.note) fCount++;
             fMins += getShiftMinutes(sh);
           }
-
           if (myName && myName !== friendName) {
             const mySh = d.shifts[myName];
-            const overlap = calculateOverlap(mySh, sh);
-            if (overlap) {
+            if (calculateOverlap(mySh, sh)) {
               sharedShiftDays.push(`${d.shortDay} ${d.date.slice(0, 5)}`);
             }
-
-            const myOff = !mySh || Boolean(mySh.note);
-            const friendOff = !sh || Boolean(sh.note);
-            if (myOff && friendOff) {
+            if ((!mySh || Boolean(mySh.note)) && (!sh || Boolean(sh.note))) {
               sharedDaysOff.push(`${d.shortDay} ${d.date.slice(0, 5)}`);
             }
           }
@@ -1809,7 +2533,6 @@
               <span>🤝 <strong>Shared Shifts:</strong> ${sharedShiftDays.length} day${sharedShiftDays.length === 1 ? "" : "s"}</span>
             </span>
           `);
-
           const offCount = sharedDaysOff.length;
           const dateSuffix = (offCount > 0 && offCount <= 2) ? ` (${sharedDaysOff.join(", ")})` : "";
           badges.push(`
@@ -1826,24 +2549,19 @@
     function renderCardsView(week) {
       const container = document.getElementById("scheduleContainer");
       const weekEmployees = week.employees || [];
-      const { myName, friendName, onlySelected, cardsSort } = state;
+      const { myName, friendName, onlySelected, cardsSort, editMode } = state;
 
       const visibleEmployees = (onlySelected && (myName || friendName))
         ? weekEmployees.filter(e => e === myName || e === friendName)
         : weekEmployees;
 
-      const cardsHtml = week.days.map(day => {
+      const cardsHtml = week.days.map((day, dayIdx) => {
         const myShift = myName ? day.shifts[myName] : null;
         const friendShift = friendName ? day.shifts[friendName] : null;
         const isComparingPair = Boolean(myName && friendName && myName !== friendName);
-
-        const overlap = isComparingPair
-          ? calculateOverlap(myShift, friendShift)
-          : null;
-
-        const isSharedDayOff = isComparingPair &&
-          (!myShift || Boolean(myShift.note)) &&
-          (!friendShift || Boolean(friendShift.note));
+        const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
+        const isSharedDayOff = isComparingPair && (!myShift || Boolean(myShift.note)) && (!friendShift || Boolean(friendShift.note));
+        const canTapEdit = state.editMode && state.touchEditEnabled;
 
         let totalStoreMins = 0;
         let totalWorkingCount = 0;
@@ -1854,14 +2572,11 @@
             totalStoreMins += getShiftMinutes(sh);
           }
         });
-        const totalStoreHrsFormatted = minutesToDuration(totalStoreMins);
 
         const activeShifts = visibleEmployees
           .filter(emp => Boolean(day.shifts[emp]))
           .map(emp => ({ emp, shift: day.shifts[emp] }));
 
-        // Fixed single-direction Cards sort:
-        // 'alpha' => A–Z | 'startTime' => earliest start first
         activeShifts.sort((a, b) => {
           if (cardsSort === "alpha") {
             return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" });
@@ -1877,7 +2592,6 @@
         });
 
         const cleanTag = cleanDayTag(day.tag);
-
         const cardAccentClass = overlap
           ? "card-accent-shared-shift"
           : isSharedDayOff
@@ -1889,46 +2603,34 @@
         return `
           <article class="liquid-glass ${cardAccentClass} rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
             <div>
-              <!-- Day Card Header -->
               <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-white/35 dark:border-white/15">
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
                     ${
                       overlap
-                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">
-                            🤝 ${overlap.start}–${overlap.end}
-                          </span>`
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">🤝 ${overlap.start}–${overlap.end}</span>`
                         : isSharedDayOff
-                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-violet text-purple-950 dark:text-purple-100">
-                            🏖️ Both off
-                          </span>`
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-violet text-purple-950 dark:text-purple-100">🏖️ Both off</span>`
                         : myShift
-                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">
-                            Your Shift
-                          </span>`
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">Your Shift</span>`
                         : ""
                     }
                   </div>
                   <div class="flex items-center gap-2 flex-wrap mt-0.5">
                     <p class="text-xs font-medium text-slate-700 dark:text-slate-300">${day.date}</p>
-                    ${
-                      cleanTag
-                        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span>`
-                        : ""
-                    }
+                    ${cleanTag ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span>` : ""}
                   </div>
                 </div>
 
                 <div class="text-right flex flex-col items-end gap-1">
                   <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${totalWorkingCount} working</span>
-                  <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 glass-subpill px-2 py-0.5 rounded-lg" title="Cumulative store hours across all working employees">
-                    Store: ${totalStoreHrsFormatted}h
+                  <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 glass-subpill px-2 py-0.5 rounded-lg">
+                    Store: ${minutesToDuration(totalStoreMins)}h
                   </span>
                 </div>
               </div>
 
-              <!-- Shift Items -->
               ${
                 activeShifts.length === 0
                   ? `<div class="py-7 text-center text-xs text-slate-600 dark:text-slate-300 italic">No shifts scheduled</div>`
@@ -1936,7 +2638,6 @@
                       ${activeShifts.map(({ emp, shift }) => {
                         const isMe = emp === myName;
                         const isFriend = emp === friendName;
-
                         let rowStyle = "glass-subcontrol text-slate-900 dark:text-slate-100";
                         let roleTag = "";
 
@@ -1953,18 +2654,21 @@
                           : `${formatDisplayTime(shift.start)} – ${formatDisplayTime(shift.end)}`;
 
                         return `
-                          <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${rowStyle}">
+                          <div
+                            data-edit-day="${dayIdx}"
+                            data-edit-emp="${emp}"
+                            class="flex items-center justify-between px-3 py-2 rounded-2xl ${rowStyle} ${canTapEdit ? "editable-row" : ""}"
+                          >
                             <div class="flex items-center">
                               <span class="text-sm font-semibold">${emp}</span>
                               ${roleTag}
                             </div>
-                            <div class="text-right">
-                              <span class="text-xs sm:text-sm font-mono font-bold tracking-tight">${timeLabel}</span>
-                              ${
-                                !shift.note && shift.hours
-                                  ? `<span class="ml-1 text-[11px] font-medium text-slate-600 dark:text-slate-300">(${shift.hours})</span>`
-                                  : ""
-                              }
+                            <div class="text-right flex items-center gap-1.5">
+                              <div>
+                                <span class="text-xs sm:text-sm font-mono font-bold tracking-tight">${timeLabel}</span>
+                                ${!shift.note && shift.hours ? `<span class="ml-1 text-[11px] font-medium text-slate-600 dark:text-slate-300">(${shift.hours})</span>` : ""}
+                              </div>
+                              ${canTapEdit ? `<span class="text-xs opacity-70" title="Edit shift">✎</span>` : ""}
                             </div>
                           </div>
                         `;
@@ -1972,19 +2676,32 @@
                     </div>`
               }
             </div>
+
+            ${
+              canTapEdit
+                ? `<button
+                    type="button"
+                    data-edit-day="${dayIdx}"
+                    data-edit-emp=""
+                    class="mt-3 w-full py-2 rounded-xl text-xs font-bold glass-subcontrol border-dashed text-amber-900 dark:text-amber-200 hover:bg-amber-500/15 transition"
+                  >
+                    + Assign / Edit Shift on ${day.shortDay}
+                  </button>`
+                : ""
+            }
           </article>
         `;
       }).join("");
 
       container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
+      bindShiftEditTriggers();
     }
 
     function renderCalendarView(week) {
       const container = document.getElementById("scheduleContainer");
       const weekEmployees = week.employees || [];
-      const { myName, friendName, onlySelected, transposeCalendar } = state;
-
-      const filteredEmployees = (onlySelected && (myName || friendName))
+      const { myName, friendName, onlySelected, transposeCalendar, editMode, touchEditEnabled } = state;
+      const canTapEdit = editMode && touchEditEnabled;
         ? weekEmployees.filter(e => e === myName || e === friendName)
         : weekEmployees;
 
@@ -2031,15 +2748,13 @@
             ? "bg-sky-100/95 dark:bg-sky-950/90 text-sky-950 dark:text-sky-100 border-l-4 border-l-sky-500"
             : "sticky-cell-surface text-slate-900 dark:text-white";
 
-          const cells = week.days.map(day => {
+          const cells = week.days.map((day, dayIdx) => {
             const shift = day.shifts[emp];
             const myShift = myName ? day.shifts[myName] : null;
             const friendShift = friendName ? day.shifts[friendName] : null;
             const isComparingPair = Boolean(myName && friendName && myName !== friendName);
             const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
-            const isSharedDayOff = isComparingPair &&
-              (!myShift || Boolean(myShift.note)) &&
-              (!friendShift || Boolean(friendShift.note));
+            const isSharedDayOff = isComparingPair && (!myShift || Boolean(myShift.note)) && (!friendShift || Boolean(friendShift.note));
 
             let tdStyle = overlap
               ? "bg-amber-400/22 dark:bg-amber-400/18 text-slate-900 dark:text-slate-100"
@@ -2067,7 +2782,11 @@
             }
 
             return `
-              <td class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle}">
+              <td
+                data-edit-day="${dayIdx}"
+                data-edit-emp="${emp}"
+                class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle} ${canTapEdit ? "editable-cell" : ""}"
+              >
                 ${content}
               </td>
             `;
@@ -2094,9 +2813,7 @@
               <table class="w-full border-collapse text-left">
                 <thead>
                   <tr>
-                    <th class="sticky-corner sticky-cell-surface px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
-                      Team Member
-                    </th>
+                    <th class="sticky-corner sticky-cell-surface px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">Team Member</th>
                     ${dayHeaderCells}
                     <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b whitespace-nowrap">
                       <div>WEEK TOTAL</div>
@@ -2104,13 +2821,12 @@
                     </th>
                   </tr>
                 </thead>
-                <tbody>
-                  ${personRows}
-                </tbody>
+                <tbody>${personRows}</tbody>
               </table>
             </div>
           </div>
         `;
+        bindShiftEditTriggers();
         return;
       }
 
@@ -2132,18 +2848,12 @@
         `;
       }).join("");
 
-      const bodyRows = week.days.map(day => {
+      const bodyRows = week.days.map((day, dayIdx) => {
         const myShift = myName ? day.shifts[myName] : null;
         const friendShift = friendName ? day.shifts[friendName] : null;
         const isComparingPair = Boolean(myName && friendName && myName !== friendName);
-
-        const overlap = isComparingPair
-          ? calculateOverlap(myShift, friendShift)
-          : null;
-
-        const isSharedDayOff = isComparingPair &&
-          (!myShift || Boolean(myShift.note)) &&
-          (!friendShift || Boolean(friendShift.note));
+        const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
+        const isSharedDayOff = isComparingPair && (!myShift || Boolean(myShift.note)) && (!friendShift || Boolean(friendShift.note));
 
         let dayStoreMins = 0;
         weekEmployees.forEach(emp => {
@@ -2183,7 +2893,11 @@
           }
 
           return `
-            <td class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle}">
+            <td
+              data-edit-day="${dayIdx}"
+              data-edit-emp="${emp}"
+              class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle} ${canTapEdit ? "editable-cell" : ""}"
+            >
               ${content}
             </td>
           `;
@@ -2202,18 +2916,8 @@
                 <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
                 <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</span>
               </div>
-              ${
-                cleanTag
-                  ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span></div>`
-                  : ""
-              }
-              ${
-                overlap
-                  ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>`
-                  : isSharedDayOff
-                  ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>`
-                  : ""
-              }
+              ${cleanTag ? `<div class="mt-0.5"><span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase glass-subpill text-slate-700 dark:text-slate-200">${cleanTag}</span></div>` : ""}
+              ${overlap ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>` : isSharedDayOff ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>` : ""}
             </td>
             ${cells}
           </tr>
@@ -2229,11 +2933,7 @@
           ? "bg-sky-100/95 dark:bg-sky-950/90 text-sky-950 dark:text-sky-100 border-x-2 border-b-2 border-sky-500/80"
           : "sticky-cell-surface text-slate-900 dark:text-white";
 
-        return `
-          <td class="px-3 py-2.5 text-center text-xs font-bold font-mono border-r border-white/35 dark:border-white/15 ${totalStyle}">
-            ${weekTotals[emp]}
-          </td>
-        `;
+        return `<td class="px-3 py-2.5 text-center text-xs font-bold font-mono border-r border-white/35 dark:border-white/15 ${totalStyle}">${weekTotals[emp]}</td>`;
       }).join("");
 
       container.innerHTML = `
@@ -2242,15 +2942,11 @@
             <table class="w-full border-collapse text-left">
               <thead>
                 <tr>
-                  <th class="sticky-corner sticky-cell-surface px-2.5 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
-                    Date / Store Hrs
-                  </th>
+                  <th class="sticky-corner sticky-cell-surface px-2.5 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">Date / Store Hrs</th>
                   ${headerCells}
                 </tr>
               </thead>
-              <tbody>
-                ${bodyRows}
-              </tbody>
+              <tbody>${bodyRows}</tbody>
               <tfoot>
                 <tr>
                   <td class="sticky-col sticky-cell-surface px-3 py-2.5 text-xs font-bold uppercase text-slate-900 dark:text-white border-r border-white/35 dark:border-white/15">
@@ -2263,38 +2959,23 @@
           </div>
         </div>
       `;
+      bindShiftEditTriggers();
+    }
+
+    function bindShiftEditTriggers() {
+      if (!state.editMode || !state.touchEditEnabled) return;
+      document.querySelectorAll("[data-edit-day]").forEach(el => {
+        el.addEventListener("click", e => {
+          e.stopPropagation();
+          const dIdx = Number(el.getAttribute("data-edit-day"));
+          const emp = el.getAttribute("data-edit-emp") || "";
+          openEditShiftModal(dIdx, emp);
+        });
+      });
     }
 
     function renderAll() {
       populateControls();
-      const container = document.getElementById("scheduleContainer");
-
-      if (!state.scheduleData || !state.scheduleData.weeks.length) {
-        if (state.loadError) {
-          const badge = document.getElementById("dataSourceBadge");
-          const dot = document.getElementById("dataSourceDot");
-          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-900 dark:text-rose-200 border border-rose-400/50";
-          dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500";
-          document.getElementById("dataSourceText").textContent = "schedule.xlsx unavailable";
-
-          container.innerHTML = `
-            <div class="liquid-glass rounded-3xl p-8 text-center max-w-lg mx-auto">
-              <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-700 dark:text-rose-300 mb-3">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-              </div>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Could not load schedule.xlsx</h2>
-              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5">${state.loadError}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Ensure <code class="font-mono glass-subpill px-1.5 py-0.5 rounded">schedule.xlsx</code> is placed in the same directory as <code class="font-mono glass-subpill px-1.5 py-0.5 rounded">index.html</code>.</p>
-            </div>
-          `;
-        }
-        return;
-      }
-
       const week = state.scheduleData.weeks[state.selectedWeekIndex] || state.scheduleData.weeks[0];
       renderSummaryBanner(week);
       if (state.viewMode === "cards") {
@@ -2305,18 +2986,127 @@
     }
 
     /*************************************************************************
-     * 7. EVENT LISTENERS & LIVE SCHEDULE AUTO-LOADER
+     * 9. INITIALIZATION & EVENT BINDINGS
      *************************************************************************/
-    document.addEventListener("DOMContentLoaded", async () => {
+    document.addEventListener("DOMContentLoaded", () => {
       applyTheme(state.theme);
       syncSettingsModalLabels();
 
-      // Settings Modal Event Listeners
-      document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+      // Quick Action Buttons in Edit Mode Banner
+      document.getElementById("quickAddShiftBtn").addEventListener("click", () => {
+        openEditShiftModal(0, state.myName || "");
+      });
+
+      document.getElementById("addEmployeeBtn").addEventListener("click", openAddEmployeeModal);
+
+      // Add New Week Button right beside the right arrow
+      document.getElementById("addNewWeekBtn").addEventListener("click", openAddWeekModal);
+
+      // Touch-Guard Toggle ("Editing ON" / "Touches OFF") while in Edit Mode
+      document.getElementById("editingOnBadge").addEventListener("click", () => {
+        state.touchEditEnabled = !state.touchEditEnabled;
+        renderAll();
+        showToast(
+          state.touchEditEnabled ? "Shift tap editing ON" : "Shift tap editing OFF (accidental touches blocked)",
+          state.touchEditEnabled ? "✎" : "🛡️"
+        );
+      });
+
+      // Dynamic Exit vs. Commit Changes Button
+      document.getElementById("commitChangesBtn").addEventListener("click", () => {
+        if (state.editCount > 0) {
+          openCommitConfirmModal();
+        } else {
+          exitEditModeWithoutChanges();
+        }
+      });
+
+      document.getElementById("cancelCommitBtn").addEventListener("click", closeCommitConfirmModal);
+      document.getElementById("confirmCommitBtn").addEventListener("click", executeCommitChanges);
+      document.getElementById("commitConfirmModal").addEventListener("click", e => {
+        if (e.target === document.getElementById("commitConfirmModal")) closeCommitConfirmModal();
+      });
+
+      document.getElementById("resetDummyDataBtn").addEventListener("click", () => {
+        state.scheduleData = cloneData(state.committedSnapshot);
+        state.editCount = 0;
+        renderAll();
+        showToast("Reverted uncommitted edits to last committed state", "↺");
+      });
+
+      // Factory Reset inside Settings
+      document.getElementById("factoryResetBtn").addEventListener("click", () => {
+        const fresh = createDummyScheduleData();
+        state.committedSnapshot = cloneData(fresh);
+        state.scheduleData = cloneData(fresh);
+        persistCommittedSchedule(fresh);
+        state.editCount = 0;
+        state.selectedWeekIndex = 1;
+        closeSettingsModal();
+        renderAll();
+        showToast("Restored original factory dummy schedule", "↺");
+      });
+
+      // Add Employee Modal Bindings
+      document.getElementById("closeAddEmpModalBtn").addEventListener("click", closeAddEmployeeModal);
+      document.getElementById("cancelAddEmpBtn").addEventListener("click", closeAddEmployeeModal);
+      document.getElementById("confirmAddEmpBtn").addEventListener("click", confirmAddEmployee);
+      document.getElementById("newEmployeeNameInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          confirmAddEmployee();
+        }
+      });
+      document.getElementById("addEmployeeModal").addEventListener("click", e => {
+        if (e.target === document.getElementById("addEmployeeModal")) closeAddEmployeeModal();
+      });
+
+      // Add Week Modal Bindings
+      document.getElementById("closeAddWeekModalBtn").addEventListener("click", closeAddWeekModal);
+      document.getElementById("cancelAddWeekBtn").addEventListener("click", closeAddWeekModal);
+      document.getElementById("newWeekMondayInput").addEventListener("change", updateNewWeekPreviewText);
+      document.getElementById("confirmAddWeekBtn").addEventListener("click", createAndSwitchToNewWeek);
+      document.getElementById("addWeekModal").addEventListener("click", e => {
+        if (e.target === document.getElementById("addWeekModal")) closeAddWeekModal();
+      });
+
+      // Edit Shift Modal Bindings
+      document.getElementById("closeEditModalBtn").addEventListener("click", closeEditShiftModal);
+      document.getElementById("cancelEditBtn").addEventListener("click", closeEditShiftModal);
+      document.getElementById("editShiftModal").addEventListener("click", e => {
+        if (e.target === document.getElementById("editShiftModal")) closeEditShiftModal();
+      });
+      document.getElementById("editDaySelect").addEventListener("change", populateEditFieldsFromCurrentSelection);
+      document.getElementById("editEmpSelect").addEventListener("change", populateEditFieldsFromCurrentSelection);
+      document.getElementById("editStartInput").addEventListener("change", autoRecalculateEditHours);
+      document.getElementById("editEndInput").addEventListener("change", autoRecalculateEditHours);
+      document.getElementById("saveShiftBtn").addEventListener("click", saveEditedShift);
+      document.getElementById("clearShiftBtn").addEventListener("click", clearSelectedShift);
+
+      // Settings Modal & Passcode Unlock Bindings
+      document.getElementById("openSettingsBtn").addEventListener("click", () => openSettingsModal(false));
       document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
       document.getElementById("doneSettingsBtn").addEventListener("click", closeSettingsModal);
       document.getElementById("settingsModal").addEventListener("click", e => {
         if (e.target === document.getElementById("settingsModal")) closeSettingsModal();
+      });
+
+      document.getElementById("settingsEnterEditBtn").addEventListener("click", () => {
+        if (state.editMode) return;
+        const promptBox = document.getElementById("passcodePromptBox");
+        const inputEl = document.getElementById("editPasscodeInput");
+        document.getElementById("passcodeErrorMsg").classList.add("hidden");
+        promptBox.classList.remove("hidden");
+        inputEl.value = "";
+        inputEl.focus();
+      });
+
+      document.getElementById("verifyPasscodeBtn").addEventListener("click", attemptUnlockEditMode);
+      document.getElementById("editPasscodeInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          attemptUnlockEditMode();
+        }
       });
 
       document.getElementById("settingsThemeBtn").addEventListener("click", () => {
@@ -2325,39 +3115,40 @@
 
       document.getElementById("settingsTransposeBtn").addEventListener("click", () => {
         state.transposeCalendar = !state.transposeCalendar;
-        localStorage.setItem("shift_transposeCalendar", String(state.transposeCalendar));
+        localStorage.setItem("shift_preview_transpose", String(state.transposeCalendar));
         syncSettingsModalLabels();
         renderAll();
       });
 
       document.getElementById("cardsSortStartTimeBtn").addEventListener("click", () => {
         state.cardsSort = "startTime";
-        localStorage.setItem("shift_cardsSort", "startTime");
+        localStorage.setItem("shift_preview_cardsSort", "startTime");
         syncSettingsModalLabels();
         renderAll();
       });
 
       document.getElementById("cardsSortAlphaBtn").addEventListener("click", () => {
         state.cardsSort = "alpha";
-        localStorage.setItem("shift_cardsSort", "alpha");
+        localStorage.setItem("shift_preview_cardsSort", "alpha");
         syncSettingsModalLabels();
         renderAll();
       });
 
       document.getElementById("calendarSortAlphaBtn").addEventListener("click", () => {
         state.calendarSort = "alpha";
-        localStorage.setItem("shift_calendarSort", "alpha");
+        localStorage.setItem("shift_preview_calendarSort", "alpha");
         syncSettingsModalLabels();
         renderAll();
       });
 
       document.getElementById("calendarSortHoursBtn").addEventListener("click", () => {
         state.calendarSort = "hours";
-        localStorage.setItem("shift_calendarSort", "hours");
+        localStorage.setItem("shift_preview_calendarSort", "hours");
         syncSettingsModalLabels();
         renderAll();
       });
 
+      // Week & Filter Bindings
       document.getElementById("weekDropdown").addEventListener("change", e => {
         state.selectedWeekIndex = Number(e.target.value);
         renderAll();
@@ -2371,7 +3162,7 @@
       });
 
       document.getElementById("nextWeekBtn").addEventListener("click", () => {
-        if (state.scheduleData && state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
+        if (state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
           state.selectedWeekIndex++;
           renderAll();
         }
@@ -2379,13 +3170,13 @@
 
       document.getElementById("btnCardsView").addEventListener("click", () => {
         state.viewMode = "cards";
-        localStorage.setItem("shift_viewMode", "cards");
+        localStorage.setItem("shift_preview_viewMode", "cards");
         renderAll();
       });
 
       document.getElementById("btnCalendarView").addEventListener("click", () => {
         state.viewMode = "calendar";
-        localStorage.setItem("shift_viewMode", "calendar");
+        localStorage.setItem("shift_preview_viewMode", "calendar");
         renderAll();
       });
 
@@ -2398,79 +3189,39 @@
       document.getElementById("removeFriendBtn").addEventListener("click", () => {
         state.compareOpen = false;
         state.friendName = "";
-        localStorage.removeItem("shift_friendName");
         renderAll();
       });
 
       document.getElementById("myNameSelect").addEventListener("change", e => {
         state.myName = e.target.value;
-        localStorage.setItem("shift_myName", state.myName);
         renderAll();
       });
 
       document.getElementById("friendNameSelect").addEventListener("change", e => {
         state.friendName = e.target.value;
-        if (state.friendName) {
-          state.compareOpen = true;
-          localStorage.setItem("shift_friendName", state.friendName);
-        } else {
-          localStorage.removeItem("shift_friendName");
-        }
+        if (state.friendName) state.compareOpen = true;
         renderAll();
       });
 
       document.getElementById("onlySelectedToggle").addEventListener("change", e => {
         state.onlySelected = e.target.checked;
-        localStorage.setItem("shift_onlySelected", String(state.onlySelected));
         renderAll();
       });
 
-      // Streamlined PDF Export Modal Listeners
+      // PDF Export Bindings
       document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
-
       document.getElementById("scopeBtnSingleWeek").addEventListener("click", () => setExportScope("singleWeek"));
       document.getElementById("scopeBtnRange").addEventListener("click", () => setExportScope("range"));
-
       document.getElementById("exportLayoutCardsBtn").addEventListener("click", () => setExportLayout("cards"));
       document.getElementById("exportLayoutCalendarBtn").addEventListener("click", () => setExportLayout("calendar"));
-
       document.getElementById("pdfModal").addEventListener("click", e => {
         if (e.target === document.getElementById("pdfModal")) closePdfExportModal();
       });
 
-      // Load exclusively from ./schedule.xlsx
-      try {
-        const res = await fetch("./schedule.xlsx", { cache: "no-store" });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} while fetching ./schedule.xlsx`);
-        }
-        const lastMod = res.headers.get("Last-Modified");
-        const buf = await res.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array", cellFormula: true, cellNF: true });
-        const parsed = parseWorkbookToSchedule(wb);
-
-        state.workbook = wb;
-        state.scheduleData = parsed;
-        state.activeSheetName = parsed.selectedSheet;
-        state.loadError = null;
-
-        const todayCw = getISOWeekNumber(new Date());
-        const matchingIdx = parsed.weeks.findIndex(w => w.label.startsWith(`CW ${todayCw}:`));
-        if (matchingIdx !== -1) {
-          state.selectedWeekIndex = matchingIdx;
-        } else {
-          state.selectedWeekIndex = parsed.weeks.length - 1;
-        }
-
-        state.sourceLabel = formatRelativeUpdatedLabel(lastMod);
-        renderAll();
-      } catch (err) {
-        state.loadError = err && err.message ? err.message : "Unable to read schedule.xlsx.";
-        renderAll();
-      }
+      renderAll();
     });
   </script>
 </body>
