@@ -640,7 +640,7 @@
     </div>
   </div>
 
-  <!-- Settings Modal: Theme, Calendar Rows/Columns & Sort Toggles -->
+  <!-- Settings Modal: Theme, Calendar Axis & Fixed-Order Sort Options -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
     <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
@@ -693,32 +693,30 @@
           </button>
         </div>
 
-        <!-- Cards View Sort Toggle + Direction Toggle -->
+        <!-- Cards View Sort Selector (2 fixed options: Start Time earliest first | Alphabetical A–Z) -->
         <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-900 dark:text-white">Cards View Sort</span>
-            <button id="cardsSortDirBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
-              Asc ↑
+          <div class="text-xs font-bold text-slate-900 dark:text-white">Cards View Sort</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="cardsSortStartTimeBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
+              Start Time (Earliest)
+            </button>
+            <button id="cardsSortAlphaBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
+              Alphabetical (A–Z)
             </button>
           </div>
-          <button id="cardsSortFieldBtn" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-[#009969]/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-100 border border-[#009969]/35 dark:border-emerald-400/35">
-            <span id="cardsSortFieldLabel">Sort By: Start Time</span>
-            <span class="text-[10px] uppercase tracking-wider opacity-80">Toggle</span>
-          </button>
         </div>
 
-        <!-- Calendar View Sort Toggle + Direction Toggle -->
+        <!-- Calendar View Sort Selector (2 fixed options: Alphabetical A–Z | Working Hours most to least) -->
         <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-900 dark:text-white">Calendar View Sort</span>
-            <button id="calendarSortDirBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
-              Asc ↑
+          <div class="text-xs font-bold text-slate-900 dark:text-white">Calendar View Sort</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="calendarSortAlphaBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
+              Alphabetical (A–Z)
+            </button>
+            <button id="calendarSortHoursBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
+              Working Hours (Most)
             </button>
           </div>
-          <button id="calendarSortFieldBtn" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-[#009969]/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-100 border border-[#009969]/35 dark:border-emerald-400/35">
-            <span id="calendarSortFieldLabel">Sort By: Alphabetical</span>
-            <span class="text-[10px] uppercase tracking-wider opacity-80">Toggle</span>
-          </button>
         </div>
       </div>
 
@@ -878,11 +876,14 @@
     }
 
     /*************************************************************************
-     * 2. APPLICATION STATE & THEME/SETTINGS CONTROLLER (ZERO DUMMY DATA)
+     * 2. APPLICATION STATE & THEME/SETTINGS CONTROLLER (FIXED ONE-WAY SORTING)
      *************************************************************************/
     const defaultViewMode = window.innerWidth >= 768 ? "calendar" : "cards";
     const savedView = localStorage.getItem("shift_viewMode");
     const normalizedSavedView = savedView === "matrix" ? "calendar" : savedView;
+
+    const savedCardsSort = localStorage.getItem("shift_cardsSort");
+    const savedCalendarSort = localStorage.getItem("shift_calendarSort");
 
     const state = {
       workbook: null,
@@ -895,10 +896,11 @@
       compareOpen: Boolean(localStorage.getItem("shift_friendName")),
       viewMode: normalizedSavedView || defaultViewMode,
       transposeCalendar: localStorage.getItem("shift_transposeCalendar") === "true",
-      cardsSortField: localStorage.getItem("shift_cardsSortField") || "startTime", // 'startTime' | 'alpha'
-      cardsSortDir: localStorage.getItem("shift_cardsSortDir") || "asc", // 'asc' | 'desc'
-      calendarSortField: localStorage.getItem("shift_calendarSortField") || "alpha", // 'alpha' | 'hours'
-      calendarSortDir: localStorage.getItem("shift_calendarSortDir") || "asc", // 'asc' | 'desc'
+      // Fixed single-direction sort modes:
+      // Cards: 'startTime' (earliest first, default) | 'alpha' (A–Z)
+      cardsSort: (savedCardsSort === "alpha" || savedCardsSort === "startTime") ? savedCardsSort : "startTime",
+      // Calendar: 'alpha' (A–Z, default) | 'hours' (most to least)
+      calendarSort: (savedCalendarSort === "hours" || savedCalendarSort === "alpha") ? savedCalendarSort : "alpha",
       onlySelected: localStorage.getItem("shift_onlySelected") === "true",
       theme: localStorage.getItem("shift_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       sourceLabel: "Connecting to schedule.xlsx…",
@@ -954,34 +956,31 @@
         if (transposeHint) transposeHint.textContent = "Days as rows (mobile friendly)";
       }
 
-      const cardsFieldLabel = document.getElementById("cardsSortFieldLabel");
-      if (cardsFieldLabel) {
-        cardsFieldLabel.textContent = state.cardsSortField === "alpha"
-          ? "Sort By: Alphabetical"
-          : "Sort By: Start Time";
+      const activeSortCls = "bg-[#009969] text-white border-[#009969] font-bold shadow-sm";
+      const inactiveSortCls = "bg-white/75 dark:bg-white/10 text-slate-800 dark:text-slate-100 border-white/60 dark:border-white/20";
+
+      const cardsStartBtn = document.getElementById("cardsSortStartTimeBtn");
+      const cardsAlphaBtn = document.getElementById("cardsSortAlphaBtn");
+      if (cardsStartBtn && cardsAlphaBtn) {
+        cardsStartBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "startTime" ? activeSortCls : inactiveSortCls}`;
+        cardsAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "alpha" ? activeSortCls : inactiveSortCls}`;
       }
 
-      const cardsDirBtn = document.getElementById("cardsSortDirBtn");
-      if (cardsDirBtn) cardsDirBtn.textContent = state.cardsSortDir === "desc" ? "Desc ↓" : "Asc ↑";
-
-      const calFieldLabel = document.getElementById("calendarSortFieldLabel");
-      if (calFieldLabel) {
-        calFieldLabel.textContent = state.calendarSortField === "hours"
-          ? "Sort By: Working Hours"
-          : "Sort By: Alphabetical";
+      const calAlphaBtn = document.getElementById("calendarSortAlphaBtn");
+      const calHoursBtn = document.getElementById("calendarSortHoursBtn");
+      if (calAlphaBtn && calHoursBtn) {
+        calAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "alpha" ? activeSortCls : inactiveSortCls}`;
+        calHoursBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "hours" ? activeSortCls : inactiveSortCls}`;
       }
-
-      const calDirBtn = document.getElementById("calendarSortDirBtn");
-      if (calDirBtn) calDirBtn.textContent = state.calendarSortDir === "desc" ? "Desc ↓" : "Asc ↑";
 
       applyTheme(state.theme);
     }
 
+    // Calendar View sorting: Alphabetical (A–Z) OR Working Hours (most to least)
     function getSortedEmployeesForCalendar(week, employees) {
-      const dirFactor = state.calendarSortDir === "desc" ? -1 : 1;
       const list = [...employees];
 
-      if (state.calendarSortField === "hours") {
+      if (state.calendarSort === "hours") {
         const totals = {};
         list.forEach(emp => {
           let mins = 0;
@@ -991,11 +990,11 @@
           totals[emp] = mins;
         });
         list.sort((a, b) => {
-          const diff = (totals[a] - totals[b]) * dirFactor;
-          return diff !== 0 ? diff : a.localeCompare(b, undefined, { sensitivity: "base" }) * dirFactor;
+          const diff = totals[b] - totals[a]; // Most to least
+          return diff !== 0 ? diff : a.localeCompare(b, undefined, { sensitivity: "base" });
         });
       } else {
-        list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }) * dirFactor);
+        list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })); // A–Z
       }
 
       return list;
@@ -1827,8 +1826,7 @@
     function renderCardsView(week) {
       const container = document.getElementById("scheduleContainer");
       const weekEmployees = week.employees || [];
-      const { myName, friendName, onlySelected, cardsSortField, cardsSortDir } = state;
-      const dirFactor = cardsSortDir === "desc" ? -1 : 1;
+      const { myName, friendName, onlySelected, cardsSort } = state;
 
       const visibleEmployees = (onlySelected && (myName || friendName))
         ? weekEmployees.filter(e => e === myName || e === friendName)
@@ -1862,18 +1860,20 @@
           .filter(emp => Boolean(day.shifts[emp]))
           .map(emp => ({ emp, shift: day.shifts[emp] }));
 
+        // Fixed single-direction Cards sort:
+        // 'alpha' => A–Z | 'startTime' => earliest start first
         activeShifts.sort((a, b) => {
-          if (cardsSortField === "alpha") {
-            return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" }) * dirFactor;
+          if (cardsSort === "alpha") {
+            return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" });
           }
           const startA = timeToMinutes(a.shift.start);
           const startB = timeToMinutes(b.shift.start);
           if (startA !== null && startB !== null && startA !== startB) {
-            return (startA - startB) * dirFactor;
+            return startA - startB;
           }
-          if (startA === null && startB !== null) return 1 * dirFactor;
-          if (startA !== null && startB === null) return -1 * dirFactor;
-          return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" }) * dirFactor;
+          if (startA === null && startB !== null) return 1;
+          if (startA !== null && startB === null) return -1;
+          return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" });
         });
 
         const cleanTag = cleanDayTag(day.tag);
@@ -2330,30 +2330,30 @@
         renderAll();
       });
 
-      document.getElementById("cardsSortFieldBtn").addEventListener("click", () => {
-        state.cardsSortField = state.cardsSortField === "startTime" ? "alpha" : "startTime";
-        localStorage.setItem("shift_cardsSortField", state.cardsSortField);
+      document.getElementById("cardsSortStartTimeBtn").addEventListener("click", () => {
+        state.cardsSort = "startTime";
+        localStorage.setItem("shift_cardsSort", "startTime");
         syncSettingsModalLabels();
         renderAll();
       });
 
-      document.getElementById("cardsSortDirBtn").addEventListener("click", () => {
-        state.cardsSortDir = state.cardsSortDir === "asc" ? "desc" : "asc";
-        localStorage.setItem("shift_cardsSortDir", state.cardsSortDir);
+      document.getElementById("cardsSortAlphaBtn").addEventListener("click", () => {
+        state.cardsSort = "alpha";
+        localStorage.setItem("shift_cardsSort", "alpha");
         syncSettingsModalLabels();
         renderAll();
       });
 
-      document.getElementById("calendarSortFieldBtn").addEventListener("click", () => {
-        state.calendarSortField = state.calendarSortField === "alpha" ? "hours" : "alpha";
-        localStorage.setItem("shift_calendarSortField", state.calendarSortField);
+      document.getElementById("calendarSortAlphaBtn").addEventListener("click", () => {
+        state.calendarSort = "alpha";
+        localStorage.setItem("shift_calendarSort", "alpha");
         syncSettingsModalLabels();
         renderAll();
       });
 
-      document.getElementById("calendarSortDirBtn").addEventListener("click", () => {
-        state.calendarSortDir = state.calendarSortDir === "asc" ? "desc" : "asc";
-        localStorage.setItem("shift_calendarSortDir", state.calendarSortDir);
+      document.getElementById("calendarSortHoursBtn").addEventListener("click", () => {
+        state.calendarSort = "hours";
+        localStorage.setItem("shift_calendarSort", "hours");
         syncSettingsModalLabels();
         renderAll();
       });
