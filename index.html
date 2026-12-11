@@ -54,15 +54,19 @@
       font-feature-settings: "tnum" 1, "zero" 0;
     }
 
-    /* Official BBW brand wordmark title — use the store's condensed Acumin Pro
-       (Semi-Condensed / Condensed) when installed, and mimic it with the loaded
-       condensed display fonts otherwise. */
+    /* Official BBW brand wordmark title — uses the store's condensed Acumin Pro
+       (Semi-Condensed / Condensed) when installed, and mimics it with the
+       loaded condensed display fonts otherwise. `zoom` (standardized CSS,
+       all modern browsers) narrows the title together with its layout box,
+       so the official condensed wordmark look holds even when only a wide
+       fallback font (Segoe UI / Arial) is resolved, and the live-status badge
+       next to it stays flush. */
     .bbw-brand-title {
-      font-family: 'Acumin Pro SemiCondensed', 'Acumin Pro', 'Oswald', 'Barlow Condensed', 'Helvetica Neue', 'Arial Narrow', Helvetica, Arial, sans-serif;
-      font-weight: 700;
-      font-stretch: condensed;
-      letter-spacing: 0;
-      line-height: 1.08;
+      font-family: 'Acumin Pro SemiCondensed', 'Acumin Pro', 'Oswald', 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      zoom: 0.78;
     }
 
     /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg (repo resource),
@@ -1694,8 +1698,13 @@
         if (parsedDays.length > 0) {
           const firstDateObj = parseGermanShortDate(parsedDays[0].date) || snapToMonday(new Date());
           const meta = buildWeekMetadataFromMonday(snapToMonday(firstDateObj));
-          const customLabel = sheetName && !/^sheet\d+$/i.test(sheetName.trim())
-            ? `${sheetName.trim()} · ${meta.label}`
+          // A "custom" tab name is only a real name when it is not a SheetJS
+          // default ("Sheet1") and not just a date range ("07.12 - 13.12") —
+          // prepending that would duplicate the dates already inside meta.label.
+          const sheetTrim = String(sheetName || "").trim();
+          const looksLikeDateRange = /^\d{1,2}[.\-/]\d{1,2}\s*[-–]\s*\d{1,2}[.\-/]\d{1,2}/.test(sheetTrim);
+          const customLabel = sheetTrim && !/^sheet\d+$/i.test(sheetTrim) && sheetTrim !== meta.tabName && !looksLikeDateRange
+            ? `${sheetTrim} · ${meta.label}`
             : meta.label;
 
           weeks.push({
@@ -1867,14 +1876,24 @@
           const firstDate = parseGermanShortDate(week.days[0].date);
           const meta = buildWeekMetadataFromMonday(firstDate || snapToMonday(new Date()));
           const existing = String(week.label || "").trim();
+          // A "custom" tab name (e.g. "Dezember") is the leading chunk of the
+          // old label. We recover it, then drop it when it is just a bare date
+          // range or a generic SheetN default — those would duplicate the dates
+          // that meta.label already carries. Everything after the name is
+          // rebuilt from week.days so no format ever duplicates dates.
           let customName = "";
-          if (existing.includes("·")) {
-            customName = existing.split("·")[0].trim();
-          } else {
-            const parenMatch = existing.match(/^(.*)\s*\(\d{2}\.\d{2}\s*-\s*\d{2}\.\d{2}\)\s*$/);
-            if (parenMatch && parenMatch[1].trim()) customName = parenMatch[1].trim();
+          // Plain labels start directly with "CW nn …" → no custom name at all.
+          const startsWithCw = /^\s*(CW|cw)\s*\d{1,2}\b/i.test(existing);
+          if (!startsWithCw) {
+            const leading = existing
+              .split("·")[0]                                  // "Dezember · CW 50…" → "Dezember"
+              .replace(/\s*\(\d{1,2}[.\-/].*$/, "")            // "Dezember (07.12 - 13.12)" → "Dezember"
+              .trim();
+            const isBareDateRange = /^\d{1,2}[.\-/]\d{1,2}\s*[-–]/.test(leading);
+            const isGenericSheet = /^sheet\d+$/i.test(leading) || leading === "" || leading === week.tabName;
+            customName = (leading && !isBareDateRange && !isGenericSheet) ? leading : "";
           }
-          week.label = (customName && customName !== week.tabName)
+          week.label = customName
             ? `${customName} · ${meta.label}`
             : meta.label;
         }
@@ -2745,7 +2764,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:800;color:#0f172a;font-family:'Acumin Pro SemiCondensed','Acumin Pro','Oswald','Barlow Condensed','Arial Narrow',Arial,sans-serif;font-stretch:condensed;letter-spacing:-0.02em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <table class="print-table">
@@ -2797,7 +2816,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:800;color:#0f172a;font-family:'Acumin Pro SemiCondensed','Acumin Pro','Oswald','Barlow Condensed','Arial Narrow',Arial,sans-serif;font-stretch:condensed;letter-spacing:-0.02em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <div class="print-card-list">${cardsHtml}</div>
