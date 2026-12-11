@@ -65,7 +65,8 @@
       line-height: 1.08;
     }
 
-    /* GPU-Promoted Fixed Wallpaper Stage using pure CSS gradients */
+    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg (repo resource),
+       with the CSS gradients kept underneath as a fallback if the image 404s */
     #bg-stage {
       position: fixed;
       top: 0;
@@ -75,6 +76,7 @@
       min-height: 100vh;
       background-color: #003a6b;
       background-image:
+        url('./BBW_BG.jpg'),
         radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 45%),
         radial-gradient(circle at 82% 25%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
         linear-gradient(135deg, #003a6b 0%, #005699 52%, #081c38 100%);
@@ -616,7 +618,7 @@
       <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4 no-print">
         <!-- Top Row: ISO Week Navigator (+ New Week button beside right arrow) & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] [ + New Week ] -->
+          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX • DD.MM – DD.MM.YYYY ] [ > ] [ + New Week ] -->
           <div class="flex items-center gap-1.5 w-full md:w-auto flex-wrap sm:flex-nowrap">
             <button
               id="prevWeekBtn"
@@ -1262,12 +1264,14 @@
     }
 
     /**
-     * Filters out delivery / officeday / late night shopping tags and returns
-     * clean editorial day notes (such as Umbau, Feinschliff, etc.).
+     * Keeps real operational day notes (Delivery, Umbau, Feinschliff, …) and
+     * only filters out office-day / late-night-shopping markers.
      */
     function cleanDayTag(rawTag) {
       const txt = String(rawTag || "").trim();
-      if (!txt || /^(delivery|officeday|office\s*day|late\s*night\s*shopping)$/i.test(txt)) {
+      // Delivery is a real operational note and stays visible (like Umbau /
+      // Feinschliff); only office-day & late-night-shopping markers are hidden.
+      if (!txt || /^(officeday|office\s*day|late\s*night\s*shopping)$/i.test(txt)) {
         return "";
       }
       return txt;
@@ -1691,7 +1695,7 @@
           const firstDateObj = parseGermanShortDate(parsedDays[0].date) || snapToMonday(new Date());
           const meta = buildWeekMetadataFromMonday(snapToMonday(firstDateObj));
           const customLabel = sheetName && !/^sheet\d+$/i.test(sheetName.trim())
-            ? `${sheetName.trim()} · CW ${String(meta.cw).padStart(2, "0")}`
+            ? `${sheetName.trim()} · ${meta.label}`
             : meta.label;
 
           weeks.push({
@@ -1855,12 +1859,13 @@
             if (NOTE_COL_RE.test(emp)) delete day.shifts[emp];
           });
         });
-        // Re-derive the picker label so old cached weeks never show a
-        // duplicated date range (e.g. "07.12 – 13.12 · CW 50: 07.12 – 13.12.2026").
+        // Re-derive the picker label in the current format
+        // ("TabName · CW 50 • 07.12 – 13.12.2026" or "CW 50 • 07.12 – 13.12.2026")
+        // so old cached shapes ("TabName (dd.mm - dd.mm)", "TabName · CW 50",
+        // "TabName · CW 50: dd.mm – dd.mm.yyyy") never show duplicated dates.
         if (week.days && week.days.length > 0) {
           const firstDate = parseGermanShortDate(week.days[0].date);
           const meta = buildWeekMetadataFromMonday(firstDate || snapToMonday(new Date()));
-          const cwStr = String(meta.cw).padStart(2, "0");
           const existing = String(week.label || "").trim();
           let customName = "";
           if (existing.includes("·")) {
@@ -1869,11 +1874,9 @@
             const parenMatch = existing.match(/^(.*)\s*\(\d{2}\.\d{2}\s*-\s*\d{2}\.\d{2}\)\s*$/);
             if (parenMatch && parenMatch[1].trim()) customName = parenMatch[1].trim();
           }
-          if (customName && customName !== week.tabName) {
-            week.label = `${customName} · CW ${cwStr}`;
-          } else {
-            week.label = meta.label;
-          }
+          week.label = (customName && customName !== week.tabName)
+            ? `${customName} · ${meta.label}`
+            : meta.label;
         }
       });
       return data;
@@ -1966,7 +1969,7 @@
         sunday: sun,
         cw,
         tabName: `${formatDateDDMM(mon)} - ${formatDateDDMM(sun)}`,
-        label: `CW ${cwStr}: ${formatDateDDMM(mon)} – ${formatDateDDMM(sun)}.${sun.getFullYear()}`
+        label: `CW ${cwStr} • ${formatDateDDMM(mon)} – ${formatDateDDMM(sun)}.${sun.getFullYear()}`
       };
     }
 
