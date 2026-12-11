@@ -1595,6 +1595,12 @@
       return fallbackDays[index % 7];
     }
 
+    /* Any column whose header is a day-note marker (e.g. "Day Note", "Note",
+       "Hinweis", "Info", "Tag") is parsed as the per-day tag — NOT as an
+       employee column. This is what removes the stray "Day Note" column from
+       the on-screen calendar and folds its value into the day badge. */
+    const NOTE_COL_RE = /^(tag|tags|note|notes|info|information|event|events|hinweis|hinweise|day\s*note|day\s*notes|day\s*tag|day\s*tags|tagung)$/i;
+
     /**
      * Parses a SheetJS WorkBook into structured schedule weeks.
      * Tolerates title rows above headers, separate Day & Date columns, combined "Mon 01.12" cells,
@@ -1627,7 +1633,7 @@
             headerRowIndex = r;
             dayColIndex = dayLikeIdx !== -1 ? dayLikeIdx : 0;
             dateColIndex = row.findIndex((cell, idx) => idx !== dayColIndex && /^(date|datum)$/i.test(cell));
-            tagColIndex = row.findIndex(cell => /^(tag|note|info|event|hinweis|notes?)$/i.test(cell));
+            tagColIndex = row.findIndex(cell => NOTE_COL_RE.test(cell));
             break;
           }
         }
@@ -1639,7 +1645,7 @@
         headerRow.forEach((cell, colIdx) => {
           if (colIdx === dayColIndex || colIdx === dateColIndex || colIdx === tagColIndex) return;
           const name = String(cell || "").trim();
-          if (!name || /^(total|sum|hours|std|store|notes?|day|tag|date|datum)$/i.test(name)) return;
+          if (!name || /^(total|sum|summe|hours|std|store|notes?|day|tag|date|datum)$/i.test(name) || NOTE_COL_RE.test(name)) return;
           const formatted = name.charAt(0).toUpperCase() + name.slice(1);
           employeeColumns.push({ colIdx, name: formatted });
           masterEmployeesSet.add(formatted);
@@ -1685,7 +1691,7 @@
           const firstDateObj = parseGermanShortDate(parsedDays[0].date) || snapToMonday(new Date());
           const meta = buildWeekMetadataFromMonday(snapToMonday(firstDateObj));
           const customLabel = sheetName && !/^sheet\d+$/i.test(sheetName.trim())
-            ? `${sheetName.trim()} · ${meta.label}`
+            ? `${sheetName.trim()} · CW ${String(meta.cw).padStart(2, "0")}`
             : meta.label;
 
           weeks.push({
@@ -1820,7 +1826,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
-            return parsed;
+            return sanitizeNotePseudoEmployee(parsed);
           }
         }
       } catch (err) {
@@ -1829,13 +1835,57 @@
       return null;
     }
 
+    /**
+     * One-time data cleanup: older versions of the parser treated the xlsx's
+     * "Day Note" tag column as an employee column. This removes that phantom
+     * roster entry from cached / previously persisted data so the calendar no
+     * longer renders a stray note column.
+     */
+    function sanitizeNotePseudoEmployee(data) {
+      if (!data || !Array.isArray(data.weeks)) return data;
+      if (Array.isArray(data.masterEmployees)) {
+        data.masterEmployees = data.masterEmployees.filter(n => !NOTE_COL_RE.test(String(n || "").trim()));
+      }
+      data.weeks.forEach(week => {
+        if (Array.isArray(week.employees)) {
+          week.employees = week.employees.filter(n => !NOTE_COL_RE.test(String(n || "").trim()));
+        }
+        (week.days || []).forEach(day => {
+          Object.keys(day.shifts || {}).forEach(emp => {
+            if (NOTE_COL_RE.test(emp)) delete day.shifts[emp];
+          });
+        });
+        // Re-derive the picker label so old cached weeks never show a
+        // duplicated date range (e.g. "07.12 – 13.12 · CW 50: 07.12 – 13.12.2026").
+        if (week.days && week.days.length > 0) {
+          const firstDate = parseGermanShortDate(week.days[0].date);
+          const meta = buildWeekMetadataFromMonday(firstDate || snapToMonday(new Date()));
+          const cwStr = String(meta.cw).padStart(2, "0");
+          const existing = String(week.label || "").trim();
+          let customName = "";
+          if (existing.includes("·")) {
+            customName = existing.split("·")[0].trim();
+          } else {
+            const parenMatch = existing.match(/^(.*)\s*\(\d{2}\.\d{2}\s*-\s*\d{2}\.\d{2}\)\s*$/);
+            if (parenMatch && parenMatch[1].trim()) customName = parenMatch[1].trim();
+          }
+          if (customName && customName !== week.tabName) {
+            week.label = `${customName} · CW ${cwStr}`;
+          } else {
+            week.label = meta.label;
+          }
+        }
+      });
+      return data;
+    }
+
     function loadSavedBaselineFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_BASELINE);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
-            return parsed;
+            return sanitizeNotePseudoEmployee(parsed);
           }
         }
       } catch (err) {
