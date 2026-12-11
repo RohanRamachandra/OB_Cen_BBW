@@ -54,19 +54,25 @@
       font-feature-settings: "tnum" 1, "zero" 0;
     }
 
-    /* Official BBW brand wordmark title — uses the store's condensed Acumin Pro
-       (Semi-Condensed / Condensed) when installed, and mimics it with the
-       loaded condensed display fonts otherwise. `zoom` (standardized CSS,
-       all modern browsers) narrows the title together with its layout box,
-       so the official condensed wordmark look holds even when only a wide
-       fallback font (Segoe UI / Arial) is resolved, and the live-status badge
-       next to it stays flush. */
+    /* Official BBW brand wordmark — a light, wide face. The font file is a
+       repo resource: add ./BBW_FONT_WIDE_LIGHT.woff2 (and optionally
+       ./BBW_FONT_WIDE_LIGHT.ttf) to the root folder next to index.html.
+       Until the file exists, the page falls back gracefully to Acumin Pro
+       / a clean wide system stack. */
+    @font-face {
+      font-family: "BBW Wordmark";
+      src: url("./BBW_FONT_WIDE_LIGHT.woff2") format("woff2"),
+           url("./BBW_FONT_WIDE_LIGHT.ttf") format("truetype");
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
     .bbw-brand-title {
-      font-family: 'Acumin Pro SemiCondensed', 'Acumin Pro', 'Oswald', 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      zoom: 0.78;
+      font-family: 'BBW Wordmark', 'Acumin Pro', 'Helvetica Neue', 'Futura', 'Century Gothic', Arial, sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
     }
 
     /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg (repo resource),
@@ -316,6 +322,17 @@
       box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.85);
     }
 
+    /* Tappable day-of-the-week cell for adding / editing a Day Note */
+    .day-note-cell {
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.15s ease;
+    }
+    .day-note-cell:hover {
+      box-shadow: inset 0 0 0 2px rgba(192, 132, 252, 0.85);
+      background-color: rgba(192, 132, 252, 0.10);
+    }
+
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
@@ -383,6 +400,7 @@
       #pdfModal,
       #settingsModal,
       #editShiftModal,
+      #dayNoteModal,
       #addEmployeeModal,
       #addWeekModal,
       #commitConfirmModal,
@@ -841,6 +859,55 @@
           </button>
           <button id="saveShiftBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
             Save Shift
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Day Note Editor Modal (Delivery, Umbau, Feinschliff, …) -->
+  <div id="dayNoteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Edit Day Note</h2>
+          <p id="dayNoteModalSubtitle" class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Add a store note to the day of the week (e.g. Delivery, Umbau, Feinschliff).</p>
+        </div>
+        <button id="closeDayNoteModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label for="dayNoteDaySelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Day</label>
+          <select id="dayNoteDaySelect" class="modal-input w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-medium glass-subcontrol text-slate-900 dark:text-white"></select>
+        </div>
+
+        <div>
+          <label for="dayNoteInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Day Note (Optional)</label>
+          <input id="dayNoteInput" type="text" placeholder="e.g. Delivery, Umbau, Feinschliff" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm glass-subcontrol text-slate-900 dark:text-white" />
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1.5">
+            Shown as a badge under the day of the week in Cards, Calendar &amp; Print. Leave blank to remove the note.
+          </p>
+        </div>
+
+        <p id="dayNoteValidationMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-between gap-2">
+        <button id="clearDayNoteBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/40 transition">
+          Remove Note
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelDayNoteBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+            Cancel
+          </button>
+          <button id="saveDayNoteBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
+            Save Note
           </button>
         </div>
       </div>
@@ -2622,6 +2689,80 @@
     }
 
     /*************************************************************************
+     * 6b. LIVE DAY NOTE EDITOR MODAL LOGIC (Delivery, Umbau, Feinschliff, …)
+     *************************************************************************/
+    function openDayNoteModal(dayIndex = 0) {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      if (!week || !week.days[dayIndex]) return;
+
+      const daySelect = document.getElementById("dayNoteDaySelect");
+      const noteInput = document.getElementById("dayNoteInput");
+      const validationMsg = document.getElementById("dayNoteValidationMsg");
+      validationMsg.classList.add("hidden");
+      validationMsg.textContent = "";
+
+      daySelect.innerHTML = week.days
+        .map((d, idx) => `<option value="${idx}" ${idx === Number(dayIndex) ? "selected" : ""}>${d.shortDay} • ${d.date.slice(0, 5)}</option>`)
+        .join("");
+
+      syncDayNoteModalFromSelection();
+
+      const modal = document.getElementById("dayNoteModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => noteInput.focus(), 50);
+    }
+
+    /**
+     * Re-reads the currently selected day in the Day Note modal and refreshes
+     * the subtitle + note input. Used on open and whenever the day changes.
+     */
+    function syncDayNoteModalFromSelection() {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      const dayIdx = Number(document.getElementById("dayNoteDaySelect").value);
+      const day = week && week.days[dayIdx];
+      if (!day) return;
+
+      const subtitle = document.getElementById("dayNoteModalSubtitle");
+      subtitle.textContent = `${week.label} • ${day.dayName} (${day.date})`;
+      document.getElementById("dayNoteInput").value = cleanDayTag(day.tag) || "";
+    }
+
+    function closeDayNoteModal() {
+      const modal = document.getElementById("dayNoteModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveDayNote() {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      const dayIdx = Number(document.getElementById("dayNoteDaySelect").value);
+      const day = week.days[dayIdx];
+      if (!day) return;
+
+      const noteVal = document.getElementById("dayNoteInput").value.trim();
+      day.tag = noteVal;
+
+      state.editCount++;
+      closeDayNoteModal();
+      renderAll();
+      showToast(noteVal ? `Note "${noteVal}" added on ${day.shortDay}` : `Note removed on ${day.shortDay}`, noteVal ? "📝" : "🗑️");
+    }
+
+    function clearDayNote() {
+      const week = state.scheduleData.weeks[state.selectedWeekIndex];
+      const dayIdx = Number(document.getElementById("dayNoteDaySelect").value);
+      const day = week.days[dayIdx];
+      if (!day) return;
+
+      day.tag = "";
+      state.editCount++;
+      closeDayNoteModal();
+      renderAll();
+      showToast(`Removed day note on ${day.shortDay}`, "🗑️");
+    }
+
+    /*************************************************************************
      * 7. PDF EXPORT ENGINE (NO SEPARATE DAY NOTE COLUMN; BADGE UNDER DAY)
      *************************************************************************/
     function openPdfExportModal() {
@@ -2764,7 +2905,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:800;color:#0f172a;font-family:'Acumin Pro SemiCondensed','Acumin Pro','Oswald','Barlow Condensed','Arial Narrow',Arial,sans-serif;font-stretch:condensed;letter-spacing:-0.02em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:300;color:#0f172a;font-family:'BBW Wordmark','Acumin Pro','Helvetica Neue','Futura',Arial,sans-serif;letter-spacing:0.04em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <table class="print-table">
@@ -2816,7 +2957,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:800;color:#0f172a;font-family:'Acumin Pro SemiCondensed','Acumin Pro','Oswald','Barlow Condensed','Arial Narrow',Arial,sans-serif;font-stretch:condensed;letter-spacing:-0.02em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:300;color:#0f172a;font-family:'BBW Wordmark','Acumin Pro','Helvetica Neue','Futura',Arial,sans-serif;letter-spacing:0.04em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <div class="print-card-list">${cardsHtml}</div>
@@ -3165,14 +3306,23 @@
 
             ${
               canTapEdit
-                ? `<button
-                    type="button"
-                    data-edit-day="${dayIdx}"
-                    data-edit-emp=""
-                    class="mt-3 w-full py-2 rounded-xl text-xs font-bold glass-subcontrol border-dashed text-amber-900 dark:text-amber-200 hover:bg-amber-500/15 transition"
-                  >
-                    + Assign / Edit Shift on ${day.shortDay}
-                  </button>`
+                ? `<div class="mt-3 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      data-edit-day="${dayIdx}"
+                      data-edit-emp=""
+                      class="py-2 rounded-xl text-xs font-bold glass-subcontrol border-dashed text-amber-900 dark:text-amber-200 hover:bg-amber-500/15 transition"
+                    >
+                      + Assign / Edit Shift
+                    </button>
+                    <button
+                      type="button"
+                      data-edit-note="${dayIdx}"
+                      class="py-2 rounded-xl text-xs font-bold glass-subcontrol border-dashed text-purple-800 dark:text-purple-200 hover:bg-purple-500/15 transition"
+                    >
+                      ${dayNoteBadge ? "✎ Day Note" : "+ Day Note"}
+                    </button>
+                  </div>`
                 : ""
             }
           </article>
@@ -3216,17 +3366,18 @@
       });
 
       if (transposeCalendar) {
-        const dayHeaderCells = week.days.map(day => {
+        const dayHeaderCells = week.days.map((day, dayIdx) => {
           let dayStoreMins = 0;
           weekEmployees.forEach(emp => {
             if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
           });
           const dayNoteBadge = renderDayNoteBadgeHtml(day.tag, false);
           return `
-            <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
+            <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${canTapEdit ? "day-note-cell cursor-pointer" : ""}" ${canTapEdit ? `data-edit-note="${dayIdx}" title="Edit day note"` : ""}>
               <div>${day.shortDay} • ${day.date.slice(0, 5)}</div>
               <div class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${minutesToDuration(dayStoreMins)}h</div>
               ${dayNoteBadge ? `<div class="mt-0.5">${dayNoteBadge}</div>` : ""}
+              ${canTapEdit ? `<div class="text-[9px] font-bold text-purple-700 dark:text-purple-300 mt-0.5">✎ ${cleanDayTag(day.tag) ? "edit note" : "add note"}</div>` : ""}
             </th>
           `;
         }).join("");
@@ -3405,12 +3556,13 @@
 
         return `
           <tr>
-            <td class="sticky-col px-2.5 py-2 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${stickyDayCellTint}">
+            <td class="sticky-col px-2.5 py-2 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${stickyDayCellTint} ${canTapEdit ? "day-note-cell cursor-pointer" : ""}" ${canTapEdit ? `data-edit-note="${dayIdx}" title="Edit day note"` : ""}>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
                 <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</span>
               </div>
               ${dayNoteBadge ? `<div class="mt-1">${dayNoteBadge}</div>` : ""}
+              ${canTapEdit ? `<div class="text-[9px] font-bold text-purple-700 dark:text-purple-300 mt-0.5">✎ ${cleanDayTag(day.tag) ? "edit note" : "add note"}</div>` : ""}
               ${overlap ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>` : isSharedDayOff ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>` : ""}
             </td>
             ${cells}
@@ -3483,6 +3635,13 @@
           const dayIdx = Number(el.getAttribute("data-edit-day") || 0);
           const empName = el.getAttribute("data-edit-emp") || "";
           openEditShiftModal(dayIdx, empName);
+        });
+      });
+      document.querySelectorAll("[data-edit-note]").forEach(el => {
+        el.addEventListener("click", evt => {
+          evt.stopPropagation();
+          const dayIdx = Number(el.getAttribute("data-edit-note") || 0);
+          openDayNoteModal(dayIdx);
         });
       });
     }
@@ -3708,6 +3867,17 @@
       });
 
       document.getElementById("quickAddShiftBtn").addEventListener("click", () => openEditShiftModal(0, state.myName || ""));
+
+      // Failsafe: warn before leaving / refreshing the page while Edit Mode
+      // has uncommitted changes, so shifts or day notes are never lost.
+      window.addEventListener("beforeunload", (evt) => {
+        const hasUncommitted = state.editMode && state.editCount > 0;
+        if (!hasUncommitted) return;
+        evt.preventDefault();
+        // Chrome requires returnValue to be set for the native dialog to appear
+        evt.returnValue = "You have uncommitted edits in Edit Mode. Refreshing will discard them — commit first (Commit Changes) to save & download schedule.xlsx.";
+        return evt.returnValue;
+      });
       document.getElementById("closeEditModalBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("cancelEditBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("editDaySelect").addEventListener("change", populateEditFieldsFromCurrentSelection);
@@ -3716,6 +3886,12 @@
       document.getElementById("editEndInput").addEventListener("change", autoRecalculateEditHours);
       document.getElementById("saveShiftBtn").addEventListener("click", saveEditedShift);
       document.getElementById("clearShiftBtn").addEventListener("click", clearSelectedShift);
+
+      document.getElementById("closeDayNoteModalBtn").addEventListener("click", closeDayNoteModal);
+      document.getElementById("cancelDayNoteBtn").addEventListener("click", closeDayNoteModal);
+      document.getElementById("saveDayNoteBtn").addEventListener("click", saveDayNote);
+      document.getElementById("clearDayNoteBtn").addEventListener("click", clearDayNote);
+      document.getElementById("dayNoteDaySelect").addEventListener("change", syncDayNoteModalFromSelection);
 
       document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
