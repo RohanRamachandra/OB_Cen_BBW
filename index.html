@@ -901,6 +901,21 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
+    // Detect whether the user's device/OS uses 12-hour (AM/PM) or 24-hour clock
+    const SYSTEM_USES_12H = Boolean(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12);
+
+    function formatDisplayTime(timeStr) {
+      if (!timeStr || typeof timeStr !== "string" || !timeStr.includes(":")) return timeStr || "";
+      if (!SYSTEM_USES_12H) return timeStr;
+      const [hStr, mStr] = timeStr.split(":");
+      const h = parseInt(hStr, 10);
+      const m = parseInt(mStr, 10);
+      if (isNaN(h) || isNaN(m)) return timeStr;
+      const period = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${String(m).padStart(2, "0")} ${period}`;
+    }
+
     function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
       const s = timeToMinutes(startStr);
       const e = timeToMinutes(endStr);
@@ -1783,7 +1798,7 @@
 
                         const timeLabel = shift.note
                           ? `${shift.note}${shift.hours ? ` (${shift.hours}h)` : ""}`
-                          : `${shift.start} – ${shift.end}`;
+                          : `${formatDisplayTime(shift.start)} – ${formatDisplayTime(shift.end)}`;
 
                         return `
                           <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${rowStyle}">
@@ -1902,7 +1917,7 @@
             if (shift.note) {
               content = `<span class="px-2 py-0.5 rounded-lg subtint-amber text-amber-950 dark:text-amber-100 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
             } else {
-              content = `<div>${shift.start}–${shift.end}</div>${shift.hours ? `<div class="text-[10px] text-slate-700 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
+                content = `<div>${formatDisplayTime(shift.start)}–${formatDisplayTime(shift.end)}</div>${shift.hours ? `<div class="text-[10px] text-slate-700 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
             }
           }
 
