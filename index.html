@@ -6,7 +6,7 @@
   <!-- Strict Search Engine & Crawler Prevention -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
-  <title>Bath &amp; Body Works, Oberhusen — Store Roster &amp; Shift Planner</title>
+  <title>Bath &amp; Body Works, Oberhausen — Store Roster &amp; Shift Planner</title>
 
   <!-- Squircle Browser Tab Favicon generated from ./BBW_LOGO.jpg with fallback -->
   <link id="app-favicon" rel="icon" type="image/png" href="./BBW_LOGO.jpg" />
@@ -21,7 +21,7 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            display: ['Acumin Pro SemiCondensed', 'Helvetica Neue', 'Arial Narrow', 'Arial', 'sans-serif'],
+            display: ['Oswald', 'Barlow Condensed', 'Acumin Pro SemiCondensed', 'Helvetica Neue', 'Arial Narrow', 'Arial', 'sans-serif'],
           },
         },
       },
@@ -31,7 +31,7 @@
   <!-- Google Fonts: Inter & Condensed/Semi-Condensed Editorial Display Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="./Acumin-RPro.otf" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
 
   <!-- SheetJS (XLSX) for reading ./schedule.xlsx, uploading .xls/.xlsx, and exporting updated .xlsx -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -54,11 +54,14 @@
       font-feature-settings: "tnum" 1, "zero" 0;
     }
 
-    /* Condensed / Semi-Condensed Editorial Brand Title */
+    /* Official BBW brand wordmark title — use the store's condensed Acumin Pro
+       (Semi-Condensed / Condensed) when installed, and mimic it with the loaded
+       condensed display fonts otherwise. */
     .bbw-brand-title {
-      font-family: 'Acumin Pro SemiCondensed', 'Acumin Pro', 'Helvetica Neue Condensed', 'Arial Narrow', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+      font-family: 'Acumin Pro SemiCondensed', 'Acumin Pro', 'Oswald', 'Barlow Condensed', 'Helvetica Neue', 'Arial Narrow', Helvetica, Arial, sans-serif;
+      font-weight: 700;
       font-stretch: condensed;
-      letter-spacing: -0.015em;
+      letter-spacing: 0;
       line-height: 1.08;
     }
 
@@ -510,8 +513,8 @@
 
           <div class="min-w-0">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="bbw-brand-title text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                Bath &amp; Body Works, Oberhusen
+              <h1 class="bbw-brand-title text-xl sm:text-2xl text-slate-900 dark:text-white">
+                Bath &amp; Body Works, Oberhausen
               </h1>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200">
                 <span id="dataSourceDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -1682,7 +1685,7 @@
           const firstDateObj = parseGermanShortDate(parsedDays[0].date) || snapToMonday(new Date());
           const meta = buildWeekMetadataFromMonday(snapToMonday(firstDateObj));
           const customLabel = sheetName && !/^sheet\d+$/i.test(sheetName.trim())
-            ? `${sheetName.trim()} (${meta.tabName})`
+            ? `${sheetName.trim()} · ${meta.label}`
             : meta.label;
 
           weeks.push({
@@ -2269,7 +2272,11 @@
       const picked = new Date(y, m - 1, d);
       const meta = buildWeekMetadataFromMonday(picked);
 
-      const duplicate = state.scheduleData.weeks.some(w => w.label === meta.label);
+      const newMondayKey = snapToMonday(picked).getTime();
+      const duplicate = state.scheduleData.weeks.some(w => {
+        const firstDate = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
+        return firstDate ? snapToMonday(firstDate).getTime() === newMondayKey : false;
+      });
       if (duplicate) {
         errMsg.textContent = `${meta.label} already exists in the schedule.`;
         errMsg.classList.remove("hidden");
@@ -2685,7 +2692,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhusen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <table class="print-table">
@@ -2737,7 +2744,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhusen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <div class="print-card-list">${cardsHtml}</div>
@@ -3024,8 +3031,10 @@
                         : ""
                     }
                   </div>
-                  ${dayNoteBadge ? `<div class="mt-1">${dayNoteBadge}</div>` : ""}
-                  <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-1">${day.date}</p>
+                  <div class="flex items-center gap-2 flex-wrap mt-1">
+                    <p class="text-xs font-medium text-slate-700 dark:text-slate-300">${day.date}</p>
+                    ${dayNoteBadge ? dayNoteBadge : ""}
+                  </div>
                 </div>
 
                 <div class="text-right flex flex-col items-end gap-1">
@@ -3144,8 +3153,8 @@
           return `
             <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
               <div>${day.shortDay} • ${day.date.slice(0, 5)}</div>
-              ${dayNoteBadge ? `<div class="mt-1">${dayNoteBadge}</div>` : ""}
               <div class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300 mt-0.5">${minutesToDuration(dayStoreMins)}h</div>
+              ${dayNoteBadge ? `<div class="mt-0.5">${dayNoteBadge}</div>` : ""}
             </th>
           `;
         }).join("");
