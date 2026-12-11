@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- SheetJS (XLSX) for reading ./schedule.xls or uploaded .xls/.xlsx files -->
+  <!-- SheetJS (XLSX) for reading ./schedule.xlsx or uploaded .xls/.xlsx files -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <style>
@@ -468,11 +468,11 @@
               </h1>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-100">
                 <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span id="dataSourceText">Synced with ./schedule.xls</span>
+                <span id="dataSourceText">Synced with ./schedule.xlsx</span>
               </span>
             </div>
             <p class="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Managed by Asmaa • Store Roster &amp; Shift Planner • Edits save locally (export PDF or re-sync ./schedule.xls)
+              Managed by Asmaa • Store Roster &amp; Shift Planner • Edits save locally (export PDF or re-sync ./schedule.xlsx)
             </p>
           </div>
         </div>
@@ -1052,14 +1052,14 @@
             </p>
           </div>
 
-          <!-- Factory Reset to ./schedule.xls Baseline (Available inside Settings when unlocked) -->
+          <!-- Factory Reset to ./schedule.xlsx Baseline (Available inside Settings when unlocked) -->
           <div id="settingsFactoryResetRow" class="hidden pt-2 border-t border-white/30 dark:border-white/15 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Reload ./schedule.xls Baseline</div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400">Clears local edits and fetches fresh ./schedule.xls (does not modify host file)</div>
+              <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Reload ./schedule.xlsx Baseline</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">Clears local edits and fetches fresh ./schedule.xlsx (does not modify host file)</div>
             </div>
             <button id="factoryResetBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/40 transition shrink-0">
-              Re-Sync ./schedule.xls
+              Re-Sync ./schedule.xlsx
             </button>
           </div>
         </div>
@@ -1251,7 +1251,7 @@
     }
 
     /*************************************************************************
-     * 2. ./schedule.xls FETCHER, SHEETJS PARSER & LOCALSTORAGE PERSISTENCE
+     * 2. ./schedule.xlsx FETCHER, SHEETJS PARSER & LOCALSTORAGE PERSISTENCE
      *************************************************************************/
     const EDIT_PASSCODE = "1111";
     const STORAGE_KEY_SCHEDULE = "bbw_oberhausen_schedule_v2";
@@ -1438,7 +1438,7 @@
      * Supports standard grid layouts where rows are days (Mon-Sun) and columns are employees,
      * or where a "Day / Date" header row identifies employee names across columns.
      */
-    function parseWorkbookToScheduleData(workbook, sourceTitle = "schedule.xls") {
+    function parseWorkbookToScheduleData(workbook, sourceTitle = "schedule.xlsx") {
       if (!workbook || !Array.isArray(workbook.SheetNames) || workbook.SheetNames.length === 0) {
         throw new Error("Workbook contains no sheets.");
       }
@@ -1545,27 +1545,27 @@
       });
 
       return {
-        selectedSheet: workbook.SheetNames[0] || "schedule.xls",
+        selectedSheet: workbook.SheetNames[0] || "schedule.xlsx",
         masterEmployees,
         weeks
       };
     }
 
     async function fetchAndParseRemoteScheduleXls() {
-      const cacheBustUrl = `./schedule.xls?v=${Date.now()}`;
+      const cacheBustUrl = `./schedule.xlsx?v=${Date.now()}`;
       const response = await fetch(cacheBustUrl, { cache: "no-store" });
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status} fetching ./schedule.xls`);
+        throw new Error(`HTTP ${response.status} fetching ./schedule.xlsx`);
       }
       const arrayBuffer = await response.arrayBuffer();
       if (!arrayBuffer || arrayBuffer.byteLength === 0) {
-        throw new Error("./schedule.xls is empty.");
+        throw new Error("./schedule.xlsx is empty.");
       }
       if (typeof XLSX === "undefined") {
         throw new Error("SheetJS library is not loaded.");
       }
       const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", cellDates: true });
-      return parseWorkbookToScheduleData(workbook, "schedule.xls");
+      return parseWorkbookToScheduleData(workbook, "schedule.xlsx");
     }
 
     function parseUploadedFile(file) {
@@ -1729,7 +1729,7 @@
       scheduleData: cloneData(initialWorkingSchedule),
       selectedWeekIndex: 0,
       sourceStatus: initialSavedSchedule ? "local_edits" : "empty_fallback",
-      sourceMessage: initialSavedSchedule ? "Live Schedule • Saved in Browser" : "Checking ./schedule.xls...",
+      sourceMessage: initialSavedSchedule ? "Live Schedule • Saved in Browser" : "Checking ./schedule.xlsx...",
       myName: "",
       friendName: "",
       compareOpen: false,
@@ -2520,7 +2520,7 @@
 
         sourceBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-100";
         sourceDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
-        sourceText.textContent = state.sourceMessage || "Synced with ./schedule.xls";
+        sourceText.textContent = state.sourceMessage || "Synced with ./schedule.xlsx";
       }
 
       const { weeks } = state.scheduleData;
@@ -3091,12 +3091,12 @@
             xls
           </div>
           <div class="space-y-1.5">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">No ./schedule.xls Data Loaded Yet</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">No ./schedule.xlsx Data Loaded Yet</h2>
             <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               ${
                 isFileProtocol
                   ? "Opened via file:// — browsers block fetch() on local files unless served over HTTP/HTTPS (such as GitHub Pages). You can choose a local .xls/.xlsx file below or start a blank week."
-                  : "Could not load ./schedule.xls from the host yet. Upload a .xls/.xlsx file manually or start a blank week and edit in Edit Mode."
+                  : "Could not load ./schedule.xlsx from the host yet. Upload a .xls/.xlsx file manually or start a blank week and edit in Edit Mode."
               }
             </p>
           </div>
@@ -3152,15 +3152,15 @@
           state.editCount = 0;
           state.selectedWeekIndex = 0;
           state.sourceStatus = "synced_xls";
-          state.sourceMessage = "Synced with ./schedule.xls";
+          state.sourceMessage = "Synced with ./schedule.xlsx";
           syncDefaultEmployeeSelection();
           closeSettingsModal();
           renderAll();
-          showToast("Re-synced baseline from ./schedule.xls", "✓");
+          showToast("Re-synced baseline from ./schedule.xlsx", "✓");
         } catch (err) {
           closeSettingsModal();
           document.getElementById("manualExcelInput").click();
-          showToast("Could not fetch ./schedule.xls — pick a file to reload baseline", "⚠️");
+          showToast("Could not fetch ./schedule.xlsx — pick a file to reload baseline", "⚠️");
         }
       });
 
@@ -3382,7 +3382,7 @@
 
       renderAll();
 
-      // Fetch ./schedule.xls after deployment (cache-busted) and merge if no local edits exist
+      // Fetch ./schedule.xlsx after deployment (cache-busted) and merge if no local edits exist
       (async () => {
         try {
           const remoteData = await fetchAndParseRemoteScheduleXls();
@@ -3395,14 +3395,14 @@
           }
           state.sourceStatus = "synced_xls";
           state.sourceMessage = initialSavedSchedule
-            ? "Saved Local Edits • ./schedule.xls Ready"
-            : "Synced with ./schedule.xls";
+            ? "Saved Local Edits • ./schedule.xlsx Ready"
+            : "Synced with ./schedule.xlsx";
           syncDefaultEmployeeSelection();
           renderAll();
         } catch (err) {
           if (!initialSavedSchedule) {
             state.sourceStatus = "fallback_needed";
-            state.sourceMessage = "./schedule.xls Unavailable • Local Fallback";
+            state.sourceMessage = "./schedule.xlsx Unavailable • Local Fallback";
             renderAll();
           }
         }
