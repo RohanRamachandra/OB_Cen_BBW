@@ -8,8 +8,8 @@
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
   <title>Bath and Body Works, Oberhausen — Live Edit Preview</title>
 
-  <!-- Browser Tab Favicon linked to repository BBW_LOGO.jpg -->
-  <link id="app-favicon" rel="icon" type="image/jpeg" href="./BBW_LOGO.jpg" />
+  <!-- Inline SVG Data URI Favicon (zero external broken dependencies) -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23005699'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-weight='700' font-size='20'%3EBBW%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -32,6 +32,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- SheetJS (XLSX) for reading ./schedule.xls or uploaded .xls/.xlsx files -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
   <style>
     /* =====================================================================
        1. MOBILE-LOCKED FULL-BLEED BACKGROUND & LIGHTER LIQUID GLASS BLUR
@@ -43,14 +46,14 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    /* Use clean Inter tabular numerals across all devices */
+    /* Clean Inter tabular numerals across all devices */
     .font-mono {
       font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1, "zero" 0;
     }
 
-    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg with fallback */
+    /* GPU-Promoted Fixed Wallpaper Stage using pure CSS gradients (no broken local image paths) */
     #bg-stage {
       position: fixed;
       top: 0;
@@ -60,8 +63,9 @@
       min-height: 100vh;
       background-color: #003a6b;
       background-image:
-        url('./BBW_BG.jpg'),
-        linear-gradient(135deg, #003a6b 0%, #005699 50%, #081c38 100%);
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 82% 25%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #003a6b 0%, #005699 52%, #081c38 100%);
       background-position: center center;
       background-size: cover;
       background-repeat: no-repeat;
@@ -84,25 +88,25 @@
       transform: translate3d(0, 0, 0);
       background: radial-gradient(
         circle at 50% 15%,
-        rgba(240, 248, 255, 0.22) 0%,
-        rgba(219, 237, 255, 0.40) 100%
+        rgba(240, 248, 255, 0.24) 0%,
+        rgba(219, 237, 255, 0.42) 100%
       );
       transition: background 0.25s ease;
     }
     html.dark #bg-scrim {
       background: radial-gradient(
         circle at 50% 15%,
-        rgba(5, 15, 30, 0.40) 0%,
-        rgba(3, 10, 22, 0.66) 100%
+        rgba(5, 15, 30, 0.42) 0%,
+        rgba(3, 10, 22, 0.68) 100%
       );
     }
 
     /* Outer Liquid Glass Panels */
     .liquid-glass {
-      background: rgba(255, 255, 255, 0.64);
-      backdrop-filter: blur(6px) saturate(135%);
-      -webkit-backdrop-filter: blur(6px) saturate(135%);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(8px) saturate(135%);
+      -webkit-backdrop-filter: blur(8px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.8),
         0 12px 34px rgba(0, 18, 42, 0.14);
@@ -110,7 +114,7 @@
       transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     html.dark .liquid-glass {
-      background: rgba(13, 25, 45, 0.56);
+      background: rgba(13, 25, 45, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.20);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.24),
@@ -119,16 +123,16 @@
 
     /* Elevated Sticky Header Glass */
     .liquid-glass-header {
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(7px) saturate(140%);
-      -webkit-backdrop-filter: blur(7px) saturate(140%);
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(8px) saturate(140%);
+      -webkit-backdrop-filter: blur(8px) saturate(140%);
       border-bottom: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
         inset 0 -1px 0 rgba(255, 255, 255, 0.45),
         0 8px 26px rgba(0, 18, 42, 0.12);
     }
     html.dark .liquid-glass-header {
-      background: rgba(10, 20, 38, 0.66);
+      background: rgba(10, 20, 38, 0.72);
       border-bottom: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.2),
@@ -137,22 +141,22 @@
 
     /* Inner Controls & Rows */
     .glass-subcontrol {
-      background: rgba(255, 255, 255, 0.58);
+      background: rgba(255, 255, 255, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
       transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .glass-subcontrol:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.80);
+      background: rgba(255, 255, 255, 0.84);
       border-color: rgba(255, 255, 255, 0.95);
     }
     html.dark .glass-subcontrol {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.09);
       border: 1px solid rgba(255, 255, 255, 0.17);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
     html.dark .glass-subcontrol:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.15);
       border-color: rgba(255, 255, 255, 0.30);
     }
 
@@ -170,11 +174,11 @@
 
     /* Inner Neutral Pill */
     .glass-subpill {
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.78);
     }
     html.dark .glass-subpill {
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.10);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
@@ -230,14 +234,14 @@
     }
 
     .card-accent-shared-shift {
-      background: rgba(255, 251, 235, 0.72) !important;
+      background: rgba(255, 251, 235, 0.76) !important;
       border: 1.5px solid rgba(245, 158, 11, 0.85) !important;
       box-shadow:
         inset 0 1px 0 rgba(253, 230, 138, 0.65),
         0 10px 30px rgba(120, 53, 15, 0.20) !important;
     }
     html.dark .card-accent-shared-shift {
-      background: rgba(46, 30, 14, 0.64) !important;
+      background: rgba(46, 30, 14, 0.68) !important;
       border: 1.5px solid rgba(251, 191, 36, 0.78) !important;
       box-shadow:
         inset 0 1px 0 rgba(251, 191, 36, 0.32),
@@ -245,21 +249,21 @@
     }
 
     .card-accent-shared-off {
-      background: rgba(250, 245, 255, 0.72) !important;
+      background: rgba(250, 245, 255, 0.76) !important;
       border: 1.5px solid rgba(168, 85, 247, 0.82) !important;
       box-shadow:
         inset 0 1px 0 rgba(233, 213, 255, 0.65),
         0 10px 30px rgba(88, 28, 135, 0.18) !important;
     }
     html.dark .card-accent-shared-off {
-      background: rgba(34, 18, 56, 0.64) !important;
+      background: rgba(34, 18, 56, 0.68) !important;
       border: 1.5px solid rgba(192, 132, 252, 0.75) !important;
       box-shadow:
         inset 0 1px 0 rgba(192, 132, 252, 0.32),
         0 12px 32px rgba(59, 7, 100, 0.42) !important;
     }
 
-    /* Subtle edit affordance on shift rows/cells when Edit Mode is active */
+    /* Subtle edit affordance on shift rows/cells when Edit Mode & Touch Edit are active */
     .editable-row {
       cursor: pointer;
     }
@@ -309,11 +313,11 @@
     }
 
     .sticky-cell-surface {
-      background-color: rgba(244, 249, 255, 0.94);
+      background-color: rgba(244, 249, 255, 0.96);
       color: #0f172a;
     }
     html.dark .sticky-cell-surface {
-      background-color: rgba(14, 26, 46, 0.94);
+      background-color: rgba(14, 26, 46, 0.96);
       color: #f8fafc;
     }
 
@@ -343,7 +347,6 @@
       #editShiftModal,
       #addEmployeeModal,
       #addWeekModal,
-      #passcodeModal,
       #commitConfirmModal,
       #bg-stage,
       #bg-scrim {
@@ -450,13 +453,12 @@
         <!-- Store Branding & Status -->
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl border border-white/40 flex items-center justify-center shadow-md shrink-0 overflow-hidden bg-[#005699]">
-            <img
-              id="headerLogo"
-              src="./BBW_LOGO_WHITE.jpg"
-              alt="Bath and Body Works, Oberhausen Logo"
-              class="w-full h-full object-cover"
-              onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'text-white font-bold text-xs\'>BBW</span>';"
-            />
+            <!-- Crisp Inline SVG Brand Badge -->
+            <svg class="w-7 h-7 text-white" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="4" y="6" width="24" height="22" rx="4" stroke="currentColor" stroke-width="2.2" />
+              <path d="M11 6V4.5a5 5 0 0 1 10 0V6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <text x="16" y="20.5" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="700" font-size="8.5">BBW</text>
+            </svg>
           </div>
 
           <div>
@@ -466,18 +468,18 @@
               </h1>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-100">
                 <span id="dataSourceDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span id="dataSourceText">Live Schedule • Saved</span>
+                <span id="dataSourceText">Synced with ./schedule.xls</span>
               </span>
             </div>
             <p class="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Managed by Asmaa • Store Roster &amp; Shift Planner
+              Managed by Asmaa • Store Roster &amp; Shift Planner • Edits save locally (export PDF or re-sync ./schedule.xls)
             </p>
           </div>
         </div>
 
-        <!-- Header Controls: Edit Mode Controls (only visible when unlocked), Settings & Export PDF -->
+        <!-- Header Controls: Edit Mode Controls (hidden until unlocked), Settings & Export PDF -->
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Touch-Guard Toggle ("Editing ON" / "Touches Locked") while in Edit Mode -->
+          <!-- Touch-Guard Toggle ("Editing ON" / "Touches OFF") while in Edit Mode -->
           <button
             id="editingOnBadge"
             type="button"
@@ -508,7 +510,7 @@
           <button
             id="resetDummyDataBtn"
             type="button"
-            title="Revert uncommitted session edits (does not modify external Excel files)"
+            title="Revert uncommitted session edits"
             class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 transition"
           >
             <svg class="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -548,7 +550,7 @@
       <div id="editModeBanner" class="hidden liquid-glass rounded-2xl px-4 py-3 border-2 border-amber-500/75 flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-amber-950 dark:text-amber-100">
           <span id="editSessionStatusPill" class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold uppercase">Edit Mode</span>
-          <span id="editModeBannerHint">Tap any shift row or calendar cell to edit. Saved in browser storage (not written back to schedule.xls).</span>
+          <span id="editModeBannerHint">Tap any shift row or calendar cell to edit. Saved in browser storage.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="quickAddShiftBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
@@ -562,9 +564,9 @@
 
       <!-- Liquid Glass Control Panel: ISO Week Navigator, View Toggle & Filters -->
       <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4 no-print">
-        <!-- Top Row: ISO Week Navigator (+ Add Week button beside right arrow) & View Mode Switcher -->
+        <!-- Top Row: ISO Week Navigator (+ New Week button beside right arrow) & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] [ + Add Week ] -->
+          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX: DD.MM – DD.MM.YYYY ] [ > ] [ + New Week ] -->
           <div class="flex items-center gap-1.5 w-full md:w-auto flex-wrap sm:flex-nowrap">
             <button
               id="prevWeekBtn"
@@ -615,7 +617,7 @@
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-              <span>New Week</span>
+              <span>+ New Week</span>
             </button>
           </div>
 
@@ -706,6 +708,9 @@
       <!-- Active Week Schedule Display -->
       <section id="scheduleContainer"></section>
 
+      <!-- Hidden File Input for Manual .xls / .xlsx Fallback or Re-Upload -->
+      <input id="manualExcelInput" type="file" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden no-print" />
+
     </main>
   </div>
 
@@ -763,7 +768,7 @@
           </div>
           <div>
             <label for="editHoursInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Net Hours (Auto)</label>
-            <input id="editHoursInput" type="text" placeholder="e.g. 5:30" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
+            <input id="editHoursInput" type="text" placeholder="e.g. 8:00" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
           </div>
         </div>
 
@@ -919,7 +924,7 @@
 
   <!-- Settings Modal: Theme, Calendar Axis, Sort Options & Passcode-Protected Edit Mode -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
-    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Display &amp; Manager Settings</h2>
@@ -1047,14 +1052,14 @@
             </p>
           </div>
 
-          <!-- Factory Reset to Default Dummy Schedule (Available inside Settings when unlocked) -->
-          <div id="settingsFactoryResetRow" class="hidden pt-2 border-t border-white/30 dark:border-white/15 flex items-center justify-between gap-2">
+          <!-- Factory Reset to ./schedule.xls Baseline (Available inside Settings when unlocked) -->
+          <div id="settingsFactoryResetRow" class="hidden pt-2 border-t border-white/30 dark:border-white/15 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Factory Reset</div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400">Restores initial baseline schedule (browser only; external Excel file is untouched)</div>
+              <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Reload ./schedule.xls Baseline</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">Clears local edits and fetches fresh ./schedule.xls (does not modify host file)</div>
             </div>
             <button id="factoryResetBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/40 transition shrink-0">
-              Factory Reset
+              Re-Sync ./schedule.xls
             </button>
           </div>
         </div>
@@ -1150,339 +1155,7 @@
 
   <script>
     /*************************************************************************
-     * 1. DEFAULT SCHEDULE DATA & STORAGE PERSISTENCE
-     *************************************************************************/
-    const EDIT_PASSCODE = "1111";
-    const STORAGE_KEY_SCHEDULE = "bbw_oberhausen_committed_schedule_v1";
-
-    const DEFAULT_ROSTER = [
-      "Asmaa",
-      "Vivian",
-      "Shabnam",
-      "Ralaha",
-      "Sebastian",
-      "Jumeirah",
-      "Pamela",
-      "Rohan",
-      "Enise",
-      "Meltem",
-      "Berzde",
-      "Mia"
-    ];
-
-    function createDummyScheduleData() {
-      const roster = [...DEFAULT_ROSTER];
-
-      function makeShift(start, end, note = "", explicitHours = "") {
-        if (note) {
-          return { start: "", end: "", hours: explicitHours || "", note };
-        }
-        return {
-          start,
-          end,
-          hours: explicitHours || computeShiftHoursWithManagerBreakRule(start, end)
-        };
-      }
-
-      return {
-        selectedSheet: "StoreSchedule",
-        masterEmployees: [...roster],
-        weeks: [
-          {
-            id: "cw49_preview",
-            tabName: "30.11 - 06.12",
-            label: "CW 49: 30.11 – 06.12.2026",
-            employees: [...roster],
-            days: [
-              {
-                date: "30.11.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
-                shifts: {
-                  Asmaa: makeShift("09:00", "15:00"),
-                  Vivian: makeShift("11:30", "20:30"),
-                  Shabnam: makeShift("10:00", "19:00"),
-                  Sebastian: makeShift("14:30", "20:30"),
-                  Jumeirah: makeShift("13:00", "18:00"),
-                  Pamela: makeShift("10:00", "15:00"),
-                  Enise: makeShift("13:00", "18:00"),
-                  Berzde: makeShift("15:30", "20:30")
-                }
-              },
-              {
-                date: "01.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
-                shifts: {
-                  Asmaa: makeShift("09:00", "15:00"),
-                  Ralaha: makeShift("11:30", "20:30"),
-                  Sebastian: makeShift("14:30", "20:30"),
-                  Pamela: makeShift("09:30", "14:30"),
-                  Rohan: makeShift("10:00", "15:00"),
-                  Mia: makeShift("16:30", "20:00")
-                }
-              },
-              {
-                date: "02.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
-                shifts: {
-                  Asmaa: makeShift("09:00", "18:00"),
-                  Vivian: makeShift("09:00", "18:00"),
-                  Shabnam: makeShift("11:30", "20:30"),
-                  Ralaha: makeShift("10:00", "19:00"),
-                  Jumeirah: makeShift("16:30", "20:30"),
-                  Pamela: makeShift("09:30", "14:30"),
-                  Rohan: makeShift("10:00", "15:00"),
-                  Berzde: makeShift("17:00", "20:00")
-                }
-              },
-              {
-                date: "03.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
-                shifts: {
-                  Asmaa: makeShift("09:00", "15:00"),
-                  Vivian: makeShift("10:00", "19:00"),
-                  Shabnam: makeShift("11:30", "20:30"),
-                  Sebastian: makeShift("14:30", "20:30"),
-                  Jumeirah: makeShift("13:00", "18:00")
-                }
-              },
-              {
-                date: "04.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
-                shifts: {
-                  Asmaa: makeShift("09:00", "15:00"),
-                  Vivian: makeShift("11:30", "20:30"),
-                  Shabnam: makeShift("13:30", "22:30"),
-                  Ralaha: makeShift("11:30", "20:30"),
-                  Sebastian: makeShift("16:30", "22:30"),
-                  Jumeirah: makeShift("17:30", "22:30"),
-                  Rohan: makeShift("13:00", "18:00"),
-                  Enise: makeShift("12:00", "19:30"),
-                  Mia: makeShift("16:30", "20:00")
-                }
-              },
-              {
-                date: "05.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
-                shifts: {
-                  Vivian: makeShift("10:00", "19:00"),
-                  Shabnam: makeShift("13:30", "22:30"),
-                  Ralaha: makeShift("11:30", "20:30"),
-                  Sebastian: makeShift("16:30", "22:30"),
-                  Jumeirah: makeShift("17:30", "22:30"),
-                  Rohan: makeShift("13:00", "18:00"),
-                  Enise: makeShift("12:00", "19:30"),
-                  Mia: makeShift("16:00", "20:00")
-                }
-              },
-              {
-                date: "06.12.26", dayName: "Sunday", shortDay: "Sun", tag: "",
-                shifts: {}
-              }
-            ]
-          },
-          {
-            id: "cw50_preview",
-            tabName: "07.12 - 13.12",
-            label: "CW 50: 07.12 – 13.12.2026",
-            employees: [...roster],
-            days: [
-              {
-                date: "07.12.26", dayName: "Monday", shortDay: "Mon", tag: "DELIVERY",
-                shifts: {
-                  Asmaa: makeShift("09:00", "15:00"),
-                  Vivian: makeShift("10:00", "19:00"),
-                  Sebastian: makeShift("14:30", "20:30"),
-                  Pamela: makeShift("09:30", "14:30"),
-                  Rohan: makeShift("10:00", "15:00"),
-                  Enise: makeShift("13:00", "18:00"),
-                  Berzde: makeShift("14:00", "20:30")
-                }
-              },
-              {
-                date: "08.12.26", dayName: "Tuesday", shortDay: "Tue", tag: "",
-                shifts: {
-                  Asmaa: makeShift("09:00", "15:00"),
-                  Vivian: makeShift("11:30", "20:30"),
-                  Shabnam: makeShift("11:30", "20:30"),
-                  Mia: makeShift("16:30", "20:00"),
-                  Meltem: makeShift("14:00", "19:00")
-                }
-              },
-              {
-                date: "09.12.26", dayName: "Wednesday", shortDay: "Wed", tag: "DELIVERY",
-                shifts: {
-                  Asmaa: makeShift("09:00", "22:30"),
-                  Vivian: makeShift("13:30", "22:30"),
-                  Shabnam: makeShift("10:00", "19:00"),
-                  Ralaha: makeShift("11:30", "20:30"),
-                  Sebastian: makeShift("15:30", "22:30"),
-                  Jumeirah: makeShift("13:00", "18:00"),
-                  Pamela: makeShift("09:30", "14:30"),
-                  Rohan: makeShift("10:00", "15:00"),
-                  Enise: makeShift("17:30", "22:30")
-                }
-              },
-              {
-                date: "10.12.26", dayName: "Thursday", shortDay: "Thu", tag: "",
-                shifts: {
-                  Vivian: makeShift("11:00", "15:00"),
-                  Shabnam: makeShift("10:00", "19:00"),
-                  Ralaha: makeShift("11:30", "20:30"),
-                  Sebastian: makeShift("14:30", "20:30"),
-                  Jumeirah: makeShift("13:00", "18:00"),
-                  Pamela: makeShift("09:30", "14:30"),
-                  Rohan: makeShift("10:00", "15:00"),
-                  Asmaa: makeShift("", "", "Urlaub", "5:00")
-                }
-              },
-              {
-                date: "11.12.26", dayName: "Friday", shortDay: "Fri", tag: "",
-                shifts: {
-                  Asmaa: makeShift("09:00", "18:00"),
-                  Shabnam: makeShift("13:30", "22:30"),
-                  Ralaha: makeShift("11:00", "20:00"),
-                  Sebastian: makeShift("16:30", "22:30"),
-                  Jumeirah: makeShift("13:00", "18:00"),
-                  Pamela: makeShift("09:30", "14:30"),
-                  Enise: makeShift("13:30", "22:30"),
-                  Mia: makeShift("16:30", "20:00")
-                }
-              },
-              {
-                date: "12.12.26", dayName: "Saturday", shortDay: "Sat", tag: "",
-                shifts: {
-                  Asmaa: makeShift("09:00", "18:00"),
-                  Vivian: makeShift("11:30", "20:30"),
-                  Shabnam: makeShift("13:30", "22:30"),
-                  Ralaha: makeShift("16:30", "22:30"),
-                  Sebastian: makeShift("13:00", "18:00"),
-                  Pamela: makeShift("10:00", "15:00"),
-                  Rohan: makeShift("10:00", "15:00"),
-                  Enise: makeShift("14:30", "22:30")
-                }
-              },
-              {
-                date: "13.12.26", dayName: "Sunday", shortDay: "Sun", tag: "Advents-Sonntag",
-                shifts: {
-                  Asmaa: makeShift("12:30", "18:30"),
-                  Vivian: makeShift("12:30", "18:30"),
-                  Shabnam: makeShift("12:30", "18:30"),
-                  Ralaha: makeShift("12:30", "18:30"),
-                  Sebastian: makeShift("12:30", "18:30"),
-                  Pamela: makeShift("12:30", "18:30"),
-                  Enise: makeShift("12:30", "18:30"),
-                  Meltem: makeShift("12:30", "18:30")
-                }
-              }
-            ]
-          }
-        ]
-      };
-    }
-
-    function cloneData(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    function loadInitialCommittedSchedule() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SCHEDULE);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
-            if (!Array.isArray(parsed.masterEmployees)) {
-              const allNames = new Set(DEFAULT_ROSTER);
-              parsed.weeks.forEach(w => (w.employees || []).forEach(e => allNames.add(e)));
-              parsed.masterEmployees = Array.from(allNames);
-            }
-            return parsed;
-          }
-        }
-      } catch (err) {
-        console.warn("Unable to read saved schedule:", err);
-      }
-      return createDummyScheduleData();
-    }
-
-    function persistCommittedSchedule(data) {
-      try {
-        localStorage.setItem(STORAGE_KEY_SCHEDULE, JSON.stringify(data));
-      } catch (err) {
-        console.warn("Unable to persist schedule:", err);
-      }
-    }
-
-    /*************************************************************************
-     * 2. ISO CALENDAR WEEK & DATE HELPERS
-     *************************************************************************/
-    function parseGermanShortDate(ddmmyy) {
-      // Converts "13.12.26" -> Date(2026, 11, 13)
-      const parts = String(ddmmyy || "").split(".").map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return null;
-      const year = parts[2] < 100 ? 2000 + parts[2] : parts[2];
-      return new Date(year, parts[1] - 1, parts[0]);
-    }
-
-    function formatDateDDMMYY(dateObj) {
-      const dd = String(dateObj.getDate()).padStart(2, "0");
-      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const yy = String(dateObj.getFullYear()).slice(-2);
-      return `${dd}.${mm}.${yy}`;
-    }
-
-    function formatDateDDMM(dateObj) {
-      const dd = String(dateObj.getDate()).padStart(2, "0");
-      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
-      return `${dd}.${mm}`;
-    }
-
-    function formatDateISO(dateObj) {
-      const yyyy = dateObj.getFullYear();
-      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const dd = String(dateObj.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function getISOWeekNumber(dateObj) {
-      const target = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-      const dayNum = target.getUTCDay() || 7;
-      target.setUTCDate(target.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
-      return Math.ceil((((target - yearStart) / 86400000) + 1) / 7);
-    }
-
-    function snapToMonday(dateObj) {
-      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
-      const diff = day === 0 ? -6 : 1 - day;
-      d.setDate(d.getDate() + diff);
-      return d;
-    }
-
-    function buildWeekMetadataFromMonday(mondayDate) {
-      const mon = snapToMonday(mondayDate);
-      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
-      const cw = getISOWeekNumber(mon);
-      const cwStr = String(cw).padStart(2, "0");
-      return {
-        monday: mon,
-        sunday: sun,
-        cw,
-        tabName: `${formatDateDDMM(mon)} - ${formatDateDDMM(sun)}`,
-        label: `CW ${cwStr}: ${formatDateDDMM(mon)} – ${formatDateDDMM(sun)}.${sun.getFullYear()}`
-      };
-    }
-
-    function getSuggestedNextMonday() {
-      const weeks = state.scheduleData.weeks || [];
-      if (weeks.length > 0) {
-        const lastWeek = weeks[weeks.length - 1];
-        const lastDay = lastWeek.days && lastWeek.days[lastWeek.days.length - 1];
-        const parsedLast = lastDay ? parseGermanShortDate(lastDay.date) : null;
-        if (parsedLast) {
-          const nextMon = new Date(parsedLast.getFullYear(), parsedLast.getMonth(), parsedLast.getDate() + 1);
-          return snapToMonday(nextMon);
-        }
-      }
-      return snapToMonday(new Date());
-    }
-
-    /*************************************************************************
-     * 3. TIME & SHIFT CALCULATION UTILITIES
+     * 1. TIME & SHIFT CALCULATION UTILITIES (DEFINED FIRST FOR SAFE INIT)
      *************************************************************************/
     function cleanDayTag(rawTag) {
       const txt = String(rawTag || "").trim();
@@ -1526,14 +1199,18 @@
       return `${h12}:${String(m).padStart(2, "0")} ${period}`;
     }
 
+    /**
+     * Break calculation rule:
+     * - >= 9 hours (540 mins) span -> 60-minute (1:00) break (e.g., 10:00 to 19:00 = 9h span -> 8:00 net)
+     * - > 6 hours (360 mins) and < 9 hours (540 mins) span -> 30-minute break
+     * - <= 6 hours (360 mins) span -> 0-minute break
+     */
     function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
       const s = timeToMinutes(startStr);
       const e = timeToMinutes(endStr);
       if (s === null || e === null || e <= s) return "";
       const span = e - s;
-      // Deduct a full 60-minute (1h) break for shifts of 9 hours or more (e.g., 10:00–19:00 = 540m -> 8:00h),
-      // 30 minutes for shifts over 6 hours (360m), and 0 minutes for shifts up to 6 hours (e.g., 09:00–15:00 = 6:00h).
-      const breakMins = span >= 540 ? 60 : span > 360 ? 30 : 0;
+      const breakMins = span >= 540 ? 60 : (span > 360 && span < 540) ? 30 : 0;
       const net = span - breakMins;
       return net > 0 ? minutesToDuration(net) : "";
     }
@@ -1574,6 +1251,468 @@
     }
 
     /*************************************************************************
+     * 2. ./schedule.xls FETCHER, SHEETJS PARSER & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    const EDIT_PASSCODE = "1111";
+    const STORAGE_KEY_SCHEDULE = "bbw_oberhausen_schedule_v2";
+    const STORAGE_KEY_BASELINE = "bbw_oberhausen_baseline_xls_v2";
+
+    const DAY_NAME_MAP = {
+      mon: { full: "Monday", short: "Mon" },
+      monday: { full: "Monday", short: "Mon" },
+      montag: { full: "Monday", short: "Mon" },
+      mo: { full: "Monday", short: "Mon" },
+      tue: { full: "Tuesday", short: "Tue" },
+      tuesday: { full: "Tuesday", short: "Tue" },
+      dienstag: { full: "Tuesday", short: "Tue" },
+      di: { full: "Tuesday", short: "Tue" },
+      wed: { full: "Wednesday", short: "Wed" },
+      wednesday: { full: "Wednesday", short: "Wed" },
+      mittwoch: { full: "Wednesday", short: "Wed" },
+      mi: { full: "Wednesday", short: "Wed" },
+      thu: { full: "Thursday", short: "Thu" },
+      thursday: { full: "Thursday", short: "Thu" },
+      donnerstag: { full: "Thursday", short: "Thu" },
+      do: { full: "Thursday", short: "Thu" },
+      fri: { full: "Friday", short: "Fri" },
+      friday: { full: "Friday", short: "Fri" },
+      freitag: { full: "Friday", short: "Fri" },
+      fr: { full: "Friday", short: "Fri" },
+      sat: { full: "Saturday", short: "Sat" },
+      saturday: { full: "Saturday", short: "Sat" },
+      samstag: { full: "Saturday", short: "Sat" },
+      sa: { full: "Saturday", short: "Sat" },
+      sun: { full: "Sunday", short: "Sun" },
+      sunday: { full: "Sunday", short: "Sun" },
+      sonntag: { full: "Sunday", short: "Sun" },
+      so: { full: "Sunday", short: "Sun" }
+    };
+
+    function createEmptyScheduleData(employees = ["Asmaa"]) {
+      const roster = Array.isArray(employees) && employees.length > 0 ? [...employees] : ["Asmaa"];
+      const baseMeta = buildWeekMetadataFromMonday(snapToMonday(new Date()));
+      const dayOrder = [
+        { full: "Monday", short: "Mon" },
+        { full: "Tuesday", short: "Tue" },
+        { full: "Wednesday", short: "Wed" },
+        { full: "Thursday", short: "Thu" },
+        { full: "Friday", short: "Fri" },
+        { full: "Saturday", short: "Sat" },
+        { full: "Sunday", short: "Sun" }
+      ];
+
+      return {
+        selectedSheet: "StoreSchedule",
+        masterEmployees: [...roster],
+        weeks: [
+          {
+            id: `week_${Date.now()}`,
+            tabName: baseMeta.tabName,
+            label: baseMeta.label,
+            employees: [...roster],
+            days: dayOrder.map((dn, idx) => {
+              const dt = new Date(baseMeta.monday.getFullYear(), baseMeta.monday.getMonth(), baseMeta.monday.getDate() + idx);
+              return {
+                date: formatDateDDMMYY(dt),
+                dayName: dn.full,
+                shortDay: dn.short,
+                tag: "",
+                shifts: {}
+              };
+            })
+          }
+        ]
+      };
+    }
+
+    function normalizeTimeToken(raw) {
+      if (raw === null || raw === undefined || raw === "") return "";
+      if (typeof raw === "number" && !isNaN(raw)) {
+        // Excel fractional day serial (e.g. 0.375 = 09:00)
+        const totalMins = Math.round((raw % 1) * 24 * 60);
+        return minutesToTime(totalMins % (24 * 60));
+      }
+      const str = String(raw).trim();
+      const match = str.match(/^(\d{1,2})[:.](\d{2})(?::\d{2})?$/);
+      if (match) {
+        const hh = Math.min(23, Math.max(0, parseInt(match[1], 10)));
+        const mm = Math.min(59, Math.max(0, parseInt(match[2], 10)));
+        return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function parseShiftCellValue(rawVal) {
+      if (rawVal === null || rawVal === undefined) return null;
+      const str = String(rawVal).trim();
+      if (!str || /^[-—/]$/.test(str) || /^(frei|off|day\s*off)$/i.test(str)) {
+        return null;
+      }
+
+      // Extract optional hours in parentheses e.g. "09:00 - 15:00 (6:00)" or "Urlaub (5:00)"
+      let explicitHours = "";
+      const parenMatch = str.match(/\((\d{1,2}[:.]\d{2})h?\)/i);
+      if (parenMatch) {
+        explicitHours = parenMatch[1].replace(".", ":");
+      }
+
+      // Match time range like "09:00 - 15:00", "9:00–19:00", "10.00 to 19.00"
+      const rangeMatch = str.match(/(\d{1,2}[:.]\d{2})\s*(?:-|–|—|to|bis)\s*(\d{1,2}[:.]\d{2})/i);
+      if (rangeMatch) {
+        const start = normalizeTimeToken(rangeMatch[1]);
+        const end = normalizeTimeToken(rangeMatch[2]);
+        const leftoverNote = str
+          .replace(rangeMatch[0], "")
+          .replace(/\(\d{1,2}[:.]\d{2}h?\)/i, "")
+          .replace(/^[,;/\s-]+|[,;/\s-]+$/g, "")
+          .trim();
+
+        const hours = explicitHours || computeShiftHoursWithManagerBreakRule(start, end);
+        return {
+          start,
+          end,
+          hours,
+          ...(leftoverNote ? { note: leftoverNote } : {})
+        };
+      }
+
+      // Otherwise treat as absence/leave/note (e.g. "Urlaub", "Krank", "Schule")
+      return {
+        start: "",
+        end: "",
+        hours: explicitHours,
+        note: str.replace(/\(\d{1,2}[:.]\d{2}h?\)/i, "").trim() || str
+      };
+    }
+
+    function normalizeExcelDate(rawVal, fallbackDateObj = null) {
+      if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+        return formatDateDDMMYY(rawVal);
+      }
+      if (typeof rawVal === "number" && !isNaN(rawVal) && typeof XLSX !== "undefined" && XLSX.SSF) {
+        const parsed = XLSX.SSF.parse_date_code(rawVal);
+        if (parsed && parsed.y && parsed.m && parsed.d) {
+          const dt = new Date(parsed.y, parsed.m - 1, parsed.d);
+          return formatDateDDMMYY(dt);
+        }
+      }
+      const str = String(rawVal || "").trim();
+      const dmY = str.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+      if (dmY) {
+        const dd = dmY[1].padStart(2, "0");
+        const mm = dmY[2].padStart(2, "0");
+        const yy = dmY[3].length === 4 ? dmY[3].slice(-2) : dmY[3].padStart(2, "0");
+        return `${dd}.${mm}.${yy}`;
+      }
+      const dmOnly = str.match(/^(\d{1,2})[./-](\d{1,2})\.?$/);
+      if (dmOnly) {
+        const dd = dmOnly[1].padStart(2, "0");
+        const mm = dmOnly[2].padStart(2, "0");
+        const yr = fallbackDateObj ? String(fallbackDateObj.getFullYear()).slice(-2) : String(new Date().getFullYear()).slice(-2);
+        return `${dd}.${mm}.${yr}`;
+      }
+      return fallbackDateObj ? formatDateDDMMYY(fallbackDateObj) : str;
+    }
+
+    function detectDayInfo(rawText, index) {
+      const txt = String(rawText || "").trim().toLowerCase();
+      for (const [key, info] of Object.entries(DAY_NAME_MAP)) {
+        if (txt === key || txt.startsWith(key + " ") || txt.startsWith(key + ",") || txt.startsWith(key + ".")) {
+          return info;
+        }
+      }
+      const fallbackDays = [
+        { full: "Monday", short: "Mon" },
+        { full: "Tuesday", short: "Tue" },
+        { full: "Wednesday", short: "Wed" },
+        { full: "Thursday", short: "Thu" },
+        { full: "Friday", short: "Fri" },
+        { full: "Saturday", short: "Sat" },
+        { full: "Sunday", short: "Sun" }
+      ];
+      return fallbackDays[index % 7];
+    }
+
+    /**
+     * Parses a SheetJS WorkBook into structured schedule weeks.
+     * Supports standard grid layouts where rows are days (Mon-Sun) and columns are employees,
+     * or where a "Day / Date" header row identifies employee names across columns.
+     */
+    function parseWorkbookToScheduleData(workbook, sourceTitle = "schedule.xls") {
+      if (!workbook || !Array.isArray(workbook.SheetNames) || workbook.SheetNames.length === 0) {
+        throw new Error("Workbook contains no sheets.");
+      }
+
+      const weeks = [];
+      const masterEmployeesSet = new Set();
+
+      workbook.SheetNames.forEach((sheetName, sheetIdx) => {
+        const sheet = workbook.Sheets[sheetName];
+        if (!sheet) return;
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: "" });
+        if (!Array.isArray(rows) || rows.length === 0) return;
+
+        // Locate header row containing day/date label and employee names
+        let headerRowIndex = -1;
+        let dayColIndex = 0;
+        let dateColIndex = -1;
+        let tagColIndex = -1;
+
+        for (let r = 0; r < Math.min(rows.length, 10); r++) {
+          const row = rows[r].map(c => String(c || "").trim());
+          const dayLikeIdx = row.findIndex(cell => /^(day|tag|wochentag|date|datum)$/i.test(cell));
+          const nonEmptyCount = row.filter(Boolean).length;
+          if (dayLikeIdx !== -1 || nonEmptyCount >= 3) {
+            headerRowIndex = r;
+            dayColIndex = dayLikeIdx !== -1 ? dayLikeIdx : 0;
+            dateColIndex = row.findIndex(cell => /^(date|datum)$/i.test(cell));
+            tagColIndex = row.findIndex(cell => /^(tag|note|info|event|hinweis)$/i.test(cell));
+            break;
+          }
+        }
+
+        if (headerRowIndex === -1) headerRowIndex = 0;
+        const headerRow = rows[headerRowIndex] || [];
+
+        const employeeColumns = [];
+        headerRow.forEach((cell, colIdx) => {
+          if (colIdx === dayColIndex || colIdx === dateColIndex || colIdx === tagColIndex) return;
+          const name = String(cell || "").trim();
+          if (!name || /^(total|sum|hours|std|store|notes?)$/i.test(name)) return;
+          const formatted = name.charAt(0).toUpperCase() + name.slice(1);
+          employeeColumns.push({ colIdx, name: formatted });
+          masterEmployeesSet.add(formatted);
+        });
+
+        const parsedDays = [];
+        for (let r = headerRowIndex + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const firstVal = String(row[dayColIndex] || "").trim();
+          const secondVal = dateColIndex !== -1 ? String(row[dateColIndex] || "").trim() : "";
+
+          if (/^(week\s*total|total|summe|gesamt)$/i.test(firstVal)) continue;
+
+          const hasAnyShift = employeeColumns.some(ec => parseShiftCellValue(row[ec.colIdx]) !== null);
+          const dayInfo = detectDayInfo(firstVal || secondVal, parsedDays.length);
+          const dateRaw = secondVal || (firstVal.match(/\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?/) ? firstVal : "");
+
+          if (!firstVal && !secondVal && !hasAnyShift) continue;
+
+          const dayShifts = {};
+          employeeColumns.forEach(ec => {
+            const parsedShift = parseShiftCellValue(row[ec.colIdx]);
+            if (parsedShift) {
+              dayShifts[ec.name] = parsedShift;
+            }
+          });
+
+          parsedDays.push({
+            date: normalizeExcelDate(dateRaw),
+            dayName: dayInfo.full,
+            shortDay: dayInfo.short,
+            tag: tagColIndex !== -1 ? cleanDayTag(row[tagColIndex]) : "",
+            shifts: dayShifts
+          });
+        }
+
+        if (parsedDays.length > 0) {
+          const firstDateObj = parseGermanShortDate(parsedDays[0].date) || snapToMonday(new Date());
+          const meta = buildWeekMetadataFromMonday(snapToMonday(firstDateObj));
+          const customLabel = sheetName && !/^sheet\d+$/i.test(sheetName.trim())
+            ? `${sheetName.trim()} (${meta.tabName})`
+            : meta.label;
+
+          weeks.push({
+            id: `xls_sheet_${sheetIdx}_${Date.now()}`,
+            tabName: meta.tabName,
+            label: customLabel,
+            employees: employeeColumns.map(ec => ec.name),
+            days: parsedDays
+          });
+        }
+      });
+
+      if (weeks.length === 0) {
+        throw new Error(`No valid schedule rows found in ${sourceTitle}.`);
+      }
+
+      const masterEmployees = Array.from(masterEmployeesSet);
+      weeks.forEach(w => {
+        if (!w.employees || w.employees.length === 0) {
+          w.employees = [...masterEmployees];
+        }
+      });
+
+      return {
+        selectedSheet: workbook.SheetNames[0] || "schedule.xls",
+        masterEmployees,
+        weeks
+      };
+    }
+
+    async function fetchAndParseRemoteScheduleXls() {
+      const cacheBustUrl = `./schedule.xls?v=${Date.now()}`;
+      const response = await fetch(cacheBustUrl, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} fetching ./schedule.xls`);
+      }
+      const arrayBuffer = await response.arrayBuffer();
+      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+        throw new Error("./schedule.xls is empty.");
+      }
+      if (typeof XLSX === "undefined") {
+        throw new Error("SheetJS library is not loaded.");
+      }
+      const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", cellDates: true });
+      return parseWorkbookToScheduleData(workbook, "schedule.xls");
+    }
+
+    function parseUploadedFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error("No file selected."));
+        if (typeof XLSX === "undefined") return reject(new Error("SheetJS library unavailable."));
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: "array", cellDates: true });
+            const parsed = parseWorkbookToScheduleData(workbook, file.name);
+            resolve(parsed);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error("Failed to read file."));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadSavedScheduleFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SCHEDULE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn("Unable to read saved schedule from localStorage:", err);
+      }
+      return null;
+    }
+
+    function loadSavedBaselineFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_BASELINE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn("Unable to read saved baseline from localStorage:", err);
+      }
+      return null;
+    }
+
+    function persistCommittedSchedule(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SCHEDULE, JSON.stringify(data));
+      } catch (err) {
+        console.warn("Unable to persist schedule to localStorage:", err);
+      }
+    }
+
+    function persistBaselineSchedule(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY_BASELINE, JSON.stringify(data));
+      } catch (err) {
+        console.warn("Unable to persist baseline to localStorage:", err);
+      }
+    }
+
+    /*************************************************************************
+     * 3. ISO CALENDAR WEEK & DATE HELPERS
+     *************************************************************************/
+    function parseGermanShortDate(ddmmyy) {
+      const parts = String(ddmmyy || "").split(".").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      const year = parts[2] < 100 ? 2000 + parts[2] : parts[2];
+      return new Date(year, parts[1] - 1, parts[0]);
+    }
+
+    function formatDateDDMMYY(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yy = String(dateObj.getFullYear()).slice(-2);
+      return `${dd}.${mm}.${yy}`;
+    }
+
+    function formatDateDDMM(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      return `${dd}.${mm}`;
+    }
+
+    function formatDateISO(dateObj) {
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getISOWeekNumber(dateObj) {
+      const target = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = target.getUTCDay() || 7;
+      target.setUTCDate(target.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
+      return Math.ceil((((target - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function snapToMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function buildWeekMetadataFromMonday(mondayDate) {
+      const mon = snapToMonday(mondayDate);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const cw = getISOWeekNumber(mon);
+      const cwStr = String(cw).padStart(2, "0");
+      return {
+        monday: mon,
+        sunday: sun,
+        cw,
+        tabName: `${formatDateDDMM(mon)} - ${formatDateDDMM(sun)}`,
+        label: `CW ${cwStr}: ${formatDateDDMM(mon)} – ${formatDateDDMM(sun)}.${sun.getFullYear()}`
+      };
+    }
+
+    function getSuggestedNextMonday() {
+      const weeks = state.scheduleData.weeks || [];
+      if (weeks.length > 0) {
+        const lastWeek = weeks[weeks.length - 1];
+        const lastDay = lastWeek.days && lastWeek.days[lastWeek.days.length - 1];
+        const parsedLast = lastDay ? parseGermanShortDate(lastDay.date) : null;
+        if (parsedLast) {
+          const nextMon = new Date(parsedLast.getFullYear(), parsedLast.getMonth(), parsedLast.getDate() + 1);
+          return snapToMonday(nextMon);
+        }
+      }
+      return snapToMonday(new Date());
+    }
+
+    /*************************************************************************
      * 4. APPLICATION STATE, PASSCODE UNLOCK, COMMIT & SETTINGS
      *************************************************************************/
     const defaultViewMode = window.innerWidth >= 768 ? "calendar" : "cards";
@@ -1581,18 +1720,22 @@
     const savedCardsSort = localStorage.getItem("shift_preview_cardsSort");
     const savedCalendarSort = localStorage.getItem("shift_preview_calendarSort");
 
-    const initialSchedule = loadInitialCommittedSchedule();
+    const initialSavedSchedule = loadSavedScheduleFromStorage();
+    const initialBaseline = loadSavedBaselineFromStorage() || initialSavedSchedule || createEmptyScheduleData(["Asmaa"]);
+    const initialWorkingSchedule = initialSavedSchedule || cloneData(initialBaseline);
 
     const state = {
-      committedSnapshot: cloneData(initialSchedule),
-      scheduleData: cloneData(initialSchedule),
-      selectedWeekIndex: Math.min(1, initialSchedule.weeks.length - 1),
-      myName: "Asmaa",
+      committedSnapshot: cloneData(initialBaseline),
+      scheduleData: cloneData(initialWorkingSchedule),
+      selectedWeekIndex: 0,
+      sourceStatus: initialSavedSchedule ? "local_edits" : "empty_fallback",
+      sourceMessage: initialSavedSchedule ? "Live Schedule • Saved in Browser" : "Checking ./schedule.xls...",
+      myName: "",
       friendName: "",
       compareOpen: false,
-      editMode: false, // Locked by default; unlocked via passcode 1111 inside Settings
-      touchEditEnabled: true, // Toggles tap/click shift editing ON/OFF while in Edit Mode
-      pendingActionAfterUnlock: null, // e.g., "addWeek" if user clicked + New Week while locked
+      editMode: false,
+      touchEditEnabled: true,
+      pendingActionAfterUnlock: null,
       editCount: 0,
       viewMode: (savedView === "cards" || savedView === "calendar") ? savedView : defaultViewMode,
       transposeCalendar: localStorage.getItem("shift_preview_transpose") === "true",
@@ -1604,41 +1747,19 @@
       exportLayout: "calendar"
     };
 
-    let toastTimer = null;
-    function showToast(message, icon = "✓") {
-      const toast = document.getElementById("toast");
-      const toastText = document.getElementById("toastText");
-      const toastIcon = document.getElementById("toastIcon");
-      if (!toast || !toastText || !toastIcon) return;
+    function syncDefaultEmployeeSelection() {
+      const activeWeek = state.scheduleData.weeks[state.selectedWeekIndex] || state.scheduleData.weeks[0];
+      const roster = (activeWeek && activeWeek.employees && activeWeek.employees.length > 0)
+        ? activeWeek.employees
+        : (state.scheduleData.masterEmployees || []);
 
-      toastIcon.textContent = icon;
-      toastText.textContent = message;
-      toast.classList.remove("hidden");
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 2600);
-    }
-
-    function applyTheme(theme) {
-      state.theme = theme;
-      localStorage.setItem("shift_preview_theme", theme);
-      const htmlEl = document.documentElement;
-      const settingsSunIcon = document.getElementById("settingsSunIcon");
-      const settingsMoonIcon = document.getElementById("settingsMoonIcon");
-      const settingsThemeLabel = document.getElementById("settingsThemeLabel");
-
-      if (theme === "dark") {
-        htmlEl.classList.add("dark");
-        if (settingsSunIcon) settingsSunIcon.classList.remove("hidden");
-        if (settingsMoonIcon) settingsMoonIcon.classList.add("hidden");
-        if (settingsThemeLabel) settingsThemeLabel.textContent = "Light";
-      } else {
-        htmlEl.classList.remove("dark");
-        if (settingsSunIcon) settingsSunIcon.classList.add("hidden");
-        if (settingsMoonIcon) settingsMoonIcon.classList.remove("hidden");
-        if (settingsThemeLabel) settingsThemeLabel.textContent = "Dark";
+      if (!state.myName && roster.includes("Asmaa")) {
+        state.myName = "Asmaa";
+      } else if (state.myName && roster.length > 0 && !roster.includes(state.myName)) {
+        state.myName = roster.includes("Asmaa") ? "Asmaa" : "";
+      }
+      if (state.friendName && roster.length > 0 && !roster.includes(state.friendName)) {
+        state.friendName = "";
       }
     }
 
@@ -1701,7 +1822,6 @@
         calHoursBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "hours" ? activeSortCls : inactiveSortCls}`;
       }
 
-      // Sync Edit Mode Section inside Settings
       const enterEditBtn = document.getElementById("settingsEnterEditBtn");
       const editHint = document.getElementById("settingsEditStatusHint");
       const factoryRow = document.getElementById("settingsFactoryResetRow");
@@ -1861,7 +1981,6 @@
       const picked = new Date(y, m - 1, d);
       const meta = buildWeekMetadataFromMonday(picked);
 
-      // Prevent duplicate week label
       const duplicate = state.scheduleData.weeks.some(w => w.label === meta.label);
       if (duplicate) {
         errMsg.textContent = `${meta.label} already exists in the schedule.`;
@@ -1869,8 +1988,7 @@
         return;
       }
 
-      // Collect complete master roster + any employees in existing weeks
-      const allRosterSet = new Set(state.scheduleData.masterEmployees || DEFAULT_ROSTER);
+      const allRosterSet = new Set(state.scheduleData.masterEmployees || ["Asmaa"]);
       state.scheduleData.weeks.forEach(w => (w.employees || []).forEach(emp => allRosterSet.add(emp)));
       const fullEmployees = Array.from(allRosterSet);
 
@@ -1916,7 +2034,6 @@
       };
 
       state.scheduleData.weeks.push(newWeekObj);
-      // Sort weeks chronologically by first day's date
       state.scheduleData.weeks.sort((a, b) => {
         const da = parseGermanShortDate(a.days[0]?.date);
         const db = parseGermanShortDate(b.days[0]?.date);
@@ -1967,9 +2084,7 @@
         return;
       }
 
-      // Format nicely (capitalize first letter if all lowercase)
       const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-
       const currentWeek = state.scheduleData.weeks[state.selectedWeekIndex];
       const masterList = state.scheduleData.masterEmployees || [];
 
@@ -1982,12 +2097,10 @@
         return;
       }
 
-      // Always add to masterEmployees so all future created weeks automatically include them
       if (!existsInMaster) {
         state.scheduleData.masterEmployees.push(formattedName);
       }
 
-      // Add to current week and all subsequent weeks (or just current week if unchecked)
       state.scheduleData.weeks.forEach((week, idx) => {
         const shouldAddToWeek = includeCurrentAndFuture
           ? idx >= state.selectedWeekIndex
@@ -2112,9 +2225,7 @@
           validationMsg.classList.remove("hidden");
           return;
         }
-        if (!hoursVal) {
-          hoursVal = computeShiftHoursWithManagerBreakRule(startVal, endVal);
-        }
+        hoursVal = computeShiftHoursWithManagerBreakRule(startVal, endVal) || hoursVal;
         day.shifts[empName] = {
           start: startVal,
           end: endVal,
@@ -2373,7 +2484,7 @@
         if (state.touchEditEnabled) {
           editingOnBadge.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white border border-amber-300 shadow-md transition select-none cursor-pointer";
           touchEditToggleLabel.textContent = "Editing ON";
-          editModeBannerHint.textContent = "Tap any shift row or calendar cell to edit. Saved in browser storage (not written back to schedule.xls).";
+          editModeBannerHint.textContent = "Tap any shift row or calendar cell to edit. Saved in browser storage.";
         } else {
           editingOnBadge.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 hover:bg-slate-800 text-amber-200 border border-amber-400/50 shadow-md transition select-none cursor-pointer";
           touchEditToggleLabel.textContent = "Touches OFF";
@@ -2409,7 +2520,7 @@
 
         sourceBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtint-emerald text-emerald-950 dark:text-emerald-100";
         sourceDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
-        sourceText.textContent = "Live Schedule • Saved Locally";
+        sourceText.textContent = state.sourceMessage || "Synced with ./schedule.xls";
       }
 
       const { weeks } = state.scheduleData;
@@ -2548,8 +2659,13 @@
 
     function renderCardsView(week) {
       const container = document.getElementById("scheduleContainer");
+      if (!week || !Array.isArray(week.days) || week.days.length === 0) {
+        renderEmptyScheduleFallback(container);
+        return;
+      }
       const weekEmployees = week.employees || [];
-      const { myName, friendName, onlySelected, cardsSort, editMode } = state;
+      const { myName, friendName, onlySelected, cardsSort } = state;
+      const canTapEdit = state.editMode && state.touchEditEnabled;
 
       const visibleEmployees = (onlySelected && (myName || friendName))
         ? weekEmployees.filter(e => e === myName || e === friendName)
@@ -2561,7 +2677,6 @@
         const isComparingPair = Boolean(myName && friendName && myName !== friendName);
         const overlap = isComparingPair ? calculateOverlap(myShift, friendShift) : null;
         const isSharedDayOff = isComparingPair && (!myShift || Boolean(myShift.note)) && (!friendShift || Boolean(friendShift.note));
-        const canTapEdit = state.editMode && state.touchEditEnabled;
 
         let totalStoreMins = 0;
         let totalWorkingCount = 0;
@@ -2699,9 +2814,15 @@
 
     function renderCalendarView(week) {
       const container = document.getElementById("scheduleContainer");
+      if (!week || !Array.isArray(week.days) || week.days.length === 0) {
+        renderEmptyScheduleFallback(container);
+        return;
+      }
       const weekEmployees = week.employees || [];
       const { myName, friendName, onlySelected, transposeCalendar, editMode, touchEditEnabled } = state;
       const canTapEdit = editMode && touchEditEnabled;
+
+      const filteredEmployees = (onlySelected && (myName || friendName))
         ? weekEmployees.filter(e => e === myName || e === friendName)
         : weekEmployees;
 
@@ -2962,6 +3083,56 @@
       bindShiftEditTriggers();
     }
 
+    function renderEmptyScheduleFallback(container) {
+      const isFileProtocol = window.location.protocol === "file:";
+      container.innerHTML = `
+        <div class="liquid-glass rounded-3xl p-6 sm:p-8 text-center space-y-4 max-w-xl mx-auto">
+          <div class="w-12 h-12 rounded-2xl subtint-amber text-amber-900 dark:text-amber-200 flex items-center justify-center mx-auto font-bold text-lg">
+            xls
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">No ./schedule.xls Data Loaded Yet</h2>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              ${
+                isFileProtocol
+                  ? "Opened via file:// — browsers block fetch() on local files unless served over HTTP/HTTPS (such as GitHub Pages). You can choose a local .xls/.xlsx file below or start a blank week."
+                  : "Could not load ./schedule.xls from the host yet. Upload a .xls/.xlsx file manually or start a blank week and edit in Edit Mode."
+              }
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <button id="fallbackPickFileBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
+              Select .xls / .xlsx File
+            </button>
+            <button id="fallbackStartBlankBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol text-slate-900 dark:text-white transition">
+              Start Blank Week
+            </button>
+          </div>
+        </div>
+      `;
+
+      const pickBtn = document.getElementById("fallbackPickFileBtn");
+      const blankBtn = document.getElementById("fallbackStartBlankBtn");
+      if (pickBtn) {
+        pickBtn.addEventListener("click", () => {
+          document.getElementById("manualExcelInput").click();
+        });
+      }
+      if (blankBtn) {
+        blankBtn.addEventListener("click", () => {
+          const blank = createEmptyScheduleData(["Asmaa"]);
+          state.scheduleData = cloneData(blank);
+          state.committedSnapshot = cloneData(blank);
+          state.selectedWeekIndex = 0;
+          state.sourceStatus = "blank_week";
+          state.sourceMessage = "Blank Week • Saved Locally";
+          syncDefaultEmployeeSelection();
+          renderAll();
+          showToast("Started a blank schedule week", "📅");
+        });
+      }
+    }
+
     function bindShiftEditTriggers() {
       if (!state.editMode || !state.touchEditEnabled) return;
       document.querySelectorAll("[data-edit-day]").forEach(el => {
@@ -2971,53 +3142,48 @@
           const emp = el.getAttribute("data-edit-emp") || "";
           openEditShiftModal(dIdx, emp);
         });
-      });
-    }
-
-    function renderAll() {
-      populateControls();
-      const week = state.scheduleData.weeks[state.selectedWeekIndex] || state.scheduleData.weeks[0];
-      renderSummaryBanner(week);
-      if (state.viewMode === "cards") {
-        renderCardsView(week);
-      } else {
-        renderCalendarView(week);
-      }
-    }
-
-    /*************************************************************************
-     * 9. INITIALIZATION & EVENT BINDINGS
-     *************************************************************************/
-    document.addEventListener("DOMContentLoaded", () => {
-      applyTheme(state.theme);
-      syncSettingsModalLabels();
-
-      // Quick Action Buttons in Edit Mode Banner
-      document.getElementById("quickAddShiftBtn").addEventListener("click", () => {
-        openEditShiftModal(0, state.myName || "");
+      document.getElementById("factoryResetBtn").addEventListener("click", async () => {
+        try {
+          const freshBaseline = await fetchAndParseRemoteScheduleXls();
+          state.committedSnapshot = cloneData(freshBaseline);
+          state.scheduleData = cloneData(freshBaseline);
+          persistBaselineSchedule(freshBaseline);
+          localStorage.removeItem(STORAGE_KEY_SCHEDULE);
+          state.editCount = 0;
+          state.selectedWeekIndex = 0;
+          state.sourceStatus = "synced_xls";
+          state.sourceMessage = "Synced with ./schedule.xls";
+          syncDefaultEmployeeSelection();
+          closeSettingsModal();
+          renderAll();
+          showToast("Re-synced baseline from ./schedule.xls", "✓");
+        } catch (err) {
+          closeSettingsModal();
+          document.getElementById("manualExcelInput").click();
+          showToast("Could not fetch ./schedule.xls — pick a file to reload baseline", "⚠️");
+        }
       });
 
-      document.getElementById("addEmployeeBtn").addEventListener("click", openAddEmployeeModal);
-
-      // Add New Week Button right beside the right arrow
-      document.getElementById("addNewWeekBtn").addEventListener("click", openAddWeekModal);
-
-      // Touch-Guard Toggle ("Editing ON" / "Touches OFF") while in Edit Mode
-      document.getElementById("editingOnBadge").addEventListener("click", () => {
-        state.touchEditEnabled = !state.touchEditEnabled;
-        renderAll();
-        showToast(
-          state.touchEditEnabled ? "Shift tap editing ON" : "Shift tap editing OFF (accidental touches blocked)",
-          state.touchEditEnabled ? "✎" : "🛡️"
-        );
-      });
-
-      // Dynamic Exit vs. Commit Changes Button
-      document.getElementById("commitChangesBtn").addEventListener("click", () => {
-        if (state.editCount > 0) {
-          openCommitConfirmModal();
-        } else {
-          exitEditModeWithoutChanges();
+      document.getElementById("manualExcelInput").addEventListener("change", async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = await parseUploadedFile(file);
+          state.committedSnapshot = cloneData(parsed);
+          state.scheduleData = cloneData(parsed);
+          persistBaselineSchedule(parsed);
+          persistCommittedSchedule(parsed);
+          state.editCount = 0;
+          state.selectedWeekIndex = 0;
+          state.sourceStatus = "uploaded_xls";
+          state.sourceMessage = `Loaded ${file.name} • Saved Locally`;
+          syncDefaultEmployeeSelection();
+          renderAll();
+          showToast(`Loaded schedule from ${file.name}`, "✓");
+        } catch (err) {
+          showToast(err.message || "Could not parse spreadsheet", "⚠️");
+        } finally {
+          e.target.value = "";
         }
       });
 
@@ -3034,7 +3200,6 @@
         showToast("Reverted uncommitted edits to last committed state", "↺");
       });
 
-      // Factory Reset inside Settings
       document.getElementById("factoryResetBtn").addEventListener("click", () => {
         const fresh = createDummyScheduleData();
         state.committedSnapshot = cloneData(fresh);
@@ -3044,10 +3209,9 @@
         state.selectedWeekIndex = 1;
         closeSettingsModal();
         renderAll();
-        showToast("Restored original factory dummy schedule", "↺");
+        showToast("Restored original CW 49 & CW 50 baseline schedule", "↺");
       });
 
-      // Add Employee Modal Bindings
       document.getElementById("closeAddEmpModalBtn").addEventListener("click", closeAddEmployeeModal);
       document.getElementById("cancelAddEmpBtn").addEventListener("click", closeAddEmployeeModal);
       document.getElementById("confirmAddEmpBtn").addEventListener("click", confirmAddEmployee);
@@ -3061,7 +3225,6 @@
         if (e.target === document.getElementById("addEmployeeModal")) closeAddEmployeeModal();
       });
 
-      // Add Week Modal Bindings
       document.getElementById("closeAddWeekModalBtn").addEventListener("click", closeAddWeekModal);
       document.getElementById("cancelAddWeekBtn").addEventListener("click", closeAddWeekModal);
       document.getElementById("newWeekMondayInput").addEventListener("change", updateNewWeekPreviewText);
@@ -3070,7 +3233,6 @@
         if (e.target === document.getElementById("addWeekModal")) closeAddWeekModal();
       });
 
-      // Edit Shift Modal Bindings
       document.getElementById("closeEditModalBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("cancelEditBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("editShiftModal").addEventListener("click", e => {
@@ -3083,7 +3245,6 @@
       document.getElementById("saveShiftBtn").addEventListener("click", saveEditedShift);
       document.getElementById("clearShiftBtn").addEventListener("click", clearSelectedShift);
 
-      // Settings Modal & Passcode Unlock Bindings
       document.getElementById("openSettingsBtn").addEventListener("click", () => openSettingsModal(false));
       document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
       document.getElementById("doneSettingsBtn").addEventListener("click", closeSettingsModal);
@@ -3148,7 +3309,6 @@
         renderAll();
       });
 
-      // Week & Filter Bindings
       document.getElementById("weekDropdown").addEventListener("change", e => {
         state.selectedWeekIndex = Number(e.target.value);
         renderAll();
@@ -3208,7 +3368,6 @@
         renderAll();
       });
 
-      // PDF Export Bindings
       document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
       document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
@@ -3222,6 +3381,32 @@
       });
 
       renderAll();
+
+      // Fetch ./schedule.xls after deployment (cache-busted) and merge if no local edits exist
+      (async () => {
+        try {
+          const remoteData = await fetchAndParseRemoteScheduleXls();
+          state.committedSnapshot = cloneData(remoteData);
+          persistBaselineSchedule(remoteData);
+
+          if (!initialSavedSchedule) {
+            state.scheduleData = cloneData(remoteData);
+            state.selectedWeekIndex = 0;
+          }
+          state.sourceStatus = "synced_xls";
+          state.sourceMessage = initialSavedSchedule
+            ? "Saved Local Edits • ./schedule.xls Ready"
+            : "Synced with ./schedule.xls";
+          syncDefaultEmployeeSelection();
+          renderAll();
+        } catch (err) {
+          if (!initialSavedSchedule) {
+            state.sourceStatus = "fallback_needed";
+            state.sourceMessage = "./schedule.xls Unavailable • Local Fallback";
+            renderAll();
+          }
+        }
+      })();
     });
   </script>
 </body>
