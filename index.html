@@ -11,6 +11,22 @@
   <!-- Browser Tab Favicon linked to repository BBW_LOGO.jpg -->
   <link id="app-favicon" rel="icon" type="image/jpeg" href="./BBW_LOGO.jpg" />
 
+  <!-- Tailwind CSS with class-based dark mode -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,6 +43,13 @@
       background-color: #06213c;
       min-height: 100vh;
       overflow-x: hidden;
+    }
+
+    /* Use clean Inter tabular numerals instead of iOS slashed-zero monospace */
+    .font-mono {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "zero" 0;
     }
     
     /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg */
