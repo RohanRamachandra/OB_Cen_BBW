@@ -8,8 +8,8 @@
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
   <title>Bath &amp; Body Works, Oberhusen — Store Roster &amp; Shift Planner</title>
 
-  <!-- Browser Tab Favicon matching reference HTML -->
-  <link id="app-favicon" rel="icon" type="image/jpeg" href="./BBW_LOGO.jpg" />
+  <!-- Squircle Browser Tab Favicon generated from ./BBW_LOGO.jpg with fallback -->
+  <link id="app-favicon" rel="icon" type="image/png" href="./BBW_LOGO.jpg" />
 
   <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -215,32 +215,32 @@
       border: 1px solid rgba(168, 85, 247, 0.58);
     }
     html.dark .subtint-violet {
-      background: rgba(168, 85, 247, 0.24);
-      border: 1px solid rgba(192, 132, 252, 0.52);
-    }
-
-    /* Official brand display typography for header title */
+    /* Official brand display typography for header title (semi-condensed editorial styling) */
     .bbw-brand-title {
-      font-family: 'Acumin Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-family: 'Acumin Pro SemiCondensed', 'Acumin Pro', 'Helvetica Neue Condensed', 'Arial Narrow', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-stretch: semi-condensed;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
     }
 
-    /* Compact amber/gold pill badge for Day Note column (e.g., Umbau, Feinschliff) */
+    /* Purple-400 pill badge rendered underneath the day of the week */
     .day-note-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       padding: 2px 8px;
       border-radius: 9999px;
       font-size: 10px;
       font-weight: 700;
-      line-height: 1.25;
-      background-color: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(217, 119, 6, 0.55);
-      color: #78350f;
+      line-height: 1.2;
+      background-color: rgba(192, 132, 252, 0.28); /* Tailwind purple-400 tint */
+      border: 1px solid rgba(192, 132, 252, 0.75); /* Tailwind purple-400 border */
+      color: #3b0764;
       white-space: nowrap;
     }
     html.dark .day-note-badge {
-      background-color: rgba(245, 158, 11, 0.24);
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      color: #fde68a;
+      background-color: rgba(192, 132, 252, 0.25); /* Tailwind purple-400 tint */
+      border: 1px solid rgba(192, 132, 252, 0.65); /* Tailwind purple-400 border */
+      color: #e9d5ff;
     }
 
     /* Outer Day Card Accent Borders & Glows */
@@ -435,9 +435,9 @@
         border-radius: 9999px;
         font-size: 8px;
         font-weight: 700;
-        background-color: #fef3c7 !important;
-        border: 1px solid #d97706 !important;
-        color: #78350f !important;
+        background-color: rgba(192, 132, 252, 0.28) !important;
+        border: 1px solid rgba(192, 132, 252, 0.8) !important;
+        color: #3b0764 !important;
         white-space: nowrap;
       }
 
@@ -505,7 +505,7 @@
 
           <div class="min-w-0">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="bbw-brand-title text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 class="bbw-brand-title text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
                 Bath &amp; Body Works, Oberhusen
               </h1>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200">
@@ -1263,11 +1263,65 @@
 
     function renderDayNoteBadgeHtml(rawTag, isPrint = false) {
       const cleaned = cleanDayTag(rawTag);
-      if (!cleaned) {
-        return `<span class="${isPrint ? "text-slate-400" : "text-slate-400 dark:text-slate-500"}">—</span>`;
-      }
+      if (!cleaned) return "";
       const cls = isPrint ? "print-day-note-badge" : "day-note-badge";
       return `<span class="${cls}">${cleaned}</span>`;
+    }
+
+    /**
+     * Renders ./BBW_LOGO.jpg into a smooth superellipse/squircle canvas icon
+     * and applies it to #app-favicon, falling back to an inline SVG squircle.
+     */
+    function applySquircleFavicon(imageUrl = "./BBW_LOGO.jpg") {
+      const linkEl = document.getElementById("app-favicon");
+      if (!linkEl) return;
+
+      const fallbackSvg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+        `<path d="M32 2C9.5 2 2 9.5 2 32s7.5 30 30 30 30-7.5 30-30S54.5 2 32 2z" fill="#003a6b"/>` +
+        `<text x="32" y="24" text-anchor="middle" fill="#ffffff" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="11">Bath</text>` +
+        `<text x="32" y="36" text-anchor="middle" fill="#ffffff" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="10.5">&amp;Body</text>` +
+        `<text x="32" y="48" text-anchor="middle" fill="#ffffff" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="10.5">Works</text>` +
+        `</svg>`
+      );
+      linkEl.href = `data:image/svg+xml,${fallbackSvg}`;
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const size = 64;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          // Smooth squircle path (superellipse-inspired cubic bezier)
+          const r = 18;
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(size - r, 0);
+          ctx.bezierCurveTo(size * 0.92, 0, size, size * 0.08, size, r);
+          ctx.lineTo(size, size - r);
+          ctx.bezierCurveTo(size, size * 0.92, size * 0.92, size, size - r, size);
+          ctx.lineTo(r, size);
+          ctx.bezierCurveTo(size * 0.08, size, 0, size * 0.92, 0, size - r);
+          ctx.lineTo(0, r);
+          ctx.bezierCurveTo(0, size * 0.08, size * 0.08, 0, r, 0);
+          ctx.closePath();
+          ctx.clip();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, size, size);
+          ctx.drawImage(img, 0, 0, size, size);
+
+          linkEl.href = canvas.toDataURL("image/png");
+        } catch (err) {
+          console.warn("Squircle favicon canvas conversion fallback:", err);
+        }
+      };
+      img.src = imageUrl;
     }
 
     function timeToMinutes(t) {
@@ -1870,6 +1924,66 @@
       return snapToMonday(new Date());
     }
 
+    /**
+     * Finds the week index matching the current ISO week or closest to today
+     * so startup displays the current week's plan instead of the oldest/earliest week.
+     */
+    function findCurrentOrClosestWeekIndex(weeks) {
+      if (!Array.isArray(weeks) || weeks.length === 0) return 0;
+
+      const today = new Date();
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const currentMonday = snapToMonday(todayMidnight);
+      const currentISOWeek = getISOWeekNumber(currentMonday);
+      const currentISOYr = currentMonday.getFullYear();
+
+      // 1. Exact Monday match for the active week
+      const exactMondayIdx = weeks.findIndex(w => {
+        const firstDayDate = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
+        if (!firstDayDate) return false;
+        const wMon = snapToMonday(firstDayDate);
+        return wMon.getTime() === currentMonday.getTime();
+      });
+      if (exactMondayIdx !== -1) return exactMondayIdx;
+
+      // 2. Match by ISO calendar week number & year
+      const isoMatchIdx = weeks.findIndex(w => {
+        const firstDayDate = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
+        if (!firstDayDate) return false;
+        const wMon = snapToMonday(firstDayDate);
+        return getISOWeekNumber(wMon) === currentISOWeek && wMon.getFullYear() === currentISOYr;
+      });
+      if (isoMatchIdx !== -1) return isoMatchIdx;
+
+      // 3. Check if today falls inside a week's Mon-Sun span
+      const containingIdx = weeks.findIndex(w => {
+        if (!w.days || w.days.length === 0) return false;
+        const startDt = parseGermanShortDate(w.days[0].date);
+        const endDt = parseGermanShortDate(w.days[w.days.length - 1].date);
+        if (!startDt || !endDt) return false;
+        const s = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+        const e = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate(), 23, 59, 59);
+        return todayMidnight >= s && todayMidnight <= e;
+      });
+      if (containingIdx !== -1) return containingIdx;
+
+      // 4. Closest week in time to current Monday
+      let bestIdx = 0;
+      let smallestDiff = Infinity;
+      weeks.forEach((w, idx) => {
+        const firstDayDate = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
+        if (!firstDayDate) return;
+        const wMon = snapToMonday(firstDayDate);
+        const diff = Math.abs(wMon.getTime() - currentMonday.getTime());
+        if (diff < smallestDiff) {
+          smallestDiff = diff;
+          bestIdx = idx;
+        }
+      });
+
+      return bestIdx;
+    }
+
     /*************************************************************************
      * 4. APPLICATION STATE, PASSCODE UNLOCK, COMMIT & SETTINGS
      *************************************************************************/
@@ -1885,7 +1999,7 @@
     const state = {
       committedSnapshot: cloneData(initialBaseline),
       scheduleData: cloneData(initialWorkingSchedule),
-      selectedWeekIndex: 0,
+      selectedWeekIndex: findCurrentOrClosestWeekIndex(initialWorkingSchedule.weeks),
       sourceStatus: initialSavedSchedule ? "local_edits" : "empty_fallback",
       sourceMessage: initialSavedSchedule ? "Live. updated locally" : "Live. last updated today",
       myName: "",
@@ -3167,59 +3281,141 @@
         });
 
         const cleanTag = cleanDayTag(day.tag);
-
-        const cells = visibleEmployees.map(emp => {
-          const shift = day.shifts[emp];
-          const isMe = emp === myName;
-          const isFriend = emp === friendName;
-
-          let tdStyle = overlap
-            ? "bg-amber-400/22 dark:bg-amber-400/18 text-slate-900 dark:text-slate-100"
-            : isSharedDayOff
-            ? "bg-purple-400/22 dark:bg-purple-400/18 text-slate-900 dark:text-slate-100"
-            : "bg-transparent text-slate-900 dark:text-slate-100";
-
-          if (isMe) {
-            tdStyle = shift
-              ? "bg-emerald-500/28 dark:bg-emerald-500/26 border-x-2 border-emerald-500/75 font-bold text-emerald-950 dark:text-emerald-100"
-              : "bg-emerald-500/14 dark:bg-emerald-500/14 border-x-2 border-emerald-500/75 text-slate-700 dark:text-slate-300";
-          } else if (isFriend) {
-            tdStyle = shift
-              ? "bg-sky-500/28 dark:bg-sky-500/26 border-x-2 border-sky-500/75 font-bold text-sky-950 dark:text-sky-100"
-              : "bg-sky-500/14 dark:bg-sky-500/14 border-x-2 border-sky-500/75 text-slate-700 dark:text-slate-300";
-          }
-
-          let content = `<span class="text-slate-400 dark:text-slate-500">—</span>`;
-          if (shift) {
-            if (shift.note) {
-              content = `<span class="px-2 py-0.5 rounded-lg subtint-amber text-amber-950 dark:text-amber-100 font-sans font-semibold text-[11px]">${shift.note}${shift.hours ? ` (${shift.hours})` : ""}</span>`;
-            } else {
-              content = `<div>${formatDisplayTime(shift.start)}–${formatDisplayTime(shift.end)}</div>${shift.hours ? `<div class="text-[10px] text-slate-700 dark:text-slate-300 font-sans">${shift.hours}h</div>` : ""}`;
-            }
-          }
-
-          return `
-            <td
-              data-edit-day="${dayIdx}"
-              data-edit-emp="${emp}"
-              class="px-2.5 py-2.5 text-center border-b border-r border-white/30 dark:border-white/12 whitespace-nowrap text-xs font-mono ${tdStyle} ${canTapEdit ? "editable-cell" : ""}"
-            >
-              ${content}
+        const badgeHtml = renderDayNoteBadgeHtml(cleanTag, true);
+        return `
+          <tr>
+            <td class="print-day-col">
+              <div>${day.shortDay} • ${day.date}</div>
+              ${badgeHtml ? `<div style="margin-top:2px;">${badgeHtml}</div>` : ""}
             </td>
+            <td style="font-weight:600;color:#334155;">${minutesToDuration(dayStoreMins)}</td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join("");
+
+      const totalCells = exportEmployees.map(emp => `<td>${minutesToDuration(weekTotals[emp] || 0)}</td>`).join("");
+
+      return `
+        <div class="print-week-block">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Bath &amp; Body Works, Oberhusen • ${week.label}</div>
+            <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
+          </div>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;min-width:92px;">Date / Day</th>
+                <th style="min-width:52px;">Store Hrs</th>
+                ${exportEmployees.map(e => `<th>${e}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="print-total-row">
+                <td style="text-align:left;">Week Total</td>
+                <td>${minutesToDuration(fullWeekStoreMins)}</td>
+                ${totalCells}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function generatePrintCards(week, exportEmployees) {
+      const cardsHtml = week.days.map(day => {
+        const visibleShifts = exportEmployees
+          .filter(emp => Boolean(day.shifts[emp]))
+          .map(emp => ({ emp, shift: day.shifts[emp] }));
+
+        const rows = visibleShifts.map(({ emp, shift }) => {
+          const isMe = emp === state.myName;
+          const isFriend = emp === state.friendName;
+          const cls = isMe ? "print-highlight-me" : isFriend ? "print-highlight-friend" : "";
+          const timeStr = shift.note ? `${shift.note} ${shift.hours ? "(" + shift.hours + ")" : ""}` : `${shift.start}–${shift.end}`;
+          return `<div class="print-card-row ${cls}"><span>${emp}</span><span>${timeStr}</span></div>`;
+        }).join("");
+
+        const dayBadge = renderDayNoteBadgeHtml(day.tag, true);
+
+        return `
+          <div class="print-card-item">
+            <h3>${day.dayName} (${day.date})</h3>
+            ${dayBadge ? `<div style="margin-bottom:5px;">${dayBadge}</div>` : ""}
+            ${rows || '<div style="font-size:9px;font-style:italic;">No shifts</div>'}
+          </div>
+        `;
+      }).join("");
+<!-- ... existing ... -->
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
+                    ${
+                      overlap
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">🤝 ${overlap.start}–${overlap.end}</span>`
+                        : isSharedDayOff
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-violet text-purple-950 dark:text-purple-100">🏖️ Both off</span>`
+                        : myShift
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-emerald text-emerald-950 dark:text-emerald-100">Your Shift</span>`
+                        : ""
+                    }
+                  </div>
+                  <div class="mt-0.5">
+                    <p class="text-xs font-medium text-slate-700 dark:text-slate-300">${day.date}</p>
+                    ${cleanTag ? `<div class="mt-1">${renderDayNoteBadgeHtml(cleanTag, false)}</div>` : ""}
+                  </div>
+                </div>
+<!-- ... existing ... -->
+      if (transposeCalendar) {
+        const dayHeaderCells = week.days.map(day => {
+          let dayStoreMins = 0;
+          weekEmployees.forEach(emp => {
+            if (day.shifts[emp]) dayStoreMins += getShiftMinutes(day.shifts[emp]);
+          });
+          const dayNoteBadge = renderDayNoteBadgeHtml(day.tag, false);
+          return `
+            <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">
+              <div>${day.shortDay} • ${day.date.slice(0, 5)}</div>
+              <div class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</div>
+              ${dayNoteBadge ? `<div class="mt-1">${dayNoteBadge}</div>` : ""}
+            </th>
           `;
         }).join("");
 
+        const personRows = visibleEmployees.map(emp => {
+<!-- ... existing ... -->
+        container.innerHTML = `
+          <div class="liquid-glass rounded-3xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[72vh]">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr>
+                    <th class="sticky-corner sticky-cell-surface px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">Team Member</th>
+                    ${dayHeaderCells}
+                    <th class="sticky-header sticky-cell-surface px-3 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b whitespace-nowrap">
+                      <div>WEEK TOTAL</div>
+                      <div class="text-[10px] font-mono font-bold text-[#009969] dark:text-emerald-300 mt-0.5">${minutesToDuration(totalWeekStoreMins)}h</div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${personRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        bindShiftEditTriggers();
+        return;
+      }
+<!-- ... existing ... -->
         const stickyDayCellTint = overlap
           ? "bg-amber-100/95 dark:bg-amber-950/90 border-l-4 border-l-amber-500"
           : isSharedDayOff
           ? "bg-purple-100/95 dark:bg-purple-950/90 border-l-4 border-l-purple-500"
           : "sticky-cell-surface";
 
-        const noteCellTint = overlap
-          ? "bg-amber-50/90 dark:bg-amber-950/75"
-          : isSharedDayOff
-          ? "bg-purple-50/90 dark:bg-purple-950/75"
-          : "sticky-cell-surface";
+        const dayNoteBadge = renderDayNoteBadgeHtml(cleanTag, false);
 
         return `
           <tr>
@@ -3228,10 +3424,8 @@
                 <span class="text-xs font-bold text-slate-900 dark:text-white">${day.shortDay} • ${day.date.slice(0, 5)}</span>
                 <span class="text-[10px] font-mono font-semibold text-slate-600 dark:text-slate-300">${minutesToDuration(dayStoreMins)}h</span>
               </div>
+              ${dayNoteBadge ? `<div class="mt-1">${dayNoteBadge}</div>` : ""}
               ${overlap ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>` : isSharedDayOff ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>` : ""}
-            </td>
-            <td class="px-2.5 py-2 text-center border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap ${noteCellTint}">
-              ${renderDayNoteBadgeHtml(day.tag, false)}
             </td>
             ${cells}
           </tr>
@@ -3257,7 +3451,6 @@
               <thead>
                 <tr>
                   <th class="sticky-corner sticky-cell-surface px-2.5 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">Date / Store Hrs</th>
-                  <th class="sticky-header sticky-cell-surface px-2.5 py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 border-b border-r border-white/35 dark:border-white/15 whitespace-nowrap">Day Note</th>
                   ${headerCells}
                 </tr>
               </thead>
@@ -3266,9 +3459,6 @@
                 <tr>
                   <td class="sticky-col sticky-cell-surface px-3 py-2.5 text-xs font-bold uppercase text-slate-900 dark:text-white border-r border-white/35 dark:border-white/15">
                     Week Total (${minutesToDuration(totalWeekStoreMins)}h)
-                  </td>
-                  <td class="sticky-cell-surface px-2.5 py-2.5 text-center text-xs font-bold text-slate-500 dark:text-slate-400 border-r border-white/35 dark:border-white/15">
-                    —
                   </td>
                   ${totalCells}
                 </tr>
@@ -3279,369 +3469,20 @@
       `;
       bindShiftEditTriggers();
     }
-
-    function renderEmptyScheduleFallback(container) {
-      const isFileProtocol = window.location.protocol === "file:";
-      container.innerHTML = `
-        <div class="liquid-glass rounded-3xl p-6 sm:p-8 text-center space-y-4 max-w-xl mx-auto">
-          <div class="w-12 h-12 rounded-2xl subtint-amber text-amber-900 dark:text-amber-200 flex items-center justify-center mx-auto font-bold text-lg">
-            xlsx
-          </div>
-          <div class="space-y-1.5">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">No ./schedule.xlsx Data Loaded Yet</h2>
-            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              ${
-                isFileProtocol
-                  ? "Opened via file:// — browsers block fetch() on local files unless served over HTTP/HTTPS (such as GitHub Pages). Choose your .xlsx file below or start a blank week."
-                  : "Could not load ./schedule.xlsx from the host yet. Upload a .xlsx file manually or start a blank week and edit in Edit Mode."
-              }
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-            <button id="fallbackPickFileBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
-              Select .xlsx File
-            </button>
-            <button id="fallbackStartBlankBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol text-slate-900 dark:text-white transition">
-              Start Blank Week
-            </button>
-          </div>
-        </div>
-      `;
-
-      const pickBtn = document.getElementById("fallbackPickFileBtn");
-      const blankBtn = document.getElementById("fallbackStartBlankBtn");
-      if (pickBtn) {
-        pickBtn.addEventListener("click", () => {
-          document.getElementById("manualExcelInput").click();
-        });
-      }
-      if (blankBtn) {
-        blankBtn.addEventListener("click", () => {
-          const blank = createEmptyScheduleData(["Asmaa"]);
-          state.scheduleData = cloneData(blank);
-          state.committedSnapshot = cloneData(blank);
-          state.selectedWeekIndex = 0;
-          state.sourceStatus = "blank_week";
-          state.sourceMessage = "Blank Week • Saved Locally";
-          syncDefaultEmployeeSelection();
-          renderAll();
-          showToast("Started a blank schedule week", "📅");
-        });
-      }
-    }
-
-    function bindShiftEditTriggers() {
-      if (!state.editMode || !state.touchEditEnabled) return;
-      document.querySelectorAll("[data-edit-day]").forEach(el => {
-        el.addEventListener("click", e => {
-          e.stopPropagation();
-          const dIdx = Number(el.getAttribute("data-edit-day"));
-          const emp = el.getAttribute("data-edit-emp") || "";
-          openEditShiftModal(dIdx, emp);
-        });
-      });
-    }
-
-    function renderAll() {
-      syncDefaultEmployeeSelection();
-      populateControls();
-      const week = state.scheduleData.weeks[state.selectedWeekIndex];
-      renderSummaryBanner(week);
-      if (!week) {
-        renderEmptyScheduleFallback(document.getElementById("scheduleContainer"));
-        return;
-      }
-      if (state.viewMode === "cards") {
-        renderCardsView(week);
-      } else {
-        renderCalendarView(week);
-      }
-    }
-
-    /*************************************************************************
-     * 9. INITIALIZATION & EVENT LISTENERS (PROPERLY NESTED IN DOMCONTENTLOADED)
-     *************************************************************************/
+<!-- ... existing ... -->
     window.addEventListener("DOMContentLoaded", () => {
+      applySquircleFavicon("./BBW_LOGO.jpg");
       applyTheme(state.theme);
 
       document.getElementById("editingOnBadge").addEventListener("click", () => {
-        if (!state.editMode) return;
-        state.touchEditEnabled = !state.touchEditEnabled;
-        renderAll();
-        showToast(
-          state.touchEditEnabled ? "Shift tap/click editing enabled" : "Accidental touch guard enabled",
-          state.touchEditEnabled ? "✎" : "🛡️"
-        );
-      });
-
-      document.getElementById("commitChangesBtn").addEventListener("click", () => {
-        if (!state.editMode) return;
-        if (state.editCount > 0) {
-          openCommitConfirmModal();
-        } else {
-          exitEditModeWithoutChanges();
-        }
-      });
-
-      document.getElementById("addNewWeekBtn").addEventListener("click", openAddWeekModal);
-      document.getElementById("addEmployeeBtn").addEventListener("click", openAddEmployeeModal);
-      document.getElementById("quickAddShiftBtn").addEventListener("click", () => {
-        openEditShiftModal(0, state.myName || "");
-      });
-
-      document.getElementById("factoryResetBtn").addEventListener("click", async () => {
-        try {
-          const freshBaseline = await fetchAndParseRemoteScheduleXlsx();
-          state.committedSnapshot = cloneData(freshBaseline);
-          state.scheduleData = cloneData(freshBaseline);
-          persistBaselineSchedule(freshBaseline);
-          localStorage.removeItem(STORAGE_KEY_SCHEDULE);
-          state.editCount = 0;
-          state.selectedWeekIndex = 0;
-          state.sourceStatus = "synced_xlsx";
-          state.sourceMessage = "Live. last updated today";
-          syncDefaultEmployeeSelection();
-          closeSettingsModal();
-          renderAll();
-          showToast("Re-synced baseline from ./schedule.xlsx", "✓");
-        } catch (err) {
-          closeSettingsModal();
-          document.getElementById("manualExcelInput").click();
-          showToast("Could not fetch ./schedule.xlsx — pick a file to reload baseline", "⚠️");
-        }
-      });
-
-      document.getElementById("manualExcelInput").addEventListener("change", async e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const parsed = await parseUploadedFile(file);
-          state.committedSnapshot = cloneData(parsed);
-          state.scheduleData = cloneData(parsed);
-          persistBaselineSchedule(parsed);
-          persistCommittedSchedule(parsed);
-          state.editCount = 0;
-          state.selectedWeekIndex = 0;
-          state.sourceStatus = "uploaded_xlsx";
-          state.sourceMessage = "Live. last updated today";
-          syncDefaultEmployeeSelection();
-          renderAll();
-          showToast(`Loaded schedule from ${file.name}`, "✓");
-        } catch (err) {
-          showToast(err.message || "Could not parse spreadsheet", "⚠️");
-        } finally {
-          e.target.value = "";
-        }
-      });
-
-      document.getElementById("cancelCommitBtn").addEventListener("click", closeCommitConfirmModal);
-      document.getElementById("confirmCommitBtn").addEventListener("click", executeCommitChanges);
-      document.getElementById("commitConfirmModal").addEventListener("click", e => {
-        if (e.target === document.getElementById("commitConfirmModal")) closeCommitConfirmModal();
-      });
-
-      document.getElementById("resetDummyDataBtn").addEventListener("click", () => {
-        state.scheduleData = cloneData(state.committedSnapshot);
-        state.editCount = 0;
-        renderAll();
-        showToast("Reverted uncommitted edits to last committed state", "↺");
-      });
-
-      document.getElementById("closeAddEmpModalBtn").addEventListener("click", closeAddEmployeeModal);
-      document.getElementById("cancelAddEmpBtn").addEventListener("click", closeAddEmployeeModal);
-      document.getElementById("confirmAddEmpBtn").addEventListener("click", confirmAddEmployee);
-      document.getElementById("newEmployeeNameInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          confirmAddEmployee();
-        }
-      });
-      document.getElementById("addEmployeeModal").addEventListener("click", e => {
-        if (e.target === document.getElementById("addEmployeeModal")) closeAddEmployeeModal();
-      });
-
-      document.getElementById("closeAddWeekModalBtn").addEventListener("click", closeAddWeekModal);
-      document.getElementById("cancelAddWeekBtn").addEventListener("click", closeAddWeekModal);
-      document.getElementById("newWeekMondayInput").addEventListener("change", updateNewWeekPreviewText);
-      document.getElementById("confirmAddWeekBtn").addEventListener("click", createAndSwitchToNewWeek);
-      document.getElementById("addWeekModal").addEventListener("click", e => {
-        if (e.target === document.getElementById("addWeekModal")) closeAddWeekModal();
-      });
-
-      document.getElementById("closeEditModalBtn").addEventListener("click", closeEditShiftModal);
-      document.getElementById("cancelEditBtn").addEventListener("click", closeEditShiftModal);
-      document.getElementById("editShiftModal").addEventListener("click", e => {
-        if (e.target === document.getElementById("editShiftModal")) closeEditShiftModal();
-      });
-      document.getElementById("editDaySelect").addEventListener("change", populateEditFieldsFromCurrentSelection);
-      document.getElementById("editEmpSelect").addEventListener("change", populateEditFieldsFromCurrentSelection);
-      document.getElementById("editStartInput").addEventListener("change", autoRecalculateEditHours);
-      document.getElementById("editEndInput").addEventListener("change", autoRecalculateEditHours);
-      document.getElementById("saveShiftBtn").addEventListener("click", saveEditedShift);
-      document.getElementById("clearShiftBtn").addEventListener("click", clearSelectedShift);
-
-      document.getElementById("openSettingsBtn").addEventListener("click", () => openSettingsModal(false));
-      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
-      document.getElementById("doneSettingsBtn").addEventListener("click", closeSettingsModal);
-      document.getElementById("settingsModal").addEventListener("click", e => {
-        if (e.target === document.getElementById("settingsModal")) closeSettingsModal();
-      });
-
-      document.getElementById("settingsEnterEditBtn").addEventListener("click", () => {
-        if (state.editMode) return;
-        const promptBox = document.getElementById("passcodePromptBox");
-        const inputEl = document.getElementById("editPasscodeInput");
-        document.getElementById("passcodeErrorMsg").classList.add("hidden");
-        promptBox.classList.remove("hidden");
-        inputEl.value = "";
-        inputEl.focus();
-      });
-
-      document.getElementById("verifyPasscodeBtn").addEventListener("click", attemptUnlockEditMode);
-      document.getElementById("editPasscodeInput").addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          attemptUnlockEditMode();
-        }
-      });
-
-      document.getElementById("settingsThemeBtn").addEventListener("click", () => {
-        applyTheme(state.theme === "dark" ? "light" : "dark");
-      });
-
-      document.getElementById("settingsTransposeBtn").addEventListener("click", () => {
-        state.transposeCalendar = !state.transposeCalendar;
-        localStorage.setItem("shift_preview_transpose", String(state.transposeCalendar));
-        syncSettingsModalLabels();
-        renderAll();
-      });
-
-      document.getElementById("cardsSortStartTimeBtn").addEventListener("click", () => {
-        state.cardsSort = "startTime";
-        localStorage.setItem("shift_preview_cardsSort", "startTime");
-        syncSettingsModalLabels();
-        renderAll();
-      });
-
-      document.getElementById("cardsSortAlphaBtn").addEventListener("click", () => {
-        state.cardsSort = "alpha";
-        localStorage.setItem("shift_preview_cardsSort", "alpha");
-        syncSettingsModalLabels();
-        renderAll();
-      });
-
-      document.getElementById("calendarSortAlphaBtn").addEventListener("click", () => {
-        state.calendarSort = "alpha";
-        localStorage.setItem("shift_preview_calendarSort", "alpha");
-        syncSettingsModalLabels();
-        renderAll();
-      });
-
-      document.getElementById("calendarSortHoursBtn").addEventListener("click", () => {
-        state.calendarSort = "hours";
-        localStorage.setItem("shift_preview_calendarSort", "hours");
-        syncSettingsModalLabels();
-        renderAll();
-      });
-
-      document.getElementById("weekDropdown").addEventListener("change", e => {
-        state.selectedWeekIndex = Number(e.target.value);
-        renderAll();
-      });
-
-      document.getElementById("prevWeekBtn").addEventListener("click", () => {
-        if (state.selectedWeekIndex > 0) {
-          state.selectedWeekIndex--;
-          renderAll();
-        }
-      });
-
-      document.getElementById("nextWeekBtn").addEventListener("click", () => {
-        if (state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
-          state.selectedWeekIndex++;
-          renderAll();
-        }
-      });
-
-      document.getElementById("btnCardsView").addEventListener("click", () => {
-        state.viewMode = "cards";
-        localStorage.setItem("shift_preview_viewMode", "cards");
-        renderAll();
-      });
-
-      document.getElementById("btnCalendarView").addEventListener("click", () => {
-        state.viewMode = "calendar";
-        localStorage.setItem("shift_preview_viewMode", "calendar");
-        renderAll();
-      });
-
-      document.getElementById("addFriendBtn").addEventListener("click", () => {
-        state.compareOpen = true;
-        renderAll();
-        document.getElementById("friendNameSelect").focus();
-      });
-
-      document.getElementById("removeFriendBtn").addEventListener("click", () => {
-        state.compareOpen = false;
-        state.friendName = "";
-        renderAll();
-      });
-
-      document.getElementById("myNameSelect").addEventListener("change", e => {
-        state.myName = e.target.value;
-        renderAll();
-      });
-
-      document.getElementById("friendNameSelect").addEventListener("change", e => {
-        state.friendName = e.target.value;
-        if (state.friendName) state.compareOpen = true;
-        renderAll();
-      });
-
-      document.getElementById("onlySelectedToggle").addEventListener("change", e => {
-        state.onlySelected = e.target.checked;
-        renderAll();
-      });
-
-      document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
-      document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
-      document.getElementById("cancelPdfBtn").addEventListener("click", closePdfExportModal);
-      document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
-      document.getElementById("scopeBtnSingleWeek").addEventListener("click", () => setExportScope("singleWeek"));
-      document.getElementById("scopeBtnRange").addEventListener("click", () => setExportScope("range"));
-      document.getElementById("exportLayoutCardsBtn").addEventListener("click", () => setExportLayout("cards"));
-      document.getElementById("exportLayoutCalendarBtn").addEventListener("click", () => setExportLayout("calendar"));
-      document.getElementById("pdfModal").addEventListener("click", e => {
-        if (e.target === document.getElementById("pdfModal")) closePdfExportModal();
-      });
-
-      renderAll();
-
-      // Fetch ./schedule.xlsx after deployment (cache-busted)
-      (async () => {
-        try {
-          const remoteData = await fetchAndParseRemoteScheduleXlsx();
-          state.committedSnapshot = cloneData(remoteData);
-          persistBaselineSchedule(remoteData);
-
+<!-- ... existing ... -->
           if (!initialSavedSchedule) {
             state.scheduleData = cloneData(remoteData);
-            state.selectedWeekIndex = 0;
+            state.selectedWeekIndex = findCurrentOrClosestWeekIndex(remoteData.weeks);
           }
           state.sourceStatus = "synced_xlsx";
           state.sourceMessage = "Live. last updated today";
           syncDefaultEmployeeSelection();
           renderAll();
         } catch (err) {
-          console.warn("Unable to load ./schedule.xlsx automatically:", err);
-          if (!initialSavedSchedule) {
-            state.sourceStatus = "fallback_needed";
-            state.sourceMessage = "Live. last updated today";
-            renderAll();
-          }
-        }
-      })();
-    });
-  </script>
-</body>
-</html>
+<!-- ... existing ... -->
