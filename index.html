@@ -71,7 +71,7 @@
     .bbw-brand-title {
       font-family: 'BBW Wordmark', 'Acumin Pro', 'Helvetica Neue', 'Futura', 'Century Gothic', Arial, sans-serif;
       font-weight: 300;
-      letter-spacing: 0.04em;
+      letter-spacing: -0.05em;
       line-height: 1.1;
     }
 
@@ -346,17 +346,20 @@
       background-color: rgba(148, 163, 184, 0.28);
       border-color: rgba(148, 163, 184, 0.40);
     }
-    .passcode-dot.filled {
+    /* Scoped to #passcodeDotsRow so these state colours always win in both
+       light AND dark mode — the dark base rule (html.dark .passcode-dot) is
+       more specific than a bare .passcode-dot.filled, so it must be raised. */
+    #passcodeDotsRow .passcode-dot.filled {
       background-color: #f59e0b; /* amber-500, matches the lock icon */
       border-color: #fbbf24;
       transform: scale(1.12);
     }
-    .passcode-dot.success {
+    #passcodeDotsRow .passcode-dot.success {
       background-color: #16a34a;
       border-color: #22c55e;
       transform: scale(1.12);
     }
-    .passcode-dot.error {
+    #passcodeDotsRow .passcode-dot.error {
       background-color: #e11d48;
       border-color: #fb7185;
       animation: passcode-shake 0.32s ease;
@@ -421,6 +424,65 @@
     }
     html.dark .passcode-key-soft {
       color: #cbd5e1;
+    }
+
+    /* iOS liquid-glass segmented control — the uniform selected/unselected
+       style used across the Settings + Export menus (mirrors the top-bar
+       Cards / Calendar view toggle). Selected = raised frosted white pill,
+       unselected = transparent glass. */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 1rem;
+    }
+    .seg-group.stretch {
+      display: flex;
+      width: 100%;
+    }
+    .seg-group.stretch .seg-btn {
+      flex: 1 1 0;
+    }
+    .seg-group.compact {
+      padding: 3px;
+    }
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    html.dark .seg-btn {
+      color: #e2e8f0;
+    }
+    .seg-btn:hover {
+      background-color: rgba(255, 255, 255, 0.45);
+    }
+    html.dark .seg-btn:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .seg-btn.is-active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+    }
+    html.dark .seg-btn.is-active {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+    .seg-group.compact .seg-btn {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.7rem;
     }
 
     /* Custom subtle scrollbars */
@@ -1207,65 +1269,63 @@
       </div>
 
       <div class="space-y-3 text-sm">
-        <!-- Theme Toggle -->
+        <!-- Theme Mode: two small options on the same row to the right of the text -->
         <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl glass-subcontrol">
-          <div>
+          <div class="min-w-0">
             <div class="text-xs font-bold text-slate-900 dark:text-white">Theme Mode</div>
-            <div class="text-[11px] text-slate-600 dark:text-slate-300">Switch between Light and Dark glass</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Light or Dark glass</div>
           </div>
-          <button id="settingsThemeBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
-            <svg id="settingsSunIcon" class="w-3.5 h-3.5 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="5" />
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-              <line x1="1" y1="12" x2="3" y2="12" />
-              <line x1="21" y1="12" x2="23" y2="12" />
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-            </svg>
-            <svg id="settingsMoonIcon" class="w-3.5 h-3.5 text-violet-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            <span id="settingsThemeLabel">Dark</span>
-          </button>
+          <div class="seg-group compact shrink-0">
+            <button id="settingsThemeLightBtn" type="button" class="seg-btn" data-theme="light">
+              <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              <span>Light</span>
+            </button>
+            <button id="settingsThemeDarkBtn" type="button" class="seg-btn" data-theme="dark">
+              <svg class="w-3.5 h-3.5 text-violet-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span>Dark</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Calendar Transpose Switch -->
+        <!-- Calendar Axis: two small options on the same row to the right of the text -->
         <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl glass-subcontrol">
-          <div>
+          <div class="min-w-0">
             <div class="text-xs font-bold text-slate-900 dark:text-white">Calendar Axis</div>
-            <div id="settingsTransposeHint" class="text-[11px] text-slate-600 dark:text-slate-300">Days as rows (mobile friendly)</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Days or team as rows</div>
           </div>
-          <button id="settingsTransposeBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-white/15 text-slate-900 dark:text-white border border-white/60 dark:border-white/25">
-            <span id="settingsTransposeLabel">Days as Rows</span>
-          </button>
+          <div class="seg-group compact shrink-0">
+            <button id="settingsAxisDaysBtn" type="button" class="seg-btn" data-axis="days">Days as Rows</button>
+            <button id="settingsAxisPeopleBtn" type="button" class="seg-btn" data-axis="people">People as Rows</button>
+          </div>
         </div>
 
-        <!-- Cards View Sort Selector -->
+        <!-- Cards View Sort Selector (full-width segmented, matches Export) -->
         <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
           <div class="text-xs font-bold text-slate-900 dark:text-white">Cards View Sort</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="cardsSortStartTimeBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
-              Start Time (Earliest)
-            </button>
-            <button id="cardsSortAlphaBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
-              Alphabetical (A–Z)
-            </button>
+          <div class="seg-group stretch">
+            <button id="cardsSortStartTimeBtn" type="button" class="seg-btn">Start Time (Earliest)</button>
+            <button id="cardsSortAlphaBtn" type="button" class="seg-btn">Alphabetical (A–Z)</button>
           </div>
         </div>
 
-        <!-- Calendar View Sort Selector -->
+        <!-- Calendar View Sort Selector (full-width segmented, matches Export) -->
         <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
           <div class="text-xs font-bold text-slate-900 dark:text-white">Calendar View Sort</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="calendarSortAlphaBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
-              Alphabetical (A–Z)
-            </button>
-            <button id="calendarSortHoursBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold transition border">
-              Working Hours (Most)
-            </button>
+          <div class="seg-group stretch">
+            <button id="calendarSortAlphaBtn" type="button" class="seg-btn">Alphabetical (A–Z)</button>
+            <button id="calendarSortHoursBtn" type="button" class="seg-btn">Working Hours (Most)</button>
           </div>
         </div>
 
@@ -1360,11 +1420,11 @@
       <div class="space-y-4 text-sm">
         <div class="space-y-2.5">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Week Selection</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="scopeBtnSingleWeek" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+          <div class="seg-group stretch">
+            <button id="scopeBtnSingleWeek" type="button" class="seg-btn">
               📅 Single Week
             </button>
-            <button id="scopeBtnRange" type="button" class="text-xs py-2.5 rounded-xl glass-subcontrol font-semibold text-slate-700 dark:text-slate-200 border-2 border-transparent transition">
+            <button id="scopeBtnRange" type="button" class="seg-btn">
               🗓️ Week Range
             </button>
           </div>
@@ -1391,11 +1451,11 @@
 
         <div class="space-y-2">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Layout Style</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="exportLayoutCardsBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
+          <div class="seg-group stretch">
+            <button id="exportLayoutCardsBtn" type="button" class="seg-btn">
               📄 Cards View
             </button>
-            <button id="exportLayoutCalendarBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 border-2 border-transparent transition">
+            <button id="exportLayoutCalendarBtn" type="button" class="seg-btn">
               📅 Calendar View
             </button>
           </div>
@@ -1462,20 +1522,19 @@
         headerLogo.src = nextTheme === "dark" ? "./BBW_LOGO_WHITE.jpg" : "./BBW_LOGO_BLACK.jpg";
       }
 
-      const sunIcon = document.getElementById("settingsSunIcon");
-      const moonIcon = document.getElementById("settingsMoonIcon");
-      const themeLabel = document.getElementById("settingsThemeLabel");
+      // Highlight the active option in the Theme / Axis segmented controls
+      const themeLightBtn = document.getElementById("settingsThemeLightBtn");
+      const themeDarkBtn = document.getElementById("settingsThemeDarkBtn");
+      if (themeLightBtn && themeDarkBtn) {
+        themeLightBtn.classList.toggle("is-active", nextTheme === "light");
+        themeDarkBtn.classList.toggle("is-active", nextTheme === "dark");
+      }
 
-      if (sunIcon && moonIcon && themeLabel) {
-        if (nextTheme === "dark") {
-          sunIcon.classList.remove("hidden");
-          moonIcon.classList.add("hidden");
-          themeLabel.textContent = "Light";
-        } else {
-          sunIcon.classList.add("hidden");
-          moonIcon.classList.remove("hidden");
-          themeLabel.textContent = "Dark";
-        }
+      const axisDaysBtn = document.getElementById("settingsAxisDaysBtn");
+      const axisPeopleBtn = document.getElementById("settingsAxisPeopleBtn");
+      if (axisDaysBtn && axisPeopleBtn && typeof state !== "undefined") {
+        axisDaysBtn.classList.toggle("is-active", !state.transposeCalendar);
+        axisPeopleBtn.classList.toggle("is-active", state.transposeCalendar);
       }
     }
 
@@ -2330,10 +2389,9 @@
         : (state.scheduleData.masterEmployees || []);
 
       if (savedMyName === null) {
-        // First launch (no saved preference): default to Asmaa.
-        if (!state.myName && roster.includes("Asmaa")) {
-          state.myName = "Asmaa";
-        }
+        // First launch (no saved preference yet): leave it on "All Team
+        // Members" — do NOT force a single person. Anything the user picks is
+        // then persisted by persistEmployeePrefs() and restored on reload.
       } else {
         // A preference was saved last session: respect it, including "All
         // Team Members" (empty). Only clear a name that is no longer on the roster.
@@ -2392,31 +2450,27 @@
     }
 
     function syncSettingsModalLabels() {
-      const transposeLabel = document.getElementById("settingsTransposeLabel");
-      const transposeHint = document.getElementById("settingsTransposeHint");
-      if (state.transposeCalendar) {
-        if (transposeLabel) transposeLabel.textContent = "People as Rows";
-        if (transposeHint) transposeHint.textContent = "Team members as rows, days as columns";
-      } else {
-        if (transposeLabel) transposeLabel.textContent = "Days as Rows";
-        if (transposeHint) transposeHint.textContent = "Days as rows (mobile friendly)";
+      // Calendar Axis segmented options (Days / People as rows)
+      const axisDaysBtn = document.getElementById("settingsAxisDaysBtn");
+      const axisPeopleBtn = document.getElementById("settingsAxisPeopleBtn");
+      if (axisDaysBtn && axisPeopleBtn) {
+        axisDaysBtn.classList.toggle("is-active", !state.transposeCalendar);
+        axisPeopleBtn.classList.toggle("is-active", state.transposeCalendar);
       }
 
-      const activeSortCls = "bg-[#009969] text-white border-[#009969] font-bold shadow-sm";
-      const inactiveSortCls = "bg-white/75 dark:bg-white/10 text-slate-800 dark:text-slate-100 border-white/60 dark:border-white/20";
-
+      // Sort controls — uniform iOS liquid-glass segmented style
       const cardsStartBtn = document.getElementById("cardsSortStartTimeBtn");
       const cardsAlphaBtn = document.getElementById("cardsSortAlphaBtn");
       if (cardsStartBtn && cardsAlphaBtn) {
-        cardsStartBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "startTime" ? activeSortCls : inactiveSortCls}`;
-        cardsAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.cardsSort === "alpha" ? activeSortCls : inactiveSortCls}`;
+        cardsStartBtn.classList.toggle("is-active", state.cardsSort === "startTime");
+        cardsAlphaBtn.classList.toggle("is-active", state.cardsSort === "alpha");
       }
 
       const calAlphaBtn = document.getElementById("calendarSortAlphaBtn");
       const calHoursBtn = document.getElementById("calendarSortHoursBtn");
       if (calAlphaBtn && calHoursBtn) {
-        calAlphaBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "alpha" ? activeSortCls : inactiveSortCls}`;
-        calHoursBtn.className = `px-3 py-2 rounded-xl text-xs transition border ${state.calendarSort === "hours" ? activeSortCls : inactiveSortCls}`;
+        calAlphaBtn.classList.toggle("is-active", state.calendarSort === "alpha");
+        calHoursBtn.classList.toggle("is-active", state.calendarSort === "hours");
       }
 
       const enterEditBtn = document.getElementById("settingsEnterEditBtn");
@@ -3092,11 +3146,8 @@
       state.exportScope = scope === "range" ? "range" : "singleWeek";
       const btnSingle = document.getElementById("scopeBtnSingleWeek");
       const btnRange = document.getElementById("scopeBtnRange");
-      const activeCls = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
-      const inactiveCls = "border-transparent text-slate-700 dark:text-slate-200";
-
-      btnSingle.className = `text-xs py-2.5 rounded-xl glass-subcontrol font-semibold transition ${state.exportScope === "singleWeek" ? activeCls : inactiveCls}`;
-      btnRange.className = `text-xs py-2.5 rounded-xl glass-subcontrol font-semibold transition ${state.exportScope === "range" ? activeCls : inactiveCls}`;
+      btnSingle.classList.toggle("is-active", state.exportScope === "singleWeek");
+      btnRange.classList.toggle("is-active", state.exportScope === "range");
       document.getElementById("scopeSingleWeekContent").classList.toggle("hidden", state.exportScope !== "singleWeek");
       document.getElementById("scopeRangeContent").classList.toggle("hidden", state.exportScope !== "range");
     }
@@ -3105,11 +3156,8 @@
       state.exportLayout = layout === "cards" ? "cards" : "calendar";
       const cardsBtn = document.getElementById("exportLayoutCardsBtn");
       const calBtn = document.getElementById("exportLayoutCalendarBtn");
-      const activeStyle = "border-[#005699] bg-[#005699]/10 text-[#005699] dark:text-sky-300 font-bold";
-      const inactiveStyle = "border-transparent text-slate-800 dark:text-slate-100";
-
-      cardsBtn.className = `px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === "cards" ? activeStyle : inactiveStyle}`;
-      calBtn.className = `px-3 py-2.5 rounded-xl text-xs font-semibold glass-subcontrol transition ${state.exportLayout === "calendar" ? activeStyle : inactiveStyle}`;
+      cardsBtn.classList.toggle("is-active", state.exportLayout === "cards");
+      calBtn.classList.toggle("is-active", state.exportLayout === "calendar");
     }
 
     function closePdfExportModal() {
@@ -3193,7 +3241,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:300;color:#0f172a;font-family:'BBW Wordmark','Acumin Pro','Helvetica Neue','Futura',Arial,sans-serif;letter-spacing:0.04em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:300;color:#0f172a;font-family:'BBW Wordmark','Acumin Pro','Helvetica Neue','Futura',Arial,sans-serif;letter-spacing:-0.05em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <table class="print-table">
@@ -3245,7 +3293,7 @@
       return `
         <div class="print-week-block">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;">
-            <div style="font-size:14px;font-weight:300;color:#0f172a;font-family:'BBW Wordmark','Acumin Pro','Helvetica Neue','Futura',Arial,sans-serif;letter-spacing:0.04em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
+            <div style="font-size:14px;font-weight:300;color:#0f172a;font-family:'BBW Wordmark','Acumin Pro','Helvetica Neue','Futura',Arial,sans-serif;letter-spacing:-0.05em;">Bath &amp; Body Works, Oberhausen • ${week.label}</div>
             <div style="font-size:10px;color:#475569;">Managed by Asmaa</div>
           </div>
           <div class="print-card-list">${cardsHtml}</div>
@@ -3986,17 +4034,27 @@
       document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
       document.getElementById("doneSettingsBtn").addEventListener("click", closeSettingsModal);
 
-      document.getElementById("settingsThemeBtn").addEventListener("click", () => {
-        applyTheme(state.theme === "dark" ? "light" : "dark");
+      // Theme segmented options (Light / Dark)
+      document.getElementById("settingsThemeLightBtn").addEventListener("click", () => {
+        if (state.theme === "light") return;
+        applyTheme("light");
+      });
+      document.getElementById("settingsThemeDarkBtn").addEventListener("click", () => {
+        if (state.theme === "dark") return;
+        applyTheme("dark");
       });
 
-      document.getElementById("settingsTransposeBtn").addEventListener("click", () => {
-        state.transposeCalendar = !state.transposeCalendar;
-        localStorage.setItem("shift_preview_transpose", String(state.transposeCalendar));
+      // Calendar Axis segmented options (Days as Rows / People as Rows)
+      const setCalendarAxis = (transpose) => {
+        if (state.transposeCalendar === transpose) return;
+        state.transposeCalendar = transpose;
+        localStorage.setItem("shift_preview_transpose", String(transpose));
         syncSettingsModalLabels();
         renderAll();
-        showToast(state.transposeCalendar ? "Calendar: Team members as rows" : "Calendar: Days as rows");
-      });
+        showToast(transpose ? "Calendar: Team members as rows" : "Calendar: Days as rows");
+      };
+      document.getElementById("settingsAxisDaysBtn").addEventListener("click", () => setCalendarAxis(false));
+      document.getElementById("settingsAxisPeopleBtn").addEventListener("click", () => setCalendarAxis(true));
 
       document.getElementById("cardsSortStartTimeBtn").addEventListener("click", () => {
         state.cardsSort = "startTime";
