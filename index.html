@@ -61,17 +61,18 @@
        / a clean wide system stack. */
     @font-face {
       font-family: "BBW Wordmark";
-      src: url("./BBW_FONT_WIDE_LIGHT.ttf") format("truetype");
-      font-weight: 50;
+      src: url("./BBW_FONT_WIDE_LIGHT.woff2") format("woff2"),
+           url("./BBW_FONT_WIDE_LIGHT.ttf") format("truetype");
+      font-weight: 300 700;
       font-style: normal;
       font-display: swap;
     }
 
     .bbw-brand-title {
       font-family: 'BBW Wordmark', 'Acumin Pro', 'Helvetica Neue', 'Futura', 'Century Gothic', Arial, sans-serif;
-      font-weight: 50;
-      letter-spacing: -0.05em;
-      line-height: 0.78;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
     }
 
     /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg (repo resource),
@@ -332,6 +333,82 @@
       background-color: rgba(192, 132, 252, 0.10);
     }
 
+    /* Manager passcode keypad (liquid glass) */
+    .passcode-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: rgba(100, 116, 139, 0.35);
+      border: 1px solid rgba(100, 116, 139, 0.45);
+      transition: background-color 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+    }
+    html.dark .passcode-dot {
+      background-color: rgba(148, 163, 184, 0.28);
+      border-color: rgba(148, 163, 184, 0.40);
+    }
+    .passcode-dot.filled {
+      background-color: #0f766e;
+      border-color: #14b8a6;
+      transform: scale(1.12);
+    }
+    .passcode-dot.error {
+      background-color: #e11d48;
+      border-color: #fb7185;
+      animation: passcode-shake 0.32s ease;
+    }
+    @keyframes passcode-shake {
+      0%, 100% { transform: translateX(0) scale(1.12); }
+      25% { transform: translateX(-5px) scale(1.12); }
+      50% { transform: translateX(5px) scale(1.12); }
+      75% { transform: translateX(-3px) scale(1.12); }
+    }
+    .passcode-key {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      border-radius: 1rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px) saturate(135%);
+      -webkit-backdrop-filter: blur(6px) saturate(135%);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .passcode-key:hover {
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+    .passcode-key:active {
+      transform: scale(0.95);
+      background-color: rgba(15, 118, 110, 0.20);
+    }
+    html.dark .passcode-key {
+      color: #f1f5f9;
+      background: rgba(30, 41, 59, 0.60);
+      border-color: rgba(148, 163, 184, 0.30);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    html.dark .passcode-key:hover {
+      background-color: rgba(51, 65, 85, 0.80);
+    }
+    html.dark .passcode-key:active {
+      background-color: rgba(15, 118, 110, 0.35);
+    }
+    .passcode-key-soft {
+      font-size: 1rem;
+      color: #475569;
+    }
+    html.dark .passcode-key-soft {
+      color: #cbd5e1;
+    }
+
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
@@ -400,6 +477,7 @@
       #settingsModal,
       #editShiftModal,
       #dayNoteModal,
+      #passcodeKeypadModal,
       #addEmployeeModal,
       #addWeekModal,
       #commitConfirmModal,
@@ -826,11 +904,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="editStartInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">Start Time</label>
-            <input id="editStartInput" type="time" class="w-full px-3 py-2 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
+            <input id="editStartInput" type="time" hourCycle="h23" min="00:00" max="23:59" step="300" class="w-full px-3 py-2 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
           </div>
           <div>
             <label for="editEndInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">End Time</label>
-            <input id="editEndInput" type="time" class="w-full px-3 py-2 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
+            <input id="editEndInput" type="time" hourCycle="h23" min="00:00" max="23:59" step="300" class="w-full px-3 py-2 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white" />
           </div>
         </div>
 
@@ -1041,6 +1119,61 @@
           Confirm &amp; Download .xlsx
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Manager Passcode Keypad (liquid glass, on-screen, auto-unlock) -->
+  <div id="passcodeKeypadModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md no-print">
+    <div id="passcodeKeypadCard" class="liquid-glass rounded-3xl w-[20rem] max-w-[90vw] p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-600 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            Manager Access
+          </h2>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">Enter your 4-digit passcode to unlock Edit Mode.</p>
+        </div>
+        <button id="passcodeCloseBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white" aria-label="Close passcode keypad">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 4 dots -->
+      <div id="passcodeDotsRow" class="flex items-center justify-center gap-3 py-1">
+        <span class="passcode-dot" data-dot="0"></span>
+        <span class="passcode-dot" data-dot="1"></span>
+        <span class="passcode-dot" data-dot="2"></span>
+        <span class="passcode-dot" data-dot="3"></span>
+      </div>
+      <p id="passcodeKeypadMsg" class="hidden text-center text-[11px] font-semibold text-rose-600 dark:text-rose-400">Incorrect passcode. Try again.</p>
+
+      <!-- 3 x 4 keypad -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" class="passcode-key" data-key="1">1</button>
+        <button type="button" class="passcode-key" data-key="2">2</button>
+        <button type="button" class="passcode-key" data-key="3">3</button>
+        <button type="button" class="passcode-key" data-key="4">4</button>
+        <button type="button" class="passcode-key" data-key="5">5</button>
+        <button type="button" class="passcode-key" data-key="6">6</button>
+        <button type="button" class="passcode-key" data-key="7">7</button>
+        <button type="button" class="passcode-key" data-key="8">8</button>
+        <button type="button" class="passcode-key" data-key="9">9</button>
+        <button type="button" id="passcodeClearBtn" class="passcode-key passcode-key-soft" data-key="clear">C</button>
+        <button type="button" class="passcode-key" data-key="0">0</button>
+        <button type="button" id="passcodeBackBtn" class="passcode-key passcode-key-soft" data-key="back" aria-label="Delete last digit">
+          <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 19h12M9 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l9 9a2 2 0 0 1 0 2.8L14 19" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-center text-[10px] text-slate-500 dark:text-slate-400">You can also type the code with your physical keyboard.</p>
     </div>
   </div>
 
@@ -1425,7 +1558,11 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    const SYSTEM_USES_12H = Boolean(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12);
+    // German store + manager: always show 24-hour clock times, regardless of
+    // the device's locale (a German phone set to a 12h region would otherwise
+    // flip the display). The native time picker is also forced to h23 above,
+    // so the editor and the schedule view can never disagree.
+    const SYSTEM_USES_12H = false;
 
     function formatDisplayTime(timeStr) {
       if (!timeStr || typeof timeStr !== "string" || !timeStr.includes(":")) return timeStr || "";
@@ -2194,7 +2331,10 @@
       passcodeInput.value = "";
 
       if (autoFocusPasscode && !state.editMode) {
-        passcodeBox.classList.remove("hidden");
+        // Use the liquid-glass keypad instead of the inline box — it unlocks
+        // on the 4th digit and never pulls up the on-screen number pad.
+        openPasscodeKeypad();
+        passcodeBox.classList.add("hidden");
       } else {
         passcodeBox.classList.add("hidden");
       }
@@ -2284,6 +2424,102 @@
       } else {
         errEl.classList.remove("hidden");
         inputEl.select();
+      }
+    }
+
+    /*************************************************************************
+     * 4b. MANAGER PASSCODE KEYPAD (liquid-glass, on-screen, auto-unlock)
+     *     Works with taps, a physical keyboard, and auto-submits on the 4th
+     *     digit — so no on-screen number pad is ever pulled up on a phone.
+     *************************************************************************/
+    let passcodeBuffer = "";
+
+    function updatePasscodeDots() {
+      const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
+      dots.forEach((dot, i) => {
+        const on = i < passcodeBuffer.length;
+        dot.classList.toggle("filled", on);
+        // Clear any error state once a new digit is entered
+        dot.classList.remove("error");
+      });
+      document.getElementById("passcodeKeypadMsg").classList.add("hidden");
+    }
+
+    function shakePasscodeDots() {
+      const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
+      dots.forEach(dot => {
+        dot.classList.remove("filled");
+        dot.classList.add("error");
+      });
+      document.getElementById("passcodeKeypadMsg").classList.remove("hidden");
+    }
+
+    function openPasscodeKeypad() {
+      passcodeBuffer = "";
+      updatePasscodeDots();
+      const modal = document.getElementById("passcodeKeypadModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePasscodeKeypad() {
+      passcodeBuffer = "";
+      const modal = document.getElementById("passcodeKeypadModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handlePasscodeKey(key) {
+      if (key === "clear") {
+        passcodeBuffer = "";
+        updatePasscodeDots();
+        return;
+      }
+      if (key === "back") {
+        passcodeBuffer = passcodeBuffer.slice(0, -1);
+        updatePasscodeDots();
+        return;
+      }
+      // Only accept the 4 digits
+      if (!/^[0-9]$/.test(key) || passcodeBuffer.length >= 4) return;
+      passcodeBuffer += key;
+      updatePasscodeDots();
+
+      if (passcodeBuffer.length === 4) {
+        if (passcodeBuffer === EDIT_PASSCODE) {
+          state.editMode = true;
+          const followUp = state.pendingActionAfterUnlock;
+          closePasscodeKeypad();
+          closeSettingsModal();
+          renderAll();
+          showToast("Edit Mode unlocked", "🔓");
+          if (followUp === "addWeek") {
+            setTimeout(() => openAddWeekModal(), 120);
+          }
+        } else {
+          // Wrong code: flash the dots, hold briefly, then reset
+          shakePasscodeDots();
+          setTimeout(() => {
+            passcodeBuffer = "";
+            updatePasscodeDots();
+          }, 650);
+        }
+      }
+    }
+
+    // Listen for physical keyboard digits while the keypad is open
+    function passcodeKeypadKeydownHandler(evt) {
+      const modal = document.getElementById("passcodeKeypadModal");
+      if (modal.classList.contains("hidden") || !modal.classList.contains("flex")) return;
+      if (/^[0-9]$/.test(evt.key)) {
+        evt.preventDefault();
+        handlePasscodeKey(evt.key);
+      } else if (evt.key === "Backspace") {
+        evt.preventDefault();
+        handlePasscodeKey("back");
+      } else if (evt.key === "Escape") {
+        evt.preventDefault();
+        closePasscodeKeypad();
       }
     }
 
@@ -3743,15 +3979,20 @@
 
       document.getElementById("settingsEnterEditBtn").addEventListener("click", () => {
         if (state.editMode) return;
-        const box = document.getElementById("passcodePromptBox");
-        box.classList.remove("hidden");
-        document.getElementById("passcodeErrorMsg").classList.add("hidden");
-        const input = document.getElementById("editPasscodeInput");
-        input.value = "";
-        input.focus();
+        openPasscodeKeypad();
       });
 
       document.getElementById("verifyPasscodeBtn").addEventListener("click", attemptUnlockEditMode);
+
+      // ---- Manager passcode keypad wiring ----
+      document.getElementById("passcodeCloseBtn").addEventListener("click", closePasscodeKeypad);
+      document.getElementById("passcodeKeypadCard").addEventListener("click", evt => {
+        const key = evt.target.closest(".passcode-key");
+        if (key) handlePasscodeKey(key.getAttribute("data-key"));
+      });
+      document.getElementById("passcodeClearBtn").addEventListener("click", () => handlePasscodeKey("clear"));
+      document.getElementById("passcodeBackBtn").addEventListener("click", () => handlePasscodeKey("back"));
+      document.addEventListener("keydown", passcodeKeypadKeydownHandler, true);
       document.getElementById("editPasscodeInput").addEventListener("keydown", evt => {
         if (evt.key === "Enter") {
           evt.preventDefault();
