@@ -71,7 +71,7 @@
     .bbw-brand-title {
       font-family: 'BBW Wordmark', 'Acumin Pro', 'Helvetica Neue', 'Futura', 'Century Gothic', Arial, sans-serif;
       font-weight: 300;
-      letter-spacing: -0.04em;
+      letter-spacing: 0.04em;
       line-height: 1.1;
     }
 
@@ -347,8 +347,13 @@
       border-color: rgba(148, 163, 184, 0.40);
     }
     .passcode-dot.filled {
-      background-color: #0f766e;
-      border-color: #14b8a6;
+      background-color: #f59e0b; /* amber-500, matches the lock icon */
+      border-color: #fbbf24;
+      transform: scale(1.12);
+    }
+    .passcode-dot.success {
+      background-color: #16a34a;
+      border-color: #22c55e;
       transform: scale(1.12);
     }
     .passcode-dot.error {
@@ -361,6 +366,15 @@
       25% { transform: translateX(-5px) scale(1.12); }
       50% { transform: translateX(5px) scale(1.12); }
       75% { transform: translateX(-3px) scale(1.12); }
+    }
+    /* Relaxed iOS-style zoom when the passcode is accepted */
+    @keyframes passcode-success-zoom {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1.015); opacity: 0.4; }
+    }
+    #passcodeKeypadCard.success {
+      animation: passcode-success-zoom 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .passcode-key {
       position: relative;
@@ -1167,13 +1181,12 @@
         <button type="button" id="passcodeClearBtn" class="passcode-key passcode-key-soft" data-key="clear">C</button>
         <button type="button" class="passcode-key" data-key="0">0</button>
         <button type="button" id="passcodeBackBtn" class="passcode-key passcode-key-soft" data-key="back" aria-label="Delete last digit">
-          <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M9 19h12M9 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l9 9a2 2 0 0 1 0 2.8L14 19" />
+          <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6H9l-4.5 6L9 18h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z" />
+            <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" />
           </svg>
         </button>
       </div>
-
-      <p class="text-center text-[10px] text-slate-500 dark:text-slate-400">You can also type the code with your physical keyboard.</p>
     </div>
   </div>
 
@@ -2277,6 +2290,11 @@
     const savedView = localStorage.getItem("shift_preview_viewMode");
     const savedCardsSort = localStorage.getItem("shift_preview_cardsSort");
     const savedCalendarSort = localStorage.getItem("shift_preview_calendarSort");
+    // Remembered per-user view preferences so a refresh keeps "me", "friend",
+    // "only me", and the chosen layout — instead of snapping back to Asmaa.
+    const savedMyName = localStorage.getItem("shift_preview_myName");
+    const savedFriendName = localStorage.getItem("shift_preview_friendName");
+    const savedOnlySelected = localStorage.getItem("shift_preview_onlySelected");
 
     const initialSavedSchedule = loadSavedScheduleFromStorage();
     const initialBaseline = loadSavedBaselineFromStorage() || initialSavedSchedule || createEmptyScheduleData(["Asmaa"]);
@@ -2288,9 +2306,9 @@
       selectedWeekIndex: findCurrentOrClosestWeekIndex(initialWorkingSchedule.weeks),
       sourceStatus: initialSavedSchedule ? "local_edits" : "empty_fallback",
       sourceMessage: initialSavedSchedule ? "Live. updated locally" : "Live. last updated today",
-      myName: "",
-      friendName: "",
-      compareOpen: false,
+      myName: savedMyName || "",
+      friendName: savedFriendName || "",
+      compareOpen: Boolean(savedFriendName),
       editMode: false,
       touchEditEnabled: true,
       pendingActionAfterUnlock: null,
@@ -2299,7 +2317,7 @@
       transposeCalendar: localStorage.getItem("shift_preview_transpose") === "true",
       cardsSort: (savedCardsSort === "alpha" || savedCardsSort === "startTime") ? savedCardsSort : "startTime",
       calendarSort: (savedCalendarSort === "hours" || savedCalendarSort === "alpha") ? savedCalendarSort : "alpha",
-      onlySelected: false,
+      onlySelected: savedOnlySelected === "true",
       theme: localStorage.getItem("shift_preview_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       exportScope: "singleWeek",
       exportLayout: "calendar"
@@ -2311,14 +2329,32 @@
         ? activeWeek.employees
         : (state.scheduleData.masterEmployees || []);
 
-      if (!state.myName && roster.includes("Asmaa")) {
-        state.myName = "Asmaa";
-      } else if (state.myName && roster.length > 0 && !roster.includes(state.myName)) {
-        state.myName = roster.includes("Asmaa") ? "Asmaa" : "";
+      if (savedMyName === null) {
+        // First launch (no saved preference): default to Asmaa.
+        if (!state.myName && roster.includes("Asmaa")) {
+          state.myName = "Asmaa";
+        }
+      } else {
+        // A preference was saved last session: respect it, including "All
+        // Team Members" (empty). Only clear a name that is no longer on the roster.
+        if (state.myName && roster.length > 0 && !roster.includes(state.myName)) {
+          state.myName = "";
+        }
       }
       if (state.friendName && roster.length > 0 && !roster.includes(state.friendName)) {
         state.friendName = "";
       }
+    }
+
+    /**
+     * Persists the manager's "me / friend / only-me" selection so it survives
+     * a page refresh. "All Team Members" is stored as an empty string, so it
+     * is remembered too (rather than snapping back to Asmaa on reload).
+     */
+    function persistEmployeePrefs() {
+      localStorage.setItem("shift_preview_myName", state.myName || "");
+      localStorage.setItem("shift_preview_friendName", state.friendName || "");
+      localStorage.setItem("shift_preview_onlySelected", String(Boolean(state.onlySelected)));
     }
 
     function openSettingsModal(autoFocusPasscode = false) {
@@ -2433,76 +2469,93 @@
      *     digit — so no on-screen number pad is ever pulled up on a phone.
      *************************************************************************/
     let passcodeBuffer = "";
+    let passcodeLocked = false; // true while a full (correct) code is verifying
 
-    function updatePasscodeDots() {
+    function paintPasscodeDots() {
       const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
       dots.forEach((dot, i) => {
-        const on = i < passcodeBuffer.length;
-        dot.classList.toggle("filled", on);
-        // Clear any error state once a new digit is entered
-        dot.classList.remove("error");
+        dot.classList.remove("filled", "error", "success");
+        if (i < passcodeBuffer.length) dot.classList.add("filled");
       });
-      document.getElementById("passcodeKeypadMsg").classList.add("hidden");
     }
 
-    function shakePasscodeDots() {
+    function resetPasscodeDots() {
+      passcodeBuffer = "";
+      passcodeLocked = false;
+      paintPasscodeDots();
+      document.getElementById("passcodeKeypadMsg").classList.add("hidden");
+      document.getElementById("passcodeKeypadCard").classList.remove("success");
+    }
+
+    function showPasscodeError() {
+      // Dots turn red and shake; the message holds until the next keypress.
       const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
       dots.forEach(dot => {
-        dot.classList.remove("filled");
+        dot.classList.remove("filled", "success");
         dot.classList.add("error");
       });
       document.getElementById("passcodeKeypadMsg").classList.remove("hidden");
     }
 
     function openPasscodeKeypad() {
-      passcodeBuffer = "";
-      updatePasscodeDots();
+      resetPasscodeDots();
       const modal = document.getElementById("passcodeKeypadModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
 
     function closePasscodeKeypad() {
-      passcodeBuffer = "";
+      resetPasscodeDots();
       const modal = document.getElementById("passcodeKeypadModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
     function handlePasscodeKey(key) {
+      if (passcodeLocked) return;
+
       if (key === "clear") {
-        passcodeBuffer = "";
-        updatePasscodeDots();
+        resetPasscodeDots();
         return;
       }
       if (key === "back") {
         passcodeBuffer = passcodeBuffer.slice(0, -1);
-        updatePasscodeDots();
+        paintPasscodeDots();
+        document.getElementById("passcodeKeypadMsg").classList.add("hidden");
         return;
       }
       // Only accept the 4 digits
       if (!/^[0-9]$/.test(key) || passcodeBuffer.length >= 4) return;
       passcodeBuffer += key;
-      updatePasscodeDots();
+      paintPasscodeDots();
+      document.getElementById("passcodeKeypadMsg").classList.add("hidden"); // clear any error
 
       if (passcodeBuffer.length === 4) {
         if (passcodeBuffer === EDIT_PASSCODE) {
-          state.editMode = true;
-          const followUp = state.pendingActionAfterUnlock;
-          closePasscodeKeypad();
-          closeSettingsModal();
-          renderAll();
-          showToast("Edit Mode unlocked", "🔓");
-          if (followUp === "addWeek") {
-            setTimeout(() => openAddWeekModal(), 120);
-          }
-        } else {
-          // Wrong code: flash the dots, hold briefly, then reset
-          shakePasscodeDots();
+          passcodeLocked = true;
+          // Green, relaxed iOS-style zoom, then unlock
+          const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
+          dots.forEach(dot => dot.classList.replace("filled", "success"));
+          document.getElementById("passcodeKeypadCard").classList.add("success");
           setTimeout(() => {
-            passcodeBuffer = "";
-            updatePasscodeDots();
-          }, 650);
+            passcodeLocked = false;
+            state.editMode = true;
+            const followUp = state.pendingActionAfterUnlock;
+            closePasscodeKeypad();
+            closeSettingsModal();
+            renderAll();
+            showToast("Edit Mode unlocked", "🔓");
+            if (followUp === "addWeek") {
+              setTimeout(() => openAddWeekModal(), 120);
+            }
+          }, 520);
+        } else {
+          // Wrong code: dots stay red and the message holds until the next
+          // keypress. Reset the buffer now so the very next digit starts fresh,
+          // but deliberately do NOT re-paint — that keeps the red indicator up.
+          passcodeLocked = false;
+          showPasscodeError();
+          passcodeBuffer = "";
         }
       }
     }
@@ -2514,7 +2567,7 @@
       if (/^[0-9]$/.test(evt.key)) {
         evt.preventDefault();
         handlePasscodeKey(evt.key);
-      } else if (evt.key === "Backspace") {
+      } else if (evt.key === "Backspace" || evt.key === "Delete") {
         evt.preventDefault();
         handlePasscodeKey("back");
       } else if (evt.key === "Escape") {
@@ -4078,11 +4131,13 @@
       document.getElementById("myNameSelect").addEventListener("change", e => {
         state.myName = e.target.value;
         if (!state.myName && !state.friendName) state.onlySelected = false;
+        persistEmployeePrefs();
         renderAll();
       });
 
       document.getElementById("addFriendBtn").addEventListener("click", () => {
         state.compareOpen = true;
+        persistEmployeePrefs();
         populateControls();
         document.getElementById("friendNameSelect").focus();
       });
@@ -4091,6 +4146,7 @@
         state.friendName = "";
         state.compareOpen = false;
         if (!state.myName) state.onlySelected = false;
+        persistEmployeePrefs();
         renderAll();
       });
 
@@ -4098,11 +4154,13 @@
         state.friendName = e.target.value;
         if (!state.friendName) state.compareOpen = false;
         if (!state.myName && !state.friendName) state.onlySelected = false;
+        persistEmployeePrefs();
         renderAll();
       });
 
       document.getElementById("onlySelectedToggle").addEventListener("change", e => {
         state.onlySelected = e.target.checked;
+        persistEmployeePrefs();
         renderAll();
       });
 
@@ -4166,6 +4224,7 @@
       });
 
       syncDefaultEmployeeSelection();
+      persistEmployeePrefs();
       renderAll();
 
       (async () => {
