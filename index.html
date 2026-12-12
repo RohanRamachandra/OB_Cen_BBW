@@ -63,16 +63,16 @@
       font-family: "BBW Wordmark";
       src: url("./BBW_FONT_WIDE_LIGHT.woff2") format("woff2"),
            url("./BBW_FONT_WIDE_LIGHT.ttf") format("truetype");
-      font-weight: 100;
+      font-weight: 300 700;
       font-style: normal;
       font-display: swap;
     }
 
     .bbw-brand-title {
       font-family: 'BBW Wordmark', 'Acumin Pro', 'Helvetica Neue', 'Futura', 'Century Gothic', Arial, sans-serif;
-      font-weight: 100;
-      letter-spacing: -0.05em;
-      line-height: 0.78;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
     }
 
     /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg (repo resource),
@@ -536,18 +536,18 @@
           </div>
 
           <div class="min-w-0">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="bbw-brand-title text-xl sm:text-2xl text-slate-900 dark:text-white">
-                Bath &amp; Body Works, Oberhausen
-              </h1>
+            <h1 class="bbw-brand-title text-xl sm:text-2xl text-slate-900 dark:text-white">
+              Bath &amp; Body Works, Oberhausen
+            </h1>
+            <div class="flex items-center gap-2.5 flex-wrap mt-0.5">
+              <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 m-0">
+                Managed by Asmaa
+              </p>
               <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200">
                 <span id="dataSourceDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span id="dataSourceText">Live. last updated today</span>
               </span>
             </div>
-            <p class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">
-              Managed by Asmaa
-            </p>
           </div>
         </div>
 
@@ -2883,7 +2883,7 @@
           if (sh.note) {
             return `<td class="${cls}"><strong>${sh.note}</strong>${sh.hours ? ` (${sh.hours})` : ""}</td>`;
           }
-          return `<td class="${cls}">${sh.start}–${sh.end}${sh.hours ? `<br/><span style="font-size:8px;color:#475569;">(${sh.hours}h)</span>` : ""}</td>`;
+          return `<td class="${cls}">${formatDisplayTime(sh.start)}–${formatDisplayTime(sh.end)}${sh.hours ? `<br/><span style="font-size:8px;color:#475569;">(${sh.hours}h)</span>` : ""}</td>`;
         }).join("");
 
         const dayNoteBadge = renderDayNoteBadgeHtml(day.tag, true);
@@ -2939,7 +2939,7 @@
           const isMe = emp === state.myName;
           const isFriend = emp === state.friendName;
           const cls = isMe ? "print-highlight-me" : isFriend ? "print-highlight-friend" : "";
-          const timeStr = shift.note ? `${shift.note} ${shift.hours ? "(" + shift.hours + ")" : ""}` : `${shift.start}–${shift.end}`;
+          const timeStr = shift.note ? `${shift.note} ${shift.hours ? "(" + shift.hours + ")" : ""}` : `${formatDisplayTime(shift.start)}–${formatDisplayTime(shift.end)}`;
           return `<div class="print-card-row ${cls}"><span>${emp}</span><span>${timeStr}</span></div>`;
         }).join("");
 
@@ -3236,7 +3236,7 @@
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">${day.dayName}</h3>
                     ${
                       overlap
-                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">🤝 ${overlap.start}–${overlap.end}</span>`
+                        ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-amber text-amber-950 dark:text-amber-100">🤝 ${formatDisplayTime(overlap.start)}–${formatDisplayTime(overlap.end)}</span>`
                         : isSharedDayOff
                         ? `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold subtint-violet text-purple-950 dark:text-purple-100">🏖️ Both off</span>`
                         : myShift
@@ -3563,7 +3563,7 @@
               </div>
               ${dayNoteBadge ? `<div class="mt-1">${dayNoteBadge}</div>` : ""}
               ${canTapEdit ? `<div class="text-[9px] font-bold text-purple-700 dark:text-purple-300 mt-0.5">✎ ${cleanDayTag(day.tag) ? "edit note" : "add note"}</div>` : ""}
-              ${overlap ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${overlap.start}–${overlap.end}</div>` : isSharedDayOff ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>` : ""}
+              ${overlap ? `<div class="text-[10px] font-bold text-amber-900 dark:text-amber-300 mt-0.5">🤝 ${formatDisplayTime(overlap.start)}–${formatDisplayTime(overlap.end)}</div>` : isSharedDayOff ? `<div class="text-[10px] font-bold text-purple-900 dark:text-purple-300 mt-0.5">🏖️ Both off</div>` : ""}
             </td>
             ${cells}
           </tr>
