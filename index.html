@@ -780,11 +780,11 @@
           <span id="editModeBannerHint">Tap any shift row or calendar cell to edit. Committing saves locally &amp; downloads schedule.xlsx.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button id="quickAddShiftBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
-            + Add / Edit Shift
-          </button>
-          <button id="addEmployeeBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-sm transition">
-            + Add Employee
+          <button id="openSanitizeModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 4v12m0 0-4-4m4 4 4-4" />
+            </svg>
+            Import Master .xlsx
           </button>
         </div>
       </div>
@@ -1166,6 +1166,60 @@
         <button id="confirmAddWeekBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
           Create Week
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master .xlsx Sanitizer & Import Modal -->
+  <div id="sanitizeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Import &amp; Sanitize Master .xlsx</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
+            Upload the manager's <strong>Arbeitsplan_Vorlage</strong> file to clean shifts, update the roster, and load weeks into the app.
+          </p>
+        </div>
+        <button id="closeSanitizeModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <label for="masterVorlageFileInput" class="block border-2 border-dashed border-slate-400/60 dark:border-white/25 hover:border-[#005699] dark:hover:border-sky-400 rounded-2xl p-6 text-center cursor-pointer transition glass-subcontrol">
+          <input id="masterVorlageFileInput" type="file" accept=".xls,.xlsx" class="hidden" />
+          <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+            Drop manager <span class="text-[#005699] dark:text-sky-300">.xlsx</span> file here or click to browse
+          </div>
+          <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
+            Supports multi-week monthly sheets &amp; standard schedule files
+          </div>
+        </label>
+
+        <div id="sanitizePreviewBox" class="hidden rounded-2xl glass-subcontrol p-3.5 text-xs space-y-1.5">
+          <div id="sanitizeStatusHeader" class="font-bold text-emerald-700 dark:text-emerald-300"></div>
+          <div id="sanitizeWeeksSummary" class="text-slate-800 dark:text-slate-200"></div>
+          <div id="sanitizeRosterSummary" class="text-slate-600 dark:text-slate-300"></div>
+        </div>
+
+        <p id="sanitizeErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex flex-wrap items-center justify-between gap-2">
+        <button id="downloadSanitizedOnlyBtn" type="button" disabled class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100 disabled:opacity-40 disabled:pointer-events-none">
+          Download .xlsx Only
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelSanitizeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
+            Cancel
+          </button>
+          <button id="applySanitizedScheduleBtn" type="button" disabled class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition disabled:opacity-40 disabled:pointer-events-none">
+            Apply to App and Continue
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1936,7 +1990,8 @@
           if (colIdx === dayColIndex || colIdx === dateColIndex || colIdx === tagColIndex) return;
           const name = String(cell || "").trim();
           if (!name || /^(total|sum|summe|hours|std|store|notes?|day|tag|date|datum)$/i.test(name) || NOTE_COL_RE.test(name)) return;
-          const formatted = name.charAt(0).toUpperCase() + name.slice(1);
+          const formatted = canonicalizeEmployeeName(name);
+          if (!formatted) return;
           employeeColumns.push({ colIdx, name: formatted });
           masterEmployeesSet.add(formatted);
         });
@@ -1960,7 +2015,7 @@
           employeeColumns.forEach(ec => {
             const parsedShift = parseShiftCellValue(row[ec.colIdx]);
             if (parsedShift) {
-              dayShifts[ec.name] = parsedShift;
+              dayShifts[ec.name] = mergeShiftEntries(dayShifts[ec.name], parsedShift);
             }
           });
 
@@ -2015,6 +2070,173 @@
         masterEmployees,
         weeks
       };
+    }
+
+    const VORLAGE_CONFIG_SHEETS = /^(mitarbeiter|einstellungen|feiertage|settings|holidays|employees)$/i;
+    const VORLAGE_DAY_COLS = [3, 7, 11, 15, 19, 23, 27]; // D, H, L, P, T, X, AB (Mon -> Sun)
+    let pendingSanitizedSchedule = null;
+
+    function sanitizeVorlageShiftToken(raw) {
+      if (raw === null || raw === undefined) return null;
+      const str = String(raw).trim();
+      if (!str || /^(ft|frei|free|off|x|-|—|\/)$/i.test(str)) return null;
+      if (/^u$/i.test(str)) return parseShiftCellValue("Urlaub");
+      if (/^k$/i.test(str)) return parseShiftCellValue("Krank");
+
+      const rangeMatch = str.match(/^(\d{1,2}(?:[:.]\d{2})?)\s*(?:-|–|—|bis|to)\s*(\d{1,2}(?:[:.]\d{2})?)(.*)$/i);
+      if (rangeMatch) {
+        const pad = t => {
+          const m = t.match(/^(\d{1,2})(?:[:.](\d{2}))?$/);
+          if (!m) return "";
+          return `${String(Math.min(23, parseInt(m[1], 10))).padStart(2, "0")}:${String(Math.min(59, parseInt(m[2] || "0", 10))).padStart(2, "0")}`;
+        };
+        const s = pad(rangeMatch[1]);
+        const e = pad(rangeMatch[2]);
+        const extra = rangeMatch[3].replace(/^[,;/\s()-]+|[,;/\s()-]+$/g, "").trim();
+        if (s && e) return parseShiftCellValue(extra ? `${s} - ${e} (${extra})` : `${s} - ${e}`);
+      }
+      return parseShiftCellValue(str);
+    }
+
+    function parseManagerVorlageWorkbook(workbook, sourceTitle = "Arbeitsplan.xlsx") {
+      const weekMap = new Map();
+      const masterEmployees = [];
+      const addEmp = raw => {
+        const formatted = canonicalizeEmployeeName(raw);
+        if (!formatted) return "";
+        if (!masterEmployees.includes(formatted)) masterEmployees.push(formatted);
+        return formatted;
+      };
+
+      const mitarbeiterTab = workbook.SheetNames.find(n => /^mitarbeiter$/i.test(n.trim()));
+      if (mitarbeiterTab) {
+        const mRows = XLSX.utils.sheet_to_json(workbook.Sheets[mitarbeiterTab], { header: 1, raw: true, defval: "" });
+        for (let r = 4; r < mRows.length; r++) {
+          const name = String((mRows[r] || [])[0] || "").trim();
+          if (!name || /^std\./i.test(name)) break;
+          addEmp(name);
+        }
+      }
+
+      const dayMeta = [
+        { full: "Monday", short: "Mon" },
+        { full: "Tuesday", short: "Tue" },
+        { full: "Wednesday", short: "Wed" },
+        { full: "Thursday", short: "Thu" },
+        { full: "Friday", short: "Fri" },
+        { full: "Saturday", short: "Sat" },
+        { full: "Sunday", short: "Sun" }
+      ];
+
+      workbook.SheetNames.forEach(sheetName => {
+        if (VORLAGE_CONFIG_SHEETS.test(sheetName.trim())) return;
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, raw: true, defval: "" });
+
+        for (let r = 0; r < rows.length; r++) {
+          const firstCell = String((rows[r] || [])[0] || "").trim();
+          if (!/^kw\s*\d+/i.test(firstCell)) continue;
+
+          const parsedDates = VORLAGE_DAY_COLS.map(col => {
+            const dStr = normalizeExcelDate(rows[r][col], null);
+            return parseGermanShortDate(dStr);
+          });
+          if (!parsedDates[0]) continue;
+
+          const monday = snapToMonday(parsedDates[0]);
+          const meta = buildWeekMetadataFromMonday(monday);
+          const weekKey = formatDateDDMMYY(monday);
+
+          if (!weekMap.has(weekKey)) {
+            weekMap.set(weekKey, {
+              id: `vorlage_${weekKey}_${Date.now()}`,
+              tabName: meta.tabName,
+              label: meta.label,
+              employees: [...masterEmployees],
+              days: dayMeta.map((dn, idx) => {
+                const dt = parsedDates[idx] || new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
+                return {
+                  date: formatDateDDMMYY(dt),
+                  dayName: dn.full,
+                  shortDay: dn.short,
+                  tag: "",
+                  shifts: {}
+                };
+              })
+            });
+          }
+
+          const weekObj = weekMap.get(weekKey);
+          const noteRow = rows[r + 1] || [];
+          VORLAGE_DAY_COLS.forEach((col, dayIdx) => {
+            const cleanedNote = cleanDayTag(String(noteRow[col] || "").trim());
+            if (cleanedNote) weekObj.days[dayIdx].tag = cleanedNote;
+          });
+
+          let empStartRow = r + 2;
+          for (let offset = 1; offset <= 4; offset++) {
+            if (/^mitarbeiter$/i.test(String((rows[r + offset] || [])[0] || "").trim())) {
+              empStartRow = r + offset + 1;
+              break;
+            }
+          }
+
+          for (let er = empStartRow; er < rows.length; er++) {
+            const empRaw = String((rows[er] || [])[0] || "").trim();
+            if (!empRaw || /^(summe|\(hilfszeile\)|kw\s*\d+)/i.test(empRaw)) break;
+
+            const empName = addEmp(empRaw);
+            if (!weekObj.employees.includes(empName)) weekObj.employees.push(empName);
+
+            VORLAGE_DAY_COLS.forEach((col, dayIdx) => {
+              const shiftObj = sanitizeVorlageShiftToken(rows[er][col]);
+              if (shiftObj) {
+                weekObj.days[dayIdx].shifts[empName] = shiftObj;
+              }
+            });
+          }
+        }
+      });
+
+      const sortedWeeks = Array.from(weekMap.values()).sort((a, b) => {
+        const da = parseGermanShortDate(a.days[0]?.date);
+        const db = parseGermanShortDate(b.days[0]?.date);
+        return (da && db) ? da - db : 0;
+      });
+
+      if (sortedWeeks.length === 0) {
+        return parseWorkbookToScheduleData(workbook, sourceTitle);
+      }
+
+      sortedWeeks.forEach(w => {
+        masterEmployees.forEach(emp => {
+          if (!w.employees.includes(emp)) w.employees.push(emp);
+        });
+      });
+
+      return {
+        selectedSheet: sortedWeeks[0].tabName,
+        masterEmployees,
+        weeks: sortedWeeks
+      };
+    }
+
+    function openSanitizeModal() {
+      pendingSanitizedSchedule = null;
+      document.getElementById("masterVorlageFileInput").value = "";
+      document.getElementById("sanitizePreviewBox").classList.add("hidden");
+      document.getElementById("sanitizeErrorMsg").classList.add("hidden");
+      document.getElementById("downloadSanitizedOnlyBtn").disabled = true;
+      document.getElementById("applySanitizedScheduleBtn").disabled = true;
+
+      const modal = document.getElementById("sanitizeModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSanitizeModal() {
+      const modal = document.getElementById("sanitizeModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     async function fetchAndParseRemoteScheduleXlsx() {
@@ -2136,8 +2358,81 @@
      * roster entry from cached / previously persisted data so the calendar no
      * longer renders a stray note column.
      */
+    function canonicalizeEmployeeName(rawName) {
+      const cleaned = String(rawName || "").trim().replace(/\s+/g, " ");
+      if (!cleaned) return "";
+      const firstToken = cleaned.split(/[\s,]+/)[0] || cleaned;
+      return firstToken.charAt(0).toUpperCase() + firstToken.slice(1);
+    }
+
+    function mergeShiftEntries(existingShift, incomingShift) {
+      if (!incomingShift) return existingShift ? cloneData(existingShift) : null;
+      if (!existingShift) return cloneData(incomingShift);
+      const base = cloneData(existingShift);
+      const inc = cloneData(incomingShift);
+      return {
+        start: inc.start || base.start || "",
+        end: inc.end || base.end || "",
+        hours: inc.hours || base.hours || computeShiftHoursWithManagerBreakRule(inc.start || base.start, inc.end || base.end) || "",
+        ...(inc.note || base.note ? { note: inc.note || base.note } : {})
+      };
+    }
+
+    function canonicalizeScheduleData(rawData) {
+      const src = cloneData(rawData || {});
+      const roster = [];
+      const addCanon = (raw) => {
+        const canon = canonicalizeEmployeeName(raw);
+        if (!canon) return "";
+        if (!roster.includes(canon)) roster.push(canon);
+        return canon;
+      };
+
+      (src.masterEmployees || []).forEach(addCanon);
+
+      const weeks = (src.weeks || []).map(w => {
+        const weekCopy = cloneData(w);
+        const weekRoster = [];
+        const addWeekCanon = (raw) => {
+          const c = addCanon(raw);
+          if (c && !weekRoster.includes(c)) weekRoster.push(c);
+          return c;
+        };
+
+        (weekCopy.employees || []).forEach(addWeekCanon);
+
+        weekCopy.days = (weekCopy.days || []).map(d => {
+          const dayCopy = cloneData(d);
+          const mergedShifts = {};
+          Object.entries(dayCopy.shifts || {}).forEach(([rawEmp, shiftObj]) => {
+            const canonEmp = addWeekCanon(rawEmp);
+            if (!canonEmp || !shiftObj) return;
+            mergedShifts[canonEmp] = mergeShiftEntries(mergedShifts[canonEmp], shiftObj);
+          });
+          dayCopy.shifts = mergedShifts;
+          return dayCopy;
+        });
+
+        weekCopy.employees = weekRoster;
+        return weekCopy;
+      });
+
+      weeks.forEach(w => {
+        roster.forEach(emp => {
+          if (!w.employees.includes(emp)) w.employees.push(emp);
+        });
+      });
+
+      return {
+        selectedSheet: src.selectedSheet || "schedule.xlsx",
+        masterEmployees: roster,
+        weeks
+      };
+    }
+
     function sanitizeNotePseudoEmployee(data) {
       if (!data || !Array.isArray(data.weeks)) return data;
+      data = canonicalizeScheduleData(data);
       if (Array.isArray(data.masterEmployees)) {
         data.masterEmployees = data.masterEmployees.filter(n => !NOTE_COL_RE.test(String(n || "").trim()));
       }
@@ -4170,15 +4465,139 @@
       document.getElementById("newWeekMondayInput").addEventListener("change", updateNewWeekPreviewText);
       document.getElementById("confirmAddWeekBtn").addEventListener("click", createAndSwitchToNewWeek);
 
-      document.getElementById("addEmployeeBtn").addEventListener("click", openAddEmployeeModal);
-      document.getElementById("closeAddEmpModalBtn").addEventListener("click", closeAddEmployeeModal);
-      document.getElementById("cancelAddEmpBtn").addEventListener("click", closeAddEmployeeModal);
-      document.getElementById("confirmAddEmpBtn").addEventListener("click", confirmAddEmployee);
-      document.getElementById("newEmployeeNameInput").addEventListener("keydown", evt => {
-        if (evt.key === "Enter") {
-          evt.preventDefault();
-          confirmAddEmployee();
+      document.getElementById("openSanitizeModalBtn").addEventListener("click", openSanitizeModal);
+      document.getElementById("closeSanitizeModalBtn").addEventListener("click", closeSanitizeModal);
+      document.getElementById("cancelSanitizeBtn").addEventListener("click", closeSanitizeModal);
+
+      document.getElementById("masterVorlageFileInput").addEventListener("change", evt => {
+        const file = evt.target.files[0];
+        if (!file) return;
+
+        const errEl = document.getElementById("sanitizeErrorMsg");
+        const previewBox = document.getElementById("sanitizePreviewBox");
+        errEl.classList.add("hidden");
+
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array", cellDates: true });
+            const parsed = parseManagerVorlageWorkbook(wb, file.name);
+            pendingSanitizedSchedule = parsed;
+
+            document.getElementById("sanitizeStatusHeader").textContent = `✓ Ready: ${file.name}`;
+            document.getElementById("sanitizeWeeksSummary").textContent =
+              `Weeks (${parsed.weeks.length}): ${parsed.weeks.map(w => w.tabName).join(", ")}`;
+            document.getElementById("sanitizeRosterSummary").textContent =
+              `Team (${parsed.masterEmployees.length}): ${parsed.masterEmployees.join(", ")}`;
+
+            previewBox.classList.remove("hidden");
+            document.getElementById("downloadSanitizedOnlyBtn").disabled = false;
+            document.getElementById("applySanitizedScheduleBtn").disabled = false;
+          } catch (err) {
+            pendingSanitizedSchedule = null;
+            previewBox.classList.add("hidden");
+            errEl.textContent = err.message || "Could not read this spreadsheet.";
+            errEl.classList.remove("hidden");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      function mergeScheduleData(existingData, incomingData) {
+        const base = canonicalizeScheduleData(existingData || createEmptyScheduleData(["Asmaa"]));
+        const incoming = canonicalizeScheduleData(incomingData || {});
+
+        const rosterSet = new Set(base.masterEmployees || []);
+        (base.weeks || []).forEach(w => (w.employees || []).forEach(e => rosterSet.add(e)));
+        (incoming.masterEmployees || []).forEach(e => rosterSet.add(e));
+        (incoming.weeks || []).forEach(w => (w.employees || []).forEach(e => rosterSet.add(e)));
+        const mergedRoster = Array.from(rosterSet);
+
+        const weekByStartKey = new Map();
+        const getWeekKey = (w) => {
+          const firstDay = w && Array.isArray(w.days) && w.days[0];
+          const dt = firstDay ? parseGermanShortDate(firstDay.date) : null;
+          if (dt) return formatDateDDMMYY(snapToMonday(dt));
+          return String(w.tabName || w.label || w.id || "").trim();
+        };
+
+        (base.weeks || []).forEach(w => {
+          weekByStartKey.set(getWeekKey(w), w);
+        });
+
+        (incoming.weeks || []).forEach(incWeek => {
+          const key = getWeekKey(incWeek);
+          const existingWeek = weekByStartKey.get(key);
+          if (!existingWeek) {
+            const newW = cloneData(incWeek);
+            newW.employees = Array.from(new Set([...(newW.employees || []), ...mergedRoster]));
+            weekByStartKey.set(key, newW);
+          } else {
+            existingWeek.employees = Array.from(new Set([...(existingWeek.employees || []), ...(incWeek.employees || []), ...mergedRoster]));
+            existingWeek.label = incWeek.label || existingWeek.label;
+            existingWeek.tabName = incWeek.tabName || existingWeek.tabName;
+
+            (incWeek.days || []).forEach((incDay, idx) => {
+              const targetDay = (existingWeek.days || []).find(d => d.date && incDay.date && d.date === incDay.date) || (existingWeek.days || [])[idx];
+              if (!targetDay) return;
+              if (cleanDayTag(incDay.tag)) {
+                targetDay.tag = cleanDayTag(incDay.tag);
+              }
+              targetDay.shifts = targetDay.shifts || {};
+              Object.entries(incDay.shifts || {}).forEach(([emp, shiftObj]) => {
+                const canonEmp = canonicalizeEmployeeName(emp);
+                if (!canonEmp) return;
+                targetDay.shifts[canonEmp] = mergeShiftEntries(targetDay.shifts[canonEmp], shiftObj);
+              });
+            });
+          }
+        });
+
+        const mergedWeeks = Array.from(weekByStartKey.values()).sort((a, b) => {
+          const da = parseGermanShortDate(a.days && a.days[0] && a.days[0].date);
+          const db = parseGermanShortDate(b.days && b.days[0] && b.days[0].date);
+          if (da && db) return snapToMonday(da) - snapToMonday(db);
+          return 0;
+        });
+
+        mergedWeeks.forEach(w => {
+          w.employees = Array.from(new Set([...(w.employees || []), ...mergedRoster]));
+        });
+
+        return {
+          selectedSheet: incoming.selectedSheet || base.selectedSheet || "schedule.xlsx",
+          masterEmployees: mergedRoster,
+          weeks: mergedWeeks
+        };
+      }
+
+      document.getElementById("downloadSanitizedOnlyBtn").addEventListener("click", () => {
+        if (!pendingSanitizedSchedule) return;
+        const mergedPreview = mergeScheduleData(state.scheduleData, pendingSanitizedSchedule);
+        exportScheduleToXlsxFile(mergedPreview, "schedule.xlsx");
+        showToast("Merged & downloaded clean schedule.xlsx", "✓");
+      });
+
+      document.getElementById("applySanitizedScheduleBtn").addEventListener("click", () => {
+        if (!pendingSanitizedSchedule) return;
+        state.scheduleData = mergeScheduleData(state.scheduleData, pendingSanitizedSchedule);
+        if (Array.isArray(pendingSanitizedSchedule.weeks) && pendingSanitizedSchedule.weeks.length > 0) {
+          const firstNewWeek = pendingSanitizedSchedule.weeks[0];
+          const firstNewDate = firstNewWeek.days && firstNewWeek.days[0] ? parseGermanShortDate(firstNewWeek.days[0].date) : null;
+          const targetKey = firstNewDate ? formatDateDDMMYY(snapToMonday(firstNewDate)) : "";
+          const foundIdx = state.scheduleData.weeks.findIndex(w => {
+            const d = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
+            return d && formatDateDDMMYY(snapToMonday(d)) === targetKey;
+          });
+          if (foundIdx !== -1) state.selectedWeekIndex = foundIdx;
         }
+        state.editMode = true;
+        state.touchEditEnabled = true;
+        state.editCount++;
+        syncDefaultEmployeeSelection();
+        closeSanitizeModal();
+        renderAll();
+        showToast("Merged schedule & returned to Edit Mode", "✏️");
       });
 
       document.getElementById("btnCardsView").addEventListener("click", () => {
@@ -4229,7 +4648,6 @@
         renderAll();
       });
 
-      document.getElementById("quickAddShiftBtn").addEventListener("click", () => openEditShiftModal(0, state.myName || ""));
 
       // Failsafe: warn before leaving / refreshing the page while Edit Mode
       // has uncommitted changes, so shifts or day notes are never lost.
