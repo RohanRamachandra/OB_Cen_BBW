@@ -1648,8 +1648,9 @@
       return `${h12}:${String(m).padStart(2, "0")} ${period}`;
     }
 
-    /**
+     /**
      * Break calculation rule:
+     * - > 12 hours (720 mins) span -> 75-minute (1:15) break
      * - >= 9 hours (540 mins) span -> 60-minute (1:00) break
      * - > 6 hours (360 mins) and < 9 hours (540 mins) span -> 30-minute break
      * - <= 6 hours (360 mins) span -> 0-minute break
@@ -1659,7 +1660,13 @@
       const e = timeToMinutes(endStr);
       if (s === null || e === null || e <= s) return "";
       const span = e - s;
-      const breakMins = span >= 540 ? 60 : (span > 360 && span < 540) ? 30 : 0;
+      const breakMins = span > 720
+        ? 75
+        : span >= 540
+        ? 60
+        : (span > 360 && span < 540)
+        ? 30
+        : 0;
       const net = span - breakMins;
       return net > 0 ? minutesToDuration(net) : "";
     }
