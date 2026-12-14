@@ -554,8 +554,6 @@
       #editShiftModal,
       #dayNoteModal,
       #passcodeKeypadModal,
-      #addEmployeeModal,
-      #addWeekModal,
       #commitConfirmModal,
       #bg-stage,
       #bg-scrim {
@@ -845,20 +843,6 @@
               </svg>
             </button>
 
-            <!-- Add New Week Button Right Beside the Right Arrow (Only visible in Edit Mode) -->
-            <button
-              id="addNewWeekBtn"
-              type="button"
-              aria-label="Add New Calendar Week"
-              title="Add New Calendar Week"
-              class="hidden items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold glass-subcontrol text-[#005699] dark:text-sky-300 border border-sky-400/50 hover:bg-sky-500/15 transition shrink-0"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <span>+ New Week</span>
-            </button>
           </div>
 
           <!-- View Mode Switcher: Cards View / Calendar View -->
@@ -1080,109 +1064,6 @@
     </div>
   </div>
 
-  <!-- Add New Employee Modal -->
-  <div id="addEmployeeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
-    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Add Team Member</h2>
-          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Add a new employee to the roster for current and future weeks.</p>
-        </div>
-        <button id="closeAddEmpModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-sm">
-        <div>
-          <label for="newEmployeeNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-            Employee First Name
-          </label>
-          <input
-            id="newEmployeeNameInput"
-            type="text"
-            placeholder="e.g. Sophia"
-            autocomplete="off"
-            class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400"
-          />
-        </div>
-
-        <label class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-2xl glass-subcontrol cursor-pointer select-none">
-          <input id="addEmpAllWeeksCheck" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60" />
-          <span class="text-xs text-slate-800 dark:text-slate-100 leading-snug">
-            <strong>Include in current week &amp; all future weeks</strong>
-            <span class="block text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Automatically adds this member to the current week, any later weeks, and all newly created weeks.</span>
-          </span>
-        </label>
-
-        <p id="addEmpValidationMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
-      </div>
-
-      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
-        <button id="cancelAddEmpBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
-          Cancel
-        </button>
-        <button id="confirmAddEmpBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-md transition">
-          Add Employee
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add New Week Modal -->
-  <div id="addWeekModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
-    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Add New Calendar Week</h2>
-          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Create a new Mon–Sun schedule week with your full team roster.</p>
-        </div>
-        <button id="closeAddWeekModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-sm">
-        <div>
-          <label for="newWeekMondayInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-            Week Start Date (Monday)
-          </label>
-          <input
-            id="newWeekMondayInput"
-            type="date"
-            class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400"
-          />
-          <p id="newWeekPreviewLabel" class="text-xs font-semibold text-sky-900 dark:text-sky-300 mt-1.5"></p>
-        </div>
-
-        <label class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-2xl glass-subcontrol cursor-pointer select-none">
-          <input id="copyPrevWeekShiftsCheck" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60" />
-          <span class="text-xs text-slate-800 dark:text-slate-100 leading-snug">
-            <strong>Copy shift template from previous week</strong>
-            <span class="block text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">Optional: pre-fill shifts from the latest week so you only adjust changes.</span>
-          </span>
-        </label>
-
-        <p id="addWeekValidationMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
-      </div>
-
-      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-end gap-2">
-        <button id="cancelAddWeekBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-subcontrol text-slate-800 dark:text-slate-100">
-          Cancel
-        </button>
-        <button id="confirmAddWeekBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
-          Create Week
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Master .xlsx Sanitizer & Import Modal -->
   <div id="sanitizeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
     <div class="liquid-glass rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4">
@@ -1190,7 +1071,7 @@
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Import &amp; Sanitize Master .xlsx</h2>
           <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-            Upload the manager's <strong>Arbeitsplan_Vorlage</strong> file to clean shifts, update the roster, and load weeks into the app.
+            Upload the manager's <strong>Arbeitsplan_Vorlage</strong> file, choose which weeks to import, and apply updates.
           </p>
         </div>
         <button id="closeSanitizeModalBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
@@ -1202,7 +1083,7 @@
       </div>
 
       <div class="space-y-3 text-sm">
-        <label for="masterVorlageFileInput" class="block border-2 border-dashed border-slate-400/60 dark:border-white/25 hover:border-[#005699] dark:hover:border-sky-400 rounded-2xl p-6 text-center cursor-pointer transition glass-subcontrol">
+        <label for="masterVorlageFileInput" class="block border-2 border-dashed border-slate-400/60 dark:border-white/25 hover:border-[#005699] dark:hover:border-sky-400 rounded-2xl p-5 text-center cursor-pointer transition glass-subcontrol">
           <input id="masterVorlageFileInput" type="file" accept=".xls,.xlsx" class="hidden" />
           <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
             Drop manager <span class="text-[#005699] dark:text-sky-300">.xlsx</span> file here or click to browse
@@ -1212,10 +1093,20 @@
           </div>
         </label>
 
-        <div id="sanitizePreviewBox" class="hidden rounded-2xl glass-subcontrol p-3.5 text-xs space-y-1.5">
-          <div id="sanitizeStatusHeader" class="font-bold text-emerald-700 dark:text-emerald-300"></div>
-          <div id="sanitizeWeeksSummary" class="text-slate-800 dark:text-slate-200"></div>
+        <div id="sanitizePreviewBox" class="hidden rounded-2xl glass-subcontrol p-3.5 text-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div id="sanitizeStatusHeader" class="font-bold text-emerald-700 dark:text-emerald-300"></div>
+            <button id="toggleAllSanitizeWeeksBtn" type="button" class="text-[11px] font-bold text-[#005699] dark:text-sky-300 hover:underline shrink-0">
+              Deselect All
+            </button>
+          </div>
           <div id="sanitizeRosterSummary" class="text-slate-600 dark:text-slate-300"></div>
+          <div class="pt-1 border-t border-white/30 dark:border-white/10 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              Select Weeks to Import
+            </div>
+            <div id="sanitizeWeeksChecklist" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
         </div>
 
         <p id="sanitizeErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></p>
@@ -1408,7 +1299,7 @@
                 <span>Manager Edit Mode</span>
               </div>
               <div id="settingsEditStatusHint" class="text-[11px] text-slate-600 dark:text-slate-300">
-                Passcode required to edit shifts, add weeks, or add staff
+                Passcode required to edit shifts or import master .xlsx
               </div>
             </div>
             <button
@@ -1904,11 +1795,19 @@
       };
     }
 
-    function normalizeExcelDate(rawVal, fallbackDateObj = null) {
+    function extractYearHint(text) {
+      const m = String(text || "").match(/\b(20\d{2})\b/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+
+    function normalizeExcelDate(rawVal, fallbackDateObj = null, yearHint = null) {
       if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
-        return formatDateDDMMYY(rawVal);
+        // SheetJS cellDates can produce UTC midnight or local dates slightly shifted by TZ;
+        // add 12h before reading local Y/M/D so CET/CEST never rolls back a day.
+        const safe = new Date(rawVal.getTime() + 12 * 3600 * 1000);
+        return formatDateDDMMYY(new Date(safe.getFullYear(), safe.getMonth(), safe.getDate()));
       }
-      if (typeof rawVal === "number" && !isNaN(rawVal) && typeof XLSX !== "undefined" && XLSX.SSF) {
+      if (typeof rawVal === "number" && !isNaN(rawVal) && rawVal > 20000 && typeof XLSX !== "undefined" && XLSX.SSF) {
         const parsed = XLSX.SSF.parse_date_code(rawVal);
         if (parsed && parsed.y && parsed.m && parsed.d) {
           const dt = new Date(parsed.y, parsed.m - 1, parsed.d);
@@ -1916,21 +1815,55 @@
         }
       }
       const str = String(rawVal || "").trim();
-      const dmY = str.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+      const dmY = str.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
       if (dmY) {
         const dd = dmY[1].padStart(2, "0");
         const mm = dmY[2].padStart(2, "0");
         const yy = dmY[3].length === 4 ? dmY[3].slice(-2) : dmY[3].padStart(2, "0");
         return `${dd}.${mm}.${yy}`;
       }
-      const dmOnly = str.match(/^(\d{1,2})[./-](\d{1,2})\.?$/);
+      const dmOnly = str.match(/(\d{1,2})[./-](\d{1,2})\.?/);
       if (dmOnly) {
         const dd = dmOnly[1].padStart(2, "0");
         const mm = dmOnly[2].padStart(2, "0");
-        const yr = fallbackDateObj ? String(fallbackDateObj.getFullYear()).slice(-2) : String(new Date().getFullYear()).slice(-2);
+        const resolvedYear = yearHint || (fallbackDateObj ? fallbackDateObj.getFullYear() : new Date().getFullYear());
+        const yr = String(resolvedYear).slice(-2);
         return `${dd}.${mm}.${yr}`;
       }
       return fallbackDateObj ? formatDateDDMMYY(fallbackDateObj) : (str || formatDateDDMMYY(new Date()));
+    }
+
+    /**
+     * Resolves a full 7-day Monday..Sunday sequence from raw Excel date cells.
+     * Fixes:
+     * 1) Partial dates (e.g. "28.12." .. "03.01." without year, or blank trailing cells)
+     * 2) Year rollover across Dec 31 -> Jan 01 inside the same week
+     * 3) Any unparsed/glitched middle or end cells in the 7-day row
+     */
+    function resolveSevenDayWeekDates(rawCells, yearHint = null) {
+      const parsed = rawCells.map(cell => {
+        const str = normalizeExcelDate(cell, null, yearHint);
+        return parseGermanShortDate(str);
+      });
+
+      let anchorIdx = parsed.findIndex(d => d !== null);
+      if (anchorIdx === -1) return null;
+
+      const anchorDate = parsed[anchorIdx];
+      const monday = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() - anchorIdx);
+
+      return Array.from({ length: 7 }, (_, idx) => {
+        const expected = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
+        const candidate = parsed[idx];
+        if (!candidate) return expected;
+        // If candidate month/day matches expected (even if yearHint put Jan in the old year), trust expected's year
+        if (candidate.getMonth() === expected.getMonth() && candidate.getDate() === expected.getDate()) {
+          return expected;
+        }
+        // If candidate is within +/- 2 days of expected, accept it; otherwise snap to expected so one bad cell never breaks the week
+        const diffDays = Math.abs((candidate - expected) / 86400000);
+        return diffDays <= 2 ? candidate : expected;
+      });
     }
 
     function detectDayInfo(rawText, index) {
@@ -2046,6 +1979,11 @@
         }
 
         if (parsedDays.length > 0) {
+          const sheetYearHint = extractYearHint(sheetName) || extractYearHint(sourceTitle);
+          const resolvedDates = resolveSevenDayWeekDates(parsedDays.map(d => d.date), sheetYearHint);
+          if (resolvedDates && parsedDays.length === 7) {
+            parsedDays.forEach((d, idx) => { d.date = formatDateDDMMYY(resolvedDates[idx]); });
+          }
           const firstDateObj = parseGermanShortDate(parsedDays[0].date) || snapToMonday(new Date());
           const meta = buildWeekMetadataFromMonday(snapToMonday(firstDateObj));
           const sheetTrim = String(sheetName || "").trim();
@@ -2138,21 +2076,44 @@
         { full: "Sunday", short: "Sun" }
       ];
 
+      const fallbackYearHint = extractYearHint(sourceTitle);
+
       workbook.SheetNames.forEach(sheetName => {
         if (VORLAGE_CONFIG_SHEETS.test(sheetName.trim())) return;
         const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, raw: true, defval: "" });
+        let runningYearHint = extractYearHint(sheetName) || fallbackYearHint;
+
+        // Scan top header rows of the sheet for any explicit year (e.g. "Januar 2027" or "2026/2027")
+        for (let hr = 0; hr < Math.min(rows.length, 6); hr++) {
+          const rowText = (rows[hr] || []).map(c => String(c || "")).join(" ");
+          const foundY = extractYearHint(rowText);
+          if (foundY) {
+            runningYearHint = foundY;
+            break;
+          }
+        }
+
+        let prevWeekMonday = null;
 
         for (let r = 0; r < rows.length; r++) {
           const firstCell = String((rows[r] || [])[0] || "").trim();
           if (!/^kw\s*\d+/i.test(firstCell)) continue;
 
-          const parsedDates = VORLAGE_DAY_COLS.map(col => {
-            const dStr = normalizeExcelDate(rows[r][col], null);
-            return parseGermanShortDate(dStr);
-          });
-          if (!parsedDates[0]) continue;
+          // If previous week in this sheet was December and this block starts in January without explicit year, bump year
+          const firstRawCell = rows[r][VORLAGE_DAY_COLS[0]];
+          const firstProbe = parseGermanShortDate(normalizeExcelDate(firstRawCell, null, runningYearHint));
+          if (prevWeekMonday && firstProbe && prevWeekMonday.getMonth() === 11 && firstProbe.getMonth() === 0 && firstProbe.getFullYear() === prevWeekMonday.getFullYear()) {
+            runningYearHint = prevWeekMonday.getFullYear() + 1;
+          }
+
+          const rawWeekCells = VORLAGE_DAY_COLS.map(col => rows[r][col]);
+          const parsedDates = resolveSevenDayWeekDates(rawWeekCells, runningYearHint);
+          if (!parsedDates || !parsedDates[0]) continue;
 
           const monday = snapToMonday(parsedDates[0]);
+          prevWeekMonday = monday;
+          runningYearHint = parsedDates[6].getFullYear();
+
           const meta = buildWeekMetadataFromMonday(monday);
           const weekKey = formatDateDDMMYY(monday);
 
@@ -2162,14 +2123,15 @@
               tabName: meta.tabName,
               label: meta.label,
               employees: [...masterEmployees],
-              days: dayMeta.map((dn, idx) => {s
+              days: dayMeta.map((dn, idx) => {
                 const dt = parsedDates[idx] || new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
                 return {
                   date: formatDateDDMMYY(dt),
                   dayName: dn.full,
                   shortDay: dn.short,
                   tag: "",
-                  shifts: {}
+                  shifts: {},
+                  _hasSourceData: false
                 };
               })
             });
@@ -2178,8 +2140,12 @@
           const weekObj = weekMap.get(weekKey);
           const noteRow = rows[r + 1] || [];
           VORLAGE_DAY_COLS.forEach((col, dayIdx) => {
-            const cleanedNote = cleanDayTag(String(noteRow[col] || "").trim());
-            if (cleanedNote) weekObj.days[dayIdx].tag = cleanedNote;
+            const rawNote = String(noteRow[col] || "").trim();
+            const cleanedNote = cleanDayTag(rawNote);
+            if (cleanedNote) {
+              weekObj.days[dayIdx].tag = cleanedNote;
+              weekObj.days[dayIdx]._hasSourceData = true;
+            }
           });
 
           let empStartRow = r + 2;
@@ -2198,7 +2164,12 @@
             if (!weekObj.employees.includes(empName)) weekObj.employees.push(empName);
 
             VORLAGE_DAY_COLS.forEach((col, dayIdx) => {
-              const shiftObj = sanitizeVorlageShiftToken(rows[er][col]);
+              const rawToken = rows[er][col];
+              const strToken = String(rawToken === null || rawToken === undefined ? "" : rawToken).trim();
+              if (strToken !== "") {
+                weekObj.days[dayIdx]._hasSourceData = true;
+              }
+              const shiftObj = sanitizeVorlageShiftToken(rawToken);
               if (shiftObj) {
                 weekObj.days[dayIdx].shifts[empName] = shiftObj;
               }
@@ -2420,6 +2391,7 @@
             mergedShifts[canonEmp] = mergeShiftEntries(mergedShifts[canonEmp], shiftObj);
           });
           dayCopy.shifts = mergedShifts;
+          if (d && d._hasSourceData) dayCopy._hasSourceData = true;
           return dayCopy;
         });
 
@@ -2569,20 +2541,6 @@
       };
     }
 
-    function getSuggestedNextMonday() {
-      const weeks = state.scheduleData.weeks || [];
-      if (weeks.length > 0) {
-        const lastWeek = weeks[weeks.length - 1];
-        const lastDay = lastWeek.days && lastWeek.days[lastWeek.days.length - 1];
-        const parsedLast = lastDay ? parseGermanShortDate(lastDay.date) : null;
-        if (parsedLast) {
-          const nextMon = new Date(parsedLast.getFullYear(), parsedLast.getMonth(), parsedLast.getDate() + 1);
-          return snapToMonday(nextMon);
-        }
-      }
-      return snapToMonday(new Date());
-    }
-
     function getWeekReferenceDate(week) {
       if (!week || !Array.isArray(week.days) || week.days.length === 0) return null;
       const midIdx = Math.min(3, week.days.length - 1);
@@ -2601,17 +2559,40 @@
       return { key, label };
     }
 
+    function getWeekAllMonthMetas(week, fallbackIndex = 0) {
+      if (!week || !Array.isArray(week.days) || week.days.length === 0) {
+        return [getWeekMonthMeta(week, fallbackIndex)];
+      }
+      const seen = new Map();
+      week.days.forEach(d => {
+        const dt = parseGermanShortDate(d.date);
+        if (!dt || isNaN(dt.getTime())) return;
+        const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        if (!seen.has(key)) {
+          seen.set(key, {
+            key,
+            label: dt.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+          });
+        }
+      });
+      return seen.size > 0 ? Array.from(seen.values()) : [getWeekMonthMeta(week, fallbackIndex)];
+    }
+
     function getMonthGroups(weeks) {
       const groups = [];
       const map = new Map();
       (weeks || []).forEach((week, idx) => {
-        const meta = getWeekMonthMeta(week, idx);
-        if (!map.has(meta.key)) {
-          const group = { key: meta.key, label: meta.label, weekIndices: [] };
-          map.set(meta.key, group);
-          groups.push(group);
-        }
-        map.get(meta.key).weekIndices.push(idx);
+        const metas = getWeekAllMonthMetas(week, idx);
+        metas.forEach(meta => {
+          if (!map.has(meta.key)) {
+            const group = { key: meta.key, label: meta.label, weekIndices: [] };
+            map.set(meta.key, group);
+            groups.push(group);
+          }
+          if (!map.get(meta.key).weekIndices.includes(idx)) {
+            map.get(meta.key).weekIndices.push(idx);
+          }
+        });
       });
       return groups;
     }
@@ -2705,7 +2686,6 @@
       compareOpen: Boolean(savedFriendName),
       editMode: false,
       touchEditEnabled: true,
-      pendingActionAfterUnlock: null,
       editCount: 0,
       viewMode: (savedView === "cards" || savedView === "calendar") ? savedView : defaultViewMode,
       transposeCalendar: localStorage.getItem("shift_preview_transpose") === "true",
@@ -2775,7 +2755,6 @@
       const modal = document.getElementById("settingsModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
-      state.pendingActionAfterUnlock = null;
     }
 
     function syncSettingsModalLabels() {
@@ -2816,7 +2795,7 @@
         enterEditBtn.textContent = "Enter Edit Mode";
         enterEditBtn.disabled = false;
         enterEditBtn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition shrink-0";
-        editHint.textContent = "Passcode required to edit shifts, add weeks, or add staff";
+        editHint.textContent = "Passcode required to edit shifts or import master .xlsx";
         factoryRow.classList.add("hidden");
       }
 
@@ -2832,14 +2811,9 @@
         errEl.classList.add("hidden");
         inputEl.value = "";
         state.editMode = true;
-        const followUp = state.pendingActionAfterUnlock;
         closeSettingsModal();
         renderAll();
         showToast("Edit Mode unlocked", "🔓");
-
-        if (followUp === "addWeek") {
-          setTimeout(() => openAddWeekModal(), 120);
-        }
       } else {
         errEl.classList.remove("hidden");
         inputEl.select();
@@ -2920,14 +2894,10 @@
           setTimeout(() => {
             passcodeLocked = false;
             state.editMode = true;
-            const followUp = state.pendingActionAfterUnlock;
             closePasscodeKeypad();
             closeSettingsModal();
             renderAll();
             showToast("Edit Mode unlocked", "🔓");
-            if (followUp === "addWeek") {
-              setTimeout(() => openAddWeekModal(), 120);
-            }
           }, 520);
         } else {
           passcodeLocked = false;
@@ -3011,206 +2981,6 @@
         });
       }
       return list;
-    }
-
-    /*************************************************************************
-     * 5. ADD NEW WEEK & ADD NEW EMPLOYEE WORKFLOWS
-     *************************************************************************/
-    function openAddWeekModal() {
-      if (!state.editMode) {
-        state.pendingActionAfterUnlock = "addWeek";
-        openSettingsModal(true);
-        showToast("Enter passcode to add a new week", "🔒");
-        return;
-      }
-
-      const nextMon = getSuggestedNextMonday();
-      const dateInput = document.getElementById("newWeekMondayInput");
-      const errMsg = document.getElementById("addWeekValidationMsg");
-      const copyCheck = document.getElementById("copyPrevWeekShiftsCheck");
-
-      errMsg.classList.add("hidden");
-      copyCheck.checked = false;
-      dateInput.value = formatDateISO(nextMon);
-      updateNewWeekPreviewText();
-
-      const modal = document.getElementById("addWeekModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function updateNewWeekPreviewText() {
-      const val = document.getElementById("newWeekMondayInput").value;
-      const previewEl = document.getElementById("newWeekPreviewLabel");
-      if (!val) {
-        previewEl.textContent = "";
-        return;
-      }
-      const [y, m, d] = val.split("-").map(Number);
-      const picked = new Date(y, m - 1, d);
-      const meta = buildWeekMetadataFromMonday(picked);
-      previewEl.textContent = `Creates: ${meta.label} (Mon–Sun)`;
-    }
-
-    function closeAddWeekModal() {
-      const modal = document.getElementById("addWeekModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function createAndSwitchToNewWeek() {
-      const val = document.getElementById("newWeekMondayInput").value;
-      const errMsg = document.getElementById("addWeekValidationMsg");
-      const copyPrevShifts = document.getElementById("copyPrevWeekShiftsCheck").checked;
-
-      if (!val) {
-        errMsg.textContent = "Please choose a valid start date.";
-        errMsg.classList.remove("hidden");
-        return;
-      }
-
-      const [y, m, d] = val.split("-").map(Number);
-      const picked = new Date(y, m - 1, d);
-      const meta = buildWeekMetadataFromMonday(picked);
-
-      const newMondayKey = snapToMonday(picked).getTime();
-      const duplicate = state.scheduleData.weeks.some(w => {
-        const firstDate = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
-        return firstDate ? snapToMonday(firstDate).getTime() === newMondayKey : false;
-      });
-      if (duplicate) {
-        errMsg.textContent = `${meta.label} already exists in the schedule.`;
-        errMsg.classList.remove("hidden");
-        return;
-      }
-
-      const allRosterSet = new Set(state.scheduleData.masterEmployees || ["Asmaa"]);
-      state.scheduleData.weeks.forEach(w => (w.employees || []).forEach(emp => allRosterSet.add(emp)));
-      const fullEmployees = Array.from(allRosterSet);
-
-      const dayNames = [
-        { full: "Monday", short: "Mon" },
-        { full: "Tuesday", short: "Tue" },
-        { full: "Wednesday", short: "Wed" },
-        { full: "Thursday", short: "Thu" },
-        { full: "Friday", short: "Fri" },
-        { full: "Saturday", short: "Sat" },
-        { full: "Sunday", short: "Sun" }
-      ];
-
-      const templateWeek = copyPrevShifts && state.scheduleData.weeks.length > 0
-        ? state.scheduleData.weeks[state.scheduleData.weeks.length - 1]
-        : null;
-
-      const newDays = dayNames.map((dn, idx) => {
-        const curDate = new Date(meta.monday.getFullYear(), meta.monday.getMonth(), meta.monday.getDate() + idx);
-        const copiedShifts = {};
-        if (templateWeek && templateWeek.days[idx] && templateWeek.days[idx].shifts) {
-          Object.entries(templateWeek.days[idx].shifts).forEach(([emp, sh]) => {
-            if (sh && !sh.note) {
-              copiedShifts[emp] = { ...sh };
-            }
-          });
-        }
-        return {
-          date: formatDateDDMMYY(curDate),
-          dayName: dn.full,
-          shortDay: dn.short,
-          tag: "",
-          shifts: copiedShifts
-        };
-      });
-
-      const newWeekObj = {
-        id: `cw${meta.cw}_${meta.monday.getFullYear()}_${Date.now()}`,
-        tabName: meta.tabName,
-        label: meta.label,
-        employees: fullEmployees,
-        days: newDays
-      };
-
-      state.scheduleData.weeks.push(newWeekObj);
-      state.scheduleData.weeks.sort((a, b) => {
-        const da = parseGermanShortDate(a.days[0]?.date);
-        const db = parseGermanShortDate(b.days[0]?.date);
-        if (!da || !db) return 0;
-        return da - db;
-      });
-
-      const createdIdx = state.scheduleData.weeks.findIndex(w => w.id === newWeekObj.id);
-      state.selectedWeekIndex = createdIdx >= 0 ? createdIdx : state.scheduleData.weeks.length - 1;
-      state.editCount++;
-
-      closeAddWeekModal();
-      renderAll();
-      showToast(`Added ${meta.label}`, "📅");
-    }
-
-    function openAddEmployeeModal() {
-      const nameInput = document.getElementById("newEmployeeNameInput");
-      const errMsg = document.getElementById("addEmpValidationMsg");
-      const allWeeksCheck = document.getElementById("addEmpAllWeeksCheck");
-
-      nameInput.value = "";
-      errMsg.classList.add("hidden");
-      errMsg.textContent = "";
-      allWeeksCheck.checked = true;
-
-      const modal = document.getElementById("addEmployeeModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      setTimeout(() => nameInput.focus(), 60);
-    }
-
-    function closeAddEmployeeModal() {
-      const modal = document.getElementById("addEmployeeModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function confirmAddEmployee() {
-      const nameInput = document.getElementById("newEmployeeNameInput");
-      const errMsg = document.getElementById("addEmpValidationMsg");
-      const includeCurrentAndFuture = document.getElementById("addEmpAllWeeksCheck").checked;
-
-      const rawName = String(nameInput.value || "").trim().replace(/\s+/g, " ");
-      if (!rawName) {
-        errMsg.textContent = "Please enter the employee's name.";
-        errMsg.classList.remove("hidden");
-        return;
-      }
-
-      const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-      const currentWeek = state.scheduleData.weeks[state.selectedWeekIndex];
-      const masterList = state.scheduleData.masterEmployees || [];
-
-      const existsInCurrent = currentWeek && currentWeek.employees.some(e => e.toLowerCase() === formattedName.toLowerCase());
-      const existsInMaster = masterList.some(e => e.toLowerCase() === formattedName.toLowerCase());
-
-      if (existsInCurrent && existsInMaster) {
-        errMsg.textContent = `"${formattedName}" is already in the team roster.`;
-        errMsg.classList.remove("hidden");
-        return;
-      }
-
-      if (!existsInMaster) {
-        state.scheduleData.masterEmployees.push(formattedName);
-      }
-
-      state.scheduleData.weeks.forEach((week, idx) => {
-        const shouldAddToWeek = includeCurrentAndFuture
-          ? idx >= state.selectedWeekIndex
-          : idx === state.selectedWeekIndex;
-
-        if (shouldAddToWeek && !week.employees.some(e => e.toLowerCase() === formattedName.toLowerCase())) {
-          week.employees.push(formattedName);
-        }
-      });
-
-      state.editCount++;
-      closeAddEmployeeModal();
-      renderAll();
-      showToast(`Added ${formattedName} to team roster`, "👤");
     }
 
     /*************************************************************************
@@ -3634,7 +3404,6 @@
       const commitChangesBtn = document.getElementById("commitChangesBtn");
       const commitBtnLabel = document.getElementById("commitBtnLabel");
       const resetBtn = document.getElementById("resetDummyDataBtn");
-      const addNewWeekBtn = document.getElementById("addNewWeekBtn");
       const editBanner = document.getElementById("editModeBanner");
       const editModeBannerHint = document.getElementById("editModeBannerHint");
 
@@ -3665,8 +3434,6 @@
         }
 
         resetBtn.classList.remove("hidden");
-        addNewWeekBtn.classList.remove("hidden");
-        addNewWeekBtn.classList.add("inline-flex");
         editBanner.classList.remove("hidden");
 
         sourceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-amber text-amber-950 dark:text-amber-100";
@@ -3678,8 +3445,6 @@
         editingOnBadge.classList.add("hidden");
         commitChangesBtn.classList.add("hidden");
         resetBtn.classList.add("hidden");
-        addNewWeekBtn.classList.add("hidden");
-        addNewWeekBtn.classList.remove("inline-flex");
         editBanner.classList.add("hidden");
 
         sourceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200";
@@ -3698,7 +3463,10 @@
       const monthDropdown = document.getElementById("monthDropdown");
       const monthGroups = getMonthGroups(weeks);
       const activeMonthMeta = getWeekMonthMeta(activeWeek, state.selectedWeekIndex);
-      const activeGroup = monthGroups.find(g => g.key === activeMonthMeta.key) || monthGroups[0] || { weekIndices: [] };
+      const preferredMonthKey = (state.preferredMonthKey && monthGroups.some(g => g.key === state.preferredMonthKey && g.weekIndices.includes(state.selectedWeekIndex)))
+        ? state.preferredMonthKey
+        : activeMonthMeta.key;
+      const activeGroup = monthGroups.find(g => g.key === preferredMonthKey) || monthGroups[0] || { weekIndices: [] };
 
       if (monthDropdown) {
         monthDropdown.innerHTML = monthGroups
@@ -4484,12 +4252,11 @@
 
       document.getElementById("monthDropdown").addEventListener("change", e => {
         const chosenKey = e.target.value;
+        state.preferredMonthKey = chosenKey;
         const groups = getMonthGroups(state.scheduleData.weeks);
         const matchGroup = groups.find(g => g.key === chosenKey);
         if (matchGroup && matchGroup.weekIndices.length > 0) {
-          const currentWeek = state.scheduleData.weeks[state.selectedWeekIndex];
-          const currentMeta = getWeekMonthMeta(currentWeek, state.selectedWeekIndex);
-          if (currentMeta.key !== chosenKey) {
+          if (!matchGroup.weekIndices.includes(state.selectedWeekIndex)) {
             state.selectedWeekIndex = matchGroup.weekIndices[0];
           }
           renderAll();
@@ -4501,15 +4268,51 @@
         renderAll();
       });
 
-      document.getElementById("addNewWeekBtn").addEventListener("click", openAddWeekModal);
-      document.getElementById("closeAddWeekModalBtn").addEventListener("click", closeAddWeekModal);
-      document.getElementById("cancelAddWeekBtn").addEventListener("click", closeAddWeekModal);
-      document.getElementById("newWeekMondayInput").addEventListener("change", updateNewWeekPreviewText);
-      document.getElementById("confirmAddWeekBtn").addEventListener("click", createAndSwitchToNewWeek);
-
       document.getElementById("openSanitizeModalBtn").addEventListener("click", openSanitizeModal);
       document.getElementById("closeSanitizeModalBtn").addEventListener("click", closeSanitizeModal);
       document.getElementById("cancelSanitizeBtn").addEventListener("click", closeSanitizeModal);
+
+      function getWeekMondayKey(w) {
+        const firstDay = w && Array.isArray(w.days) && w.days[0];
+        const dt = firstDay ? parseGermanShortDate(firstDay.date) : null;
+        if (dt) return formatDateDDMMYY(snapToMonday(dt));
+        return String(w.tabName || w.label || w.id || "").trim();
+      }
+
+      function updateSanitizeActionButtons() {
+        const checkboxes = Array.from(document.querySelectorAll(".sanitize-week-checkbox"));
+        const checkedCount = checkboxes.filter(cb => cb.checked).length;
+        const hasSelection = Boolean(pendingSanitizedSchedule) && checkedCount > 0;
+
+        document.getElementById("downloadSanitizedOnlyBtn").disabled = !hasSelection;
+        document.getElementById("applySanitizedScheduleBtn").disabled = !hasSelection;
+
+        const toggleAllBtn = document.getElementById("toggleAllSanitizeWeeksBtn");
+        if (toggleAllBtn) {
+          const allChecked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+          toggleAllBtn.textContent = allChecked ? "Deselect All" : "Select All";
+        }
+      }
+
+      function getSelectedSanitizedSchedule() {
+        if (!pendingSanitizedSchedule) return null;
+        const selectedIndices = new Set(
+          Array.from(document.querySelectorAll(".sanitize-week-checkbox:checked"))
+            .map(cb => Number(cb.value))
+        );
+        return {
+          ...pendingSanitizedSchedule,
+          weeks: (pendingSanitizedSchedule.weeks || []).filter((_, idx) => selectedIndices.has(idx))
+        };
+      }
+
+      document.getElementById("toggleAllSanitizeWeeksBtn").addEventListener("click", () => {
+        const checkboxes = Array.from(document.querySelectorAll(".sanitize-week-checkbox"));
+        if (checkboxes.length === 0) return;
+        const shouldCheck = !checkboxes.every(cb => cb.checked);
+        checkboxes.forEach(cb => { cb.checked = shouldCheck; });
+        updateSanitizeActionButtons();
+      });
 
       document.getElementById("masterVorlageFileInput").addEventListener("change", evt => {
         const file = evt.target.files[0];
@@ -4517,6 +4320,7 @@
 
         const errEl = document.getElementById("sanitizeErrorMsg");
         const previewBox = document.getElementById("sanitizePreviewBox");
+        const checklistEl = document.getElementById("sanitizeWeeksChecklist");
         errEl.classList.add("hidden");
 
         const reader = new FileReader();
@@ -4526,24 +4330,128 @@
             const parsed = parseManagerVorlageWorkbook(wb, file.name);
             pendingSanitizedSchedule = parsed;
 
+            const existingKeys = new Set(
+              (state.scheduleData.weeks || []).map(w => getWeekMondayKey(w))
+            );
+
             document.getElementById("sanitizeStatusHeader").textContent = `✓ Ready: ${file.name}`;
-            document.getElementById("sanitizeWeeksSummary").textContent =
-              `Weeks (${parsed.weeks.length}): ${parsed.weeks.map(w => w.tabName).join(", ")}`;
             document.getElementById("sanitizeRosterSummary").textContent =
               `Team (${parsed.masterEmployees.length}): ${parsed.masterEmployees.join(", ")}`;
 
+            const existingByKey = new Map(
+              (state.scheduleData.weeks || []).map(w => [getWeekMondayKey(w), w])
+            );
+
+            checklistEl.innerHTML = parsed.weeks.map((w, idx) => {
+              const key = getWeekMondayKey(w);
+              const existingWeek = existingByKey.get(key) || null;
+              const strategy = getWeekMergeStrategy(existingWeek, w);
+              let badgeHtml = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-400/50 shrink-0">New week</span>`;
+              if (strategy.mode === "smart_split") {
+                badgeHtml = `<span title="${strategy.label}" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-400/50 shrink-0">Smart merge</span>`;
+              } else if (strategy.mode === "replace") {
+                badgeHtml = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-400/50 shrink-0">Replace week</span>`;
+              }
+              return `
+                <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 border border-white/40 dark:border-white/10 cursor-pointer select-none transition">
+                  <span class="flex flex-col min-w-0">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <input type="checkbox" class="sanitize-week-checkbox w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60 shrink-0" value="${idx}" checked />
+                      <span class="font-semibold text-slate-900 dark:text-white truncate">${w.label || w.tabName}</span>
+                    </span>
+                    ${strategy.mode === "smart_split" ? `<span class="pl-6 text-[10px] text-sky-800 dark:text-sky-300 truncate">${strategy.label}</span>` : ""}
+                  </span>
+                  ${badgeHtml}
+                </label>
+              `;
+            }).join("");
+
+            checklistEl.querySelectorAll(".sanitize-week-checkbox").forEach(cb => {
+              cb.addEventListener("change", updateSanitizeActionButtons);
+            });
+
             previewBox.classList.remove("hidden");
-            document.getElementById("downloadSanitizedOnlyBtn").disabled = false;
-            document.getElementById("applySanitizedScheduleBtn").disabled = false;
+            updateSanitizeActionButtons();
           } catch (err) {
             pendingSanitizedSchedule = null;
             previewBox.classList.add("hidden");
+            checklistEl.innerHTML = "";
             errEl.textContent = err.message || "Could not read this spreadsheet.";
             errEl.classList.remove("hidden");
           }
         };
         reader.readAsArrayBuffer(file);
       });
+
+      function doesWeekSpanTwoMonths(week) {
+        if (!week || !Array.isArray(week.days) || week.days.length < 2) return false;
+        const first = parseGermanShortDate(week.days[0].date);
+        const last = parseGermanShortDate(week.days[week.days.length - 1].date);
+        if (!first || !last) return false;
+        return first.getMonth() !== last.getMonth() || first.getFullYear() !== last.getFullYear();
+      }
+
+      function dayHasAnyScheduleData(day) {
+        if (!day) return false;
+        if (day._hasSourceData === true) return true;
+        if (cleanDayTag(day.tag)) return true;
+        return Boolean(day.shifts && Object.keys(day.shifts).length > 0);
+      }
+
+      function getWeekMergeStrategy(existingWeek, incomingWeek) {
+        if (!existingWeek) return { mode: "new", label: "New week" };
+        if (!doesWeekSpanTwoMonths(incomingWeek)) {
+          return { mode: "replace", label: "Replace week" };
+        }
+
+        // Cross-month boundary week (e.g. Dec 28 – Jan 03):
+        // Inspect which days actually have data in incoming vs existing.
+        const incDays = incomingWeek.days || [];
+        const exDays = existingWeek.days || [];
+        const incPopulatedIndices = [];
+        const exPreservedIndices = [];
+
+        incDays.forEach((incDay, idx) => {
+          const exDay = exDays[idx];
+          const incHas = dayHasAnyScheduleData(incDay);
+          const exHas = dayHasAnyScheduleData(exDay);
+          if (incHas) {
+            incPopulatedIndices.push(idx);
+          } else if (exHas) {
+            exPreservedIndices.push(idx);
+          }
+        });
+
+        if (exPreservedIndices.length > 0 && incPopulatedIndices.length > 0) {
+          const keptLabels = exPreservedIndices.map(i => `${exDays[i].shortDay} ${exDays[i].date.slice(0, 5)}`);
+          const updatedLabels = incPopulatedIndices.map(i => `${incDays[i].shortDay} ${incDays[i].date.slice(0, 5)}`);
+          return {
+            mode: "smart_split",
+            label: `Smart merge (keep ${keptLabels[0]}–${keptLabels[keptLabels.length - 1]}, update ${updatedLabels[0]}–${updatedLabels[updatedLabels.length - 1]})`,
+            keptDays: keptLabels,
+            updatedDays: updatedLabels
+          };
+        }
+
+        return { mode: "replace", label: "Replace week" };
+      }
+
+      function sanitizeDayObject(day) {
+        const cleanShifts = {};
+        Object.entries((day && day.shifts) || {}).forEach(([emp, shiftObj]) => {
+          const canonEmp = canonicalizeEmployeeName(emp);
+          if (canonEmp && shiftObj) {
+            cleanShifts[canonEmp] = cloneData(shiftObj);
+          }
+        });
+        return {
+          date: day.date,
+          dayName: day.dayName,
+          shortDay: day.shortDay,
+          tag: cleanDayTag(day.tag),
+          shifts: cleanShifts
+        };
+      }
 
       function mergeScheduleData(existingData, incomingData) {
         const base = canonicalizeScheduleData(existingData || createEmptyScheduleData(["Asmaa"]));
@@ -4556,43 +4464,40 @@
         const mergedRoster = Array.from(rosterSet);
 
         const weekByStartKey = new Map();
-        const getWeekKey = (w) => {
-          const firstDay = w && Array.isArray(w.days) && w.days[0];
-          const dt = firstDay ? parseGermanShortDate(firstDay.date) : null;
-          if (dt) return formatDateDDMMYY(snapToMonday(dt));
-          return String(w.tabName || w.label || w.id || "").trim();
-        };
-
         (base.weeks || []).forEach(w => {
-          weekByStartKey.set(getWeekKey(w), w);
+          weekByStartKey.set(getWeekMondayKey(w), w);
         });
 
+        // Smart week + day-level merge:
+        // - Brand new week -> add cleanly.
+        // - Existing single-month week -> replace full week so removed/swapped shifts don't ghost.
+        // - Existing cross-month boundary week (e.g. Dec 28 - Jan 03):
+        //   * Days with incoming shifts/tokens/notes replace that day cleanly (preserving swaps/deletions in the new month).
+        //   * Blank days in the incoming sheet that belong to the other month preserve existing shifts (so Dec 28-31 aren't wiped out when importing January!).
         (incoming.weeks || []).forEach(incWeek => {
-          const key = getWeekKey(incWeek);
+          const key = getWeekMondayKey(incWeek);
           const existingWeek = weekByStartKey.get(key);
-          if (!existingWeek) {
-            const newW = cloneData(incWeek);
-            newW.employees = Array.from(new Set([...(newW.employees || []), ...mergedRoster]));
-            weekByStartKey.set(key, newW);
-          } else {
-            existingWeek.employees = Array.from(new Set([...(existingWeek.employees || []), ...(incWeek.employees || []), ...mergedRoster]));
-            existingWeek.label = incWeek.label || existingWeek.label;
-            existingWeek.tabName = incWeek.tabName || existingWeek.tabName;
+          const strategy = getWeekMergeStrategy(existingWeek, incWeek);
+          const mergedWeek = cloneData(incWeek);
 
-            (incWeek.days || []).forEach((incDay, idx) => {
-              const targetDay = (existingWeek.days || []).find(d => d.date && incDay.date && d.date === incDay.date) || (existingWeek.days || [])[idx];
-              if (!targetDay) return;
-              if (cleanDayTag(incDay.tag)) {
-                targetDay.tag = cleanDayTag(incDay.tag);
-              }
-              targetDay.shifts = targetDay.shifts || {};
-              Object.entries(incDay.shifts || {}).forEach(([emp, shiftObj]) => {
-                const canonEmp = canonicalizeEmployeeName(emp);
-                if (!canonEmp) return;
-                targetDay.shifts[canonEmp] = mergeShiftEntries(targetDay.shifts[canonEmp], shiftObj);
-              });
-            });
+          if (existingWeek && existingWeek.id) {
+            mergedWeek.id = existingWeek.id;
           }
+          mergedWeek.employees = Array.from(new Set([...(mergedWeek.employees || []), ...mergedRoster]));
+
+          mergedWeek.days = (mergedWeek.days || []).map((incDay, idx) => {
+            const exDay = existingWeek && existingWeek.days ? existingWeek.days[idx] : null;
+            if (strategy.mode === "smart_split" && !dayHasAnyScheduleData(incDay) && dayHasAnyScheduleData(exDay)) {
+              const preserved = sanitizeDayObject(exDay);
+              preserved.date = incDay.date || preserved.date;
+              preserved.dayName = incDay.dayName || preserved.dayName;
+              preserved.shortDay = incDay.shortDay || preserved.shortDay;
+              return preserved;
+            }
+            return sanitizeDayObject(incDay);
+          });
+
+          weekByStartKey.set(key, mergedWeek);
         });
 
         const mergedWeeks = Array.from(weekByStartKey.values()).sort((a, b) => {
@@ -4614,32 +4519,29 @@
       }
 
       document.getElementById("downloadSanitizedOnlyBtn").addEventListener("click", () => {
-        if (!pendingSanitizedSchedule) return;
-        const mergedPreview = mergeScheduleData(state.scheduleData, pendingSanitizedSchedule);
+        const selectedPayload = getSelectedSanitizedSchedule();
+        if (!selectedPayload || selectedPayload.weeks.length === 0) return;
+        const mergedPreview = mergeScheduleData(state.scheduleData, selectedPayload);
         exportScheduleToXlsxFile(mergedPreview, "schedule.xlsx");
-        showToast("Merged & downloaded clean schedule.xlsx", "✓");
+        showToast(`Exported ${selectedPayload.weeks.length} week${selectedPayload.weeks.length === 1 ? "" : "s"} into schedule.xlsx`, "✓");
       });
 
       document.getElementById("applySanitizedScheduleBtn").addEventListener("click", () => {
-        if (!pendingSanitizedSchedule) return;
-        state.scheduleData = mergeScheduleData(state.scheduleData, pendingSanitizedSchedule);
-        if (Array.isArray(pendingSanitizedSchedule.weeks) && pendingSanitizedSchedule.weeks.length > 0) {
-          const firstNewWeek = pendingSanitizedSchedule.weeks[0];
-          const firstNewDate = firstNewWeek.days && firstNewWeek.days[0] ? parseGermanShortDate(firstNewWeek.days[0].date) : null;
-          const targetKey = firstNewDate ? formatDateDDMMYY(snapToMonday(firstNewDate)) : "";
-          const foundIdx = state.scheduleData.weeks.findIndex(w => {
-            const d = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
-            return d && formatDateDDMMYY(snapToMonday(d)) === targetKey;
-          });
-          if (foundIdx !== -1) state.selectedWeekIndex = foundIdx;
-        }
+        const selectedPayload = getSelectedSanitizedSchedule();
+        if (!selectedPayload || selectedPayload.weeks.length === 0) return;
+        state.scheduleData = mergeScheduleData(state.scheduleData, selectedPayload);
+        const firstImportedWeek = selectedPayload.weeks[0];
+        const targetKey = getWeekMondayKey(firstImportedWeek);
+        const foundIdx = state.scheduleData.weeks.findIndex(w => getWeekMondayKey(w) === targetKey);
+        if (foundIdx !== -1) state.selectedWeekIndex = foundIdx;
+
         state.editMode = true;
         state.touchEditEnabled = true;
         state.editCount++;
         syncDefaultEmployeeSelection();
         closeSanitizeModal();
         renderAll();
-        showToast("Merged schedule & returned to Edit Mode", "✏️");
+        showToast(`Imported ${selectedPayload.weeks.length} week${selectedPayload.weeks.length === 1 ? "" : "s"} & returned to Edit Mode`, "✏️");
       });
 
       document.getElementById("btnCardsView").addEventListener("click", () => {
