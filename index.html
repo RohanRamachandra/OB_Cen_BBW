@@ -6,7 +6,7 @@
   <!-- Strict Search Engine & Crawler Prevention -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
   <meta name="googlebot" content="noindex, nofollow, noarchive" />
-  <title>Bath &amp; Body Works, Oberhausen — Store Roster &amp; Shift Planner</title>
+  <title>Bath &amp; Body Works, Oberhausen — Store Shift Planner</title>
 
   <!-- Squircle Browser Tab Favicon generated from ./BBW_LOGO.jpg with fallback -->
   <link id="app-favicon" rel="icon" type="image/png" href="./BBW_LOGO.jpg" />
@@ -789,11 +789,11 @@
         </div>
       </div>
 
-      <!-- Liquid Glass Control Panel: ISO Week Navigator, View Toggle & Filters -->
+      <!-- Liquid Glass Control Panel: Month & ISO Week Navigator, View Toggle & Filters -->
       <section class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-4 no-print">
-        <!-- Top Row: ISO Week Navigator (+ New Week button beside right arrow) & View Mode Switcher -->
+        <!-- Top Row: Month + ISO Week Navigator (+ New Week button beside right arrow) & View Mode Switcher -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- Calendar Week Bar: [ < ] [ Dropdown CW XX • DD.MM – DD.MM.YYYY ] [ > ] [ + New Week ] -->
+          <!-- Calendar Month + Week Bar: [ < ] [ Month Dropdown ] [ Week Dropdown ] [ > ] [ + New Week ] -->
           <div class="flex items-center gap-1.5 w-full md:w-auto flex-wrap sm:flex-nowrap">
             <button
               id="prevWeekBtn"
@@ -807,7 +807,20 @@
               </svg>
             </button>
 
-            <div class="relative flex-1 md:min-w-[265px]">
+            <div class="relative shrink-0 min-w-[136px]">
+              <select
+                id="monthDropdown"
+                aria-label="Select Month"
+                class="w-full appearance-none pl-3 pr-8 py-2 rounded-xl text-xs sm:text-sm font-bold glass-subcontrol text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+              ></select>
+              <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-600 dark:text-slate-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="relative flex-1 md:min-w-[225px]">
               <select
                 id="weekDropdown"
                 aria-label="Select Calendar Week"
@@ -1370,7 +1383,7 @@
           <div class="text-xs font-bold text-slate-900 dark:text-white">Cards View Sort</div>
           <div class="seg-group stretch">
             <button id="cardsSortStartTimeBtn" type="button" class="seg-btn">Start Time (Earliest)</button>
-            <button id="cardsSortAlphaBtn" type="button" class="seg-btn">Alphabetical (A–Z)</button>
+            <button id="cardsSortXlsxBtn" type="button" class="seg-btn">Default Order</button>
           </div>
         </div>
 
@@ -1378,7 +1391,7 @@
         <div class="px-3.5 py-3 rounded-2xl glass-subcontrol space-y-2">
           <div class="text-xs font-bold text-slate-900 dark:text-white">Calendar View Sort</div>
           <div class="seg-group stretch">
-            <button id="calendarSortAlphaBtn" type="button" class="seg-btn">Alphabetical (A–Z)</button>
+            <button id="calendarSortXlsxBtn" type="button" class="seg-btn">Default Order</button>
             <button id="calendarSortHoursBtn" type="button" class="seg-btn">Working Hours (Most)</button>
           </div>
         </div>
@@ -2035,9 +2048,6 @@
         if (parsedDays.length > 0) {
           const firstDateObj = parseGermanShortDate(parsedDays[0].date) || snapToMonday(new Date());
           const meta = buildWeekMetadataFromMonday(snapToMonday(firstDateObj));
-          // A "custom" tab name is only a real name when it is not a SheetJS
-          // default ("Sheet1") and not just a date range ("07.12 - 13.12") —
-          // prepending that would duplicate the dates already inside meta.label.
           const sheetTrim = String(sheetName || "").trim();
           const looksLikeDateRange = /^\d{1,2}[.\-/]\d{1,2}\s*[-–]\s*\d{1,2}[.\-/]\d{1,2}/.test(sheetTrim);
           const customLabel = sheetTrim && !/^sheet\d+$/i.test(sheetTrim) && sheetTrim !== meta.tabName && !looksLikeDateRange
@@ -2152,7 +2162,7 @@
               tabName: meta.tabName,
               label: meta.label,
               employees: [...masterEmployees],
-              days: dayMeta.map((dn, idx) => {
+              days: dayMeta.map((dn, idx) => {s
                 const dt = parsedDates[idx] || new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
                 return {
                   date: formatDateDDMMYY(dt),
@@ -2445,26 +2455,16 @@
             if (NOTE_COL_RE.test(emp)) delete day.shifts[emp];
           });
         });
-        // Re-derive the picker label in the current format
-        // ("TabName · CW 50 • 07.12 – 13.12.2026" or "CW 50 • 07.12 – 13.12.2026")
-        // so old cached shapes ("TabName (dd.mm - dd.mm)", "TabName · CW 50",
-        // "TabName · CW 50: dd.mm – dd.mm.yyyy") never show duplicated dates.
         if (week.days && week.days.length > 0) {
           const firstDate = parseGermanShortDate(week.days[0].date);
           const meta = buildWeekMetadataFromMonday(firstDate || snapToMonday(new Date()));
           const existing = String(week.label || "").trim();
-          // A "custom" tab name (e.g. "Dezember") is the leading chunk of the
-          // old label. We recover it, then drop it when it is just a bare date
-          // range or a generic SheetN default — those would duplicate the dates
-          // that meta.label already carries. Everything after the name is
-          // rebuilt from week.days so no format ever duplicates dates.
           let customName = "";
-          // Plain labels start directly with "CW nn …" → no custom name at all.
           const startsWithCw = /^\s*(CW|cw)\s*\d{1,2}\b/i.test(existing);
           if (!startsWithCw) {
             const leading = existing
-              .split("·")[0]                                  // "Dezember · CW 50…" → "Dezember"
-              .replace(/\s*\(\d{1,2}[.\-/].*$/, "")            // "Dezember (07.12 - 13.12)" → "Dezember"
+              .split("·")[0]
+              .replace(/\s*\(\d{1,2}[.\-/].*$/, "")
               .trim();
             const isBareDateRange = /^\d{1,2}[.\-/]\d{1,2}\s*[-–]/.test(leading);
             const isGenericSheet = /^sheet\d+$/i.test(leading) || leading === "" || leading === week.tabName;
@@ -2510,7 +2510,7 @@
     }
 
     /*************************************************************************
-     * 3. ISO CALENDAR WEEK & DATE HELPERS
+     * 3. ISO CALENDAR WEEK, MONTH GROUPING & DATE HELPERS
      *************************************************************************/
     function parseGermanShortDate(ddmmyy) {
       const parts = String(ddmmyy || "").split(".").map(Number);
@@ -2581,6 +2581,39 @@
         }
       }
       return snapToMonday(new Date());
+    }
+
+    function getWeekReferenceDate(week) {
+      if (!week || !Array.isArray(week.days) || week.days.length === 0) return null;
+      const midIdx = Math.min(3, week.days.length - 1);
+      return parseGermanShortDate(week.days[midIdx].date) || parseGermanShortDate(week.days[0].date);
+    }
+
+    function getWeekMonthMeta(week, fallbackIndex = 0) {
+      const refDate = getWeekReferenceDate(week);
+      if (!refDate || isNaN(refDate.getTime())) {
+        return { key: `week_${fallbackIndex}`, label: `Group ${fallbackIndex + 1}` };
+      }
+      const year = refDate.getFullYear();
+      const month = refDate.getMonth();
+      const key = `${year}-${String(month + 1).padStart(2, "0")}`;
+      const label = refDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      return { key, label };
+    }
+
+    function getMonthGroups(weeks) {
+      const groups = [];
+      const map = new Map();
+      (weeks || []).forEach((week, idx) => {
+        const meta = getWeekMonthMeta(week, idx);
+        if (!map.has(meta.key)) {
+          const group = { key: meta.key, label: meta.label, weekIndices: [] };
+          map.set(meta.key, group);
+          groups.push(group);
+        }
+        map.get(meta.key).weekIndices.push(idx);
+      });
+      return groups;
     }
 
     /**
@@ -2676,8 +2709,8 @@
       editCount: 0,
       viewMode: (savedView === "cards" || savedView === "calendar") ? savedView : defaultViewMode,
       transposeCalendar: localStorage.getItem("shift_preview_transpose") === "true",
-      cardsSort: (savedCardsSort === "alpha" || savedCardsSort === "startTime") ? savedCardsSort : "startTime",
-      calendarSort: (savedCalendarSort === "hours" || savedCalendarSort === "alpha") ? savedCalendarSort : "alpha",
+      cardsSort: (savedCardsSort === "xlsx" || savedCardsSort === "startTime") ? savedCardsSort : "xlsx",
+      calendarSort: (savedCalendarSort === "hours" || savedCalendarSort === "xlsx") ? savedCalendarSort : "xlsx",
       onlySelected: savedOnlySelected === "true",
       theme: localStorage.getItem("shift_preview_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       exportScope: "singleWeek",
@@ -2691,12 +2724,8 @@
         : (state.scheduleData.masterEmployees || []);
 
       if (savedMyName === null) {
-        // First launch (no saved preference yet): leave it on "All Team
-        // Members" — do NOT force a single person. Anything the user picks is
-        // then persisted by persistEmployeePrefs() and restored on reload.
+        // First launch: keep "All Team Members" until chosen.
       } else {
-        // A preference was saved last session: respect it, including "All
-        // Team Members" (empty). Only clear a name that is no longer on the roster.
         if (state.myName && roster.length > 0 && !roster.includes(state.myName)) {
           state.myName = "";
         }
@@ -2727,8 +2756,6 @@
       passcodeInput.value = "";
 
       if (autoFocusPasscode && !state.editMode) {
-        // Use the liquid-glass keypad instead of the inline box — it unlocks
-        // on the 4th digit and never pulls up the on-screen number pad.
         openPasscodeKeypad();
         passcodeBox.classList.add("hidden");
       } else {
@@ -2762,16 +2789,16 @@
 
       // Sort controls — uniform iOS liquid-glass segmented style
       const cardsStartBtn = document.getElementById("cardsSortStartTimeBtn");
-      const cardsAlphaBtn = document.getElementById("cardsSortAlphaBtn");
-      if (cardsStartBtn && cardsAlphaBtn) {
+      const cardsXlsxBtn = document.getElementById("cardsSortXlsxBtn");
+      if (cardsStartBtn && cardsXlsxBtn) {
         cardsStartBtn.classList.toggle("is-active", state.cardsSort === "startTime");
-        cardsAlphaBtn.classList.toggle("is-active", state.cardsSort === "alpha");
+        cardsXlsxBtn.classList.toggle("is-active", state.cardsSort === "xlsx");
       }
 
-      const calAlphaBtn = document.getElementById("calendarSortAlphaBtn");
+      const calXlsxBtn = document.getElementById("calendarSortXlsxBtn");
       const calHoursBtn = document.getElementById("calendarSortHoursBtn");
-      if (calAlphaBtn && calHoursBtn) {
-        calAlphaBtn.classList.toggle("is-active", state.calendarSort === "alpha");
+      if (calXlsxBtn && calHoursBtn) {
+        calXlsxBtn.classList.toggle("is-active", state.calendarSort === "xlsx");
         calHoursBtn.classList.toggle("is-active", state.calendarSort === "hours");
       }
 
@@ -2844,7 +2871,6 @@
     }
 
     function showPasscodeError() {
-      // Dots turn red and shake; the message holds until the next keypress.
       const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
       dots.forEach(dot => {
         dot.classList.remove("filled", "success");
@@ -2880,16 +2906,14 @@
         document.getElementById("passcodeKeypadMsg").classList.add("hidden");
         return;
       }
-      // Only accept the 4 digits
       if (!/^[0-9]$/.test(key) || passcodeBuffer.length >= 4) return;
       passcodeBuffer += key;
       paintPasscodeDots();
-      document.getElementById("passcodeKeypadMsg").classList.add("hidden"); // clear any error
+      document.getElementById("passcodeKeypadMsg").classList.add("hidden");
 
       if (passcodeBuffer.length === 4) {
         if (passcodeBuffer === EDIT_PASSCODE) {
           passcodeLocked = true;
-          // Green, relaxed iOS-style zoom, then unlock
           const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
           dots.forEach(dot => dot.classList.replace("filled", "success"));
           document.getElementById("passcodeKeypadCard").classList.add("success");
@@ -2906,9 +2930,6 @@
             }
           }, 520);
         } else {
-          // Wrong code: dots stay red and the message holds until the next
-          // keypress. Reset the buffer now so the very next digit starts fresh,
-          // but deliberately do NOT re-paint — that keeps the red indicator up.
           passcodeLocked = false;
           showPasscodeError();
           passcodeBuffer = "";
@@ -2916,7 +2937,6 @@
       }
     }
 
-    // Listen for physical keyboard digits while the keypad is open
     function passcodeKeypadKeydownHandler(evt) {
       const modal = document.getElementById("passcodeKeypadModal");
       if (modal.classList.contains("hidden") || !modal.classList.contains("flex")) return;
@@ -2987,10 +3007,8 @@
         });
         list.sort((a, b) => {
           const diff = totals[b] - totals[a];
-          return diff !== 0 ? diff : a.localeCompare(b, undefined, { sensitivity: "base" });
+          return diff !== 0 ? diff : list.indexOf(a) - list.indexOf(b);
         });
-      } else {
-        list.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
       }
       return list;
     }
@@ -3357,10 +3375,6 @@
       setTimeout(() => noteInput.focus(), 50);
     }
 
-    /**
-     * Re-reads the currently selected day in the Day Note modal and refreshes
-     * the subtitle + note input. Used on open and whenever the day changes.
-     */
     function syncDayNoteModalFromSelection() {
       const week = state.scheduleData.weeks[state.selectedWeekIndex];
       const dayIdx = Number(document.getElementById("dayNoteDaySelect").value);
@@ -3679,10 +3693,25 @@
       }
       const activeWeek = weeks[state.selectedWeekIndex] || weeks[0];
       const weekEmployees = (activeWeek && activeWeek.employees) || [];
-      const dropdownEmployees = [...weekEmployees].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      const dropdownEmployees = [...weekEmployees];
 
-      weekDropdown.innerHTML = weeks
-        .map((w, idx) => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${w.label}</option>`)
+      const monthDropdown = document.getElementById("monthDropdown");
+      const monthGroups = getMonthGroups(weeks);
+      const activeMonthMeta = getWeekMonthMeta(activeWeek, state.selectedWeekIndex);
+      const activeGroup = monthGroups.find(g => g.key === activeMonthMeta.key) || monthGroups[0] || { weekIndices: [] };
+
+      if (monthDropdown) {
+        monthDropdown.innerHTML = monthGroups
+          .map(g => `<option value="${g.key}" ${g.key === activeGroup.key ? "selected" : ""}>${g.label}</option>`)
+          .join("");
+      }
+
+      const weeksInActiveMonth = activeGroup.weekIndices.length > 0
+        ? activeGroup.weekIndices
+        : weeks.map((_, idx) => idx);
+
+      weekDropdown.innerHTML = weeksInActiveMonth
+        .map(idx => `<option value="${idx}" ${idx === state.selectedWeekIndex ? "selected" : ""}>${weeks[idx].label}</option>`)
         .join("");
 
       prevBtn.disabled = state.selectedWeekIndex <= 0;
@@ -3842,19 +3871,18 @@
           .filter(emp => Boolean(day.shifts[emp]))
           .map(emp => ({ emp, shift: day.shifts[emp] }));
 
-        activeShifts.sort((a, b) => {
-          if (cardsSort === "alpha") {
-            return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" });
-          }
-          const startA = timeToMinutes(a.shift.start);
-          const startB = timeToMinutes(b.shift.start);
-          if (startA !== null && startB !== null && startA !== startB) {
-            return startA - startB;
-          }
-          if (startA === null && startB !== null) return 1;
-          if (startA !== null && startB === null) return -1;
-          return a.emp.localeCompare(b.emp, undefined, { sensitivity: "base" });
-        });
+        if (cardsSort === "startTime") {
+          activeShifts.sort((a, b) => {
+            const startA = timeToMinutes(a.shift.start);
+            const startB = timeToMinutes(b.shift.start);
+            if (startA !== null && startB !== null && startA !== startB) {
+              return startA - startB;
+            }
+            if (startA === null && startB !== null) return 1;
+            if (startA !== null && startB === null) return -1;
+            return visibleEmployees.indexOf(a.emp) - visibleEmployees.indexOf(b.emp);
+          });
+        }
 
         const dayNoteBadge = renderDayNoteBadgeHtml(day.tag, false);
         const cardAccentClass = overlap
@@ -4363,23 +4391,23 @@
         localStorage.setItem("shift_preview_cardsSort", "startTime");
         syncSettingsModalLabels();
         renderAll();
-        showToast("Cards sorted by start time");
+        showToast("Cards sorted by earliest start time");
       });
 
-      document.getElementById("cardsSortAlphaBtn").addEventListener("click", () => {
-        state.cardsSort = "alpha";
-        localStorage.setItem("shift_preview_cardsSort", "alpha");
+      document.getElementById("cardsSortXlsxBtn").addEventListener("click", () => {
+        state.cardsSort = "xlsx";
+        localStorage.setItem("shift_preview_cardsSort", "xlsx");
         syncSettingsModalLabels();
         renderAll();
-        showToast("Cards sorted alphabetically (A–Z)");
+        showToast("Cards in Default Order");
       });
 
-      document.getElementById("calendarSortAlphaBtn").addEventListener("click", () => {
-        state.calendarSort = "alpha";
-        localStorage.setItem("shift_preview_calendarSort", "alpha");
+      document.getElementById("calendarSortXlsxBtn").addEventListener("click", () => {
+        state.calendarSort = "xlsx";
+        localStorage.setItem("shift_preview_calendarSort", "xlsx");
         syncSettingsModalLabels();
         renderAll();
-        showToast("Calendar sorted alphabetically (A–Z)");
+        showToast("Calendar in Default Order");
       });
 
       document.getElementById("calendarSortHoursBtn").addEventListener("click", () => {
@@ -4450,6 +4478,20 @@
       document.getElementById("nextWeekBtn").addEventListener("click", () => {
         if (state.selectedWeekIndex < state.scheduleData.weeks.length - 1) {
           state.selectedWeekIndex++;
+          renderAll();
+        }
+      });
+
+      document.getElementById("monthDropdown").addEventListener("change", e => {
+        const chosenKey = e.target.value;
+        const groups = getMonthGroups(state.scheduleData.weeks);
+        const matchGroup = groups.find(g => g.key === chosenKey);
+        if (matchGroup && matchGroup.weekIndices.length > 0) {
+          const currentWeek = state.scheduleData.weeks[state.selectedWeekIndex];
+          const currentMeta = getWeekMonthMeta(currentWeek, state.selectedWeekIndex);
+          if (currentMeta.key !== chosenKey) {
+            state.selectedWeekIndex = matchGroup.weekIndices[0];
+          }
           renderAll();
         }
       });
@@ -4648,17 +4690,16 @@
         renderAll();
       });
 
-
       // Failsafe: warn before leaving / refreshing the page while Edit Mode
       // has uncommitted changes, so shifts or day notes are never lost.
       window.addEventListener("beforeunload", (evt) => {
         const hasUncommitted = state.editMode && state.editCount > 0;
         if (!hasUncommitted) return;
         evt.preventDefault();
-        // Chrome requires returnValue to be set for the native dialog to appear
         evt.returnValue = "You have uncommitted edits in Edit Mode. Refreshing will discard them — commit first (Commit Changes) to save & download schedule.xlsx.";
         return evt.returnValue;
       });
+
       document.getElementById("closeEditModalBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("cancelEditBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("editDaySelect").addEventListener("change", populateEditFieldsFromCurrentSelection);
@@ -4683,49 +4724,52 @@
       document.getElementById("exportLayoutCalendarBtn").addEventListener("click", () => setExportLayout("calendar"));
       document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
 
-      document.getElementById("manualExcelInput").addEventListener("change", async e => {
-        const file = e.target.files && e.target.files[0];
+      document.getElementById("manualExcelInput").addEventListener("change", async evt => {
+        const file = evt.target.files[0];
         if (!file) return;
         try {
-          const uploadedData = await parseUploadedFile(file);
-          state.committedSnapshot = cloneData(uploadedData);
-          state.scheduleData = cloneData(uploadedData);
-          persistBaselineSchedule(uploadedData);
-          persistCommittedSchedule(uploadedData);
-          state.selectedWeekIndex = findCurrentOrClosestWeekIndex(uploadedData.weeks);
-          state.sourceStatus = "synced_xlsx";
-          state.sourceMessage = "Live. last updated today";
-          syncDefaultEmployeeSelection();
+          const parsed = await parseUploadedFile(file);
+          const hadSavedEdits = Boolean(loadSavedScheduleFromStorage());
+          state.committedSnapshot = cloneData(parsed);
+          persistBaselineSchedule(parsed);
+
+          if (!hadSavedEdits) {
+            state.scheduleData = cloneData(parsed);
+            state.selectedWeekIndex = findCurrentOrClosestWeekIndex(parsed.weeks);
+            state.sourceStatus = "uploaded_xlsx";
+            state.sourceMessage = "Live. last updated today";
+            syncDefaultEmployeeSelection();
+          }
           renderAll();
-          showToast(`Loaded ${file.name}`);
+          showToast(`Loaded ${file.name} (${parsed.weeks.length} week${parsed.weeks.length === 1 ? "" : "s"})`);
         } catch (err) {
-          console.error("Failed to parse uploaded workbook:", err);
-          showToast("Could not read spreadsheet file", "⚠️");
+          console.error("Manual .xlsx upload failed:", err);
+          showToast("Could not parse uploaded .xlsx file", "⚠️");
         } finally {
-          e.target.value = "";
+          evt.target.value = "";
         }
       });
 
       syncDefaultEmployeeSelection();
-      persistEmployeePrefs();
       renderAll();
 
       (async () => {
         try {
           const remoteData = await fetchAndParseRemoteScheduleXlsx();
+          const hadSavedEdits = Boolean(loadSavedScheduleFromStorage());
           state.committedSnapshot = cloneData(remoteData);
           persistBaselineSchedule(remoteData);
 
-          if (!initialSavedSchedule) {
+          if (!hadSavedEdits) {
             state.scheduleData = cloneData(remoteData);
             state.selectedWeekIndex = findCurrentOrClosestWeekIndex(remoteData.weeks);
+            state.sourceStatus = "synced_xlsx";
+            state.sourceMessage = "Live. last updated today";
+            syncDefaultEmployeeSelection();
           }
-          state.sourceStatus = "synced_xlsx";
-          state.sourceMessage = "Live. last updated today";
-          syncDefaultEmployeeSelection();
           renderAll();
         } catch (err) {
-          console.warn("Remote ./schedule.xlsx fetch skipped/fallback:", err);
+          console.warn("Could not fetch ./schedule.xlsx directly:", err.message);
         }
       })();
     });
