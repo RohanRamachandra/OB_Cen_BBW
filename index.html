@@ -586,20 +586,14 @@
       color: #fbcfe8;
     }
     html.theme-pink .text-slate-900 {
-      color: #831843;
-    }
-    html.dark.theme-pink .text-slate-900 {
-      color: #fdf2f8  ;
+      color: #500724;
     }
     html.theme-pink .text-slate-800,
-    html.theme-pink .text-slate-700,
-    html.theme-pink .text-slate-600 {
+    html.theme-pink .text-slate-700 {
       color: #831843;
     }
-    html.dark.theme-pink .text-slate-800,
-    html.dark.theme-pink .text-slate-700,
-    html.dark.theme-pink .text-slate-600 {
-      color: #fbcfe8;
+    html.theme-pink .text-slate-600 {
+      color: #9d174d;
     }
     html.dark.theme-pink .text-white,
     html.dark.theme-pink .text-slate-100 {
@@ -620,23 +614,15 @@
     html.theme-pink .text-slate-800:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
     html.theme-pink .text-slate-700:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
     html.theme-pink .text-slate-600:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
-    html.theme-pink .text-slate-400:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black) {
-      color: #831843 !important;
-    }
-    html.theme-pink table tbody td:not(.font-bold):not(.font-semibold) {
-      color: #831843;
-    }
-
-    html.dark.theme-pink .text-slate-900:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
-    html.dark.theme-pink .text-slate-800:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
-    html.dark.theme-pink .text-slate-700:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
-    html.dark.theme-pink .text-slate-600:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
     html.dark.theme-pink .text-slate-400:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black) {
-      color: #ffedf5 !important;
+      color: #fff7fb !important;
     }
     html.dark.theme-pink .text-slate-200:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
     html.dark.theme-pink .text-slate-300:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black) {
       color: #ffedf5 !important;
+    }
+    html.theme-pink table tbody td:not(.font-bold):not(.font-semibold) {
+      color: #fff7fb;
     }
 
     /* Dedicated Vector Print / PDF Export Styles */
@@ -938,12 +924,6 @@
           </span>
           <p id="topNoticeText" class="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 truncate sm:whitespace-normal"></p>
         </div>
-        <button id="dismissNoticeBannerBtn" type="button" title="Hide banner for now" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
       </div>
     </div>
 
@@ -1031,12 +1011,10 @@
               type="button"
               title="Remove active week from app"
               aria-label="Remove active week"
-              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/50 transition flex items-center gap-2"
+              class="hidden px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/50 transition shrink-0"
             >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                <polyline points="3 6 5 6 21 6" />
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-              <path d="M10 11v6M14 11v6" />
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5m4-5v5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
               <span>Remove Week</span>
             </button>
@@ -1136,13 +1114,12 @@
   </div>
 
   <!-- Liquid Glass Toast Notification -->
-  <div id="toast" role="status" aria-live="polite"
-     class="fixed bottom-5 right-5 z-[9999] hidden transition-all duration-300 no-print">
-  <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
-    <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-    <span id="toastText">Ready</span>
+  <div id="toast" role="status" aria-live="polite" class="fixed top-5 right-5 z-[9999] hidden transition-all duration-300 no-print">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
+      <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
+      <span id="toastText">Ready</span>
+    </div>
   </div>
-</div>
 
   <!-- Live Shift Editor Modal -->
   <div id="editShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
@@ -2446,7 +2423,13 @@
         throw new Error("SheetJS library is not loaded.");
       }
       const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", cellDates: true });
-      return parseWorkbookToScheduleData(workbook, "schedule.xlsx");
+      // Use the same parser as the manager-template upload. The repository
+      // schedule.xlsx is the original BBW Vorlage, not the simplified export format.
+      const parsed = parseManagerVorlageWorkbook(workbook, "schedule.xlsx");
+      if (!parsed || !Array.isArray(parsed.weeks) || parsed.weeks.length === 0) {
+        throw new Error("schedule.xlsx was downloaded, but no schedule weeks could be parsed.");
+      }
+      return parsed;
     }
 
     function exportScheduleToXlsxFile(scheduleData, filename = "schedule.xlsx") {
@@ -4274,7 +4257,6 @@
       } else {
         renderCalendarView(week);
       }
-      renderTopNoticeBanner();
     }
 
     /*************************************************************************
@@ -4355,19 +4337,6 @@
       } else {
         localStorage.removeItem(STORAGE_KEY_CUSTOM_BG);
         stage.style.backgroundImage = "";
-      }
-    }
-
-    function renderTopNoticeBanner() {
-      const banner = document.getElementById("topNoticeBanner");
-      const textEl = document.getElementById("topNoticeText");
-      if (!banner || !textEl) return;
-      const msg = String(notifPrefs.bannerMessage || "").trim();
-      if (msg) {
-        textEl.textContent = msg;
-        banner.classList.remove("hidden");
-      } else {
-        banner.classList.add("hidden");
       }
     }
 
@@ -4994,7 +4963,6 @@ You can still undo via Reset before committing.`);
 
       syncDefaultEmployeeSelection();
       renderAll();
-      renderTopNoticeBanner();
       loadNewsTextFromRepo(false);
 
       (async () => {
@@ -5012,7 +4980,10 @@ You can still undo via Reset before committing.`);
             renderAll();
           }
         } catch (err) {
-          console.info("Initial ./schedule.xlsx fetch skipped or unavailable:", err.message || err);
+          console.error("Initial ./schedule.xlsx load failed:", err);
+          state.sourceStatus = "empty_fallback";
+          state.sourceMessage = "Schedule could not be loaded";
+          showToast(`Could not load schedule.xlsx: ${err.message || err}`, "⚠️");
         }
       })();
     });
