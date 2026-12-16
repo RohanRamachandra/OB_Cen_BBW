@@ -75,7 +75,7 @@
       line-height: 1.1;
     }
 
-    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG.jpg (repo resource),
+    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG_BLUE.jpg (repo resource),
        with the CSS gradients kept underneath as a fallback if the image 404s */
     #bg-stage {
       position: fixed;
@@ -86,7 +86,7 @@
       min-height: 100vh;
       background-color: #003a6b;
       background-image:
-        url('./BBW_BG.jpg'),
+        url('./BBW_BG_BLUE.jpg'),
         radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 45%),
         radial-gradient(circle at 82% 25%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
         linear-gradient(135deg, #003a6b 0%, #005699 52%, #081c38 100%);
@@ -346,11 +346,8 @@
       background-color: rgba(148, 163, 184, 0.28);
       border-color: rgba(148, 163, 184, 0.40);
     }
-    /* Scoped to #passcodeDotsRow so these state colours always win in both
-       light AND dark mode — the dark base rule (html.dark .passcode-dot) is
-       more specific than a bare .passcode-dot.filled, so it must be raised. */
     #passcodeDotsRow .passcode-dot.filled {
-      background-color: #f59e0b; /* amber-500, matches the lock icon */
+      background-color: #f59e0b;
       border-color: #fbbf24;
       transform: scale(1.12);
     }
@@ -370,7 +367,6 @@
       50% { transform: translateX(5px) scale(1.12); }
       75% { transform: translateX(-3px) scale(1.12); }
     }
-    /* Relaxed iOS-style zoom when the passcode is accepted */
     @keyframes passcode-success-zoom {
       0% { transform: scale(1); opacity: 1; }
       45% { transform: scale(1.05); opacity: 1; }
@@ -426,10 +422,7 @@
       color: #cbd5e1;
     }
 
-    /* iOS liquid-glass segmented control — the uniform selected/unselected
-       style used across the Settings + Export menus (mirrors the top-bar
-       Cards / Calendar view toggle). Selected = raised frosted white pill,
-       unselected = transparent glass. */
+    /* iOS liquid-glass segmented control */
     .seg-group {
       display: inline-flex;
       align-items: center;
@@ -526,6 +519,124 @@
     html.dark .sticky-cell-surface {
       background-color: rgba(14, 26, 46, 0.96);
       color: #f8fafc;
+    }
+
+    /* Candy Pink Theme: Glass, Table Styling & Light Pink Text Tints */
+    html.theme-pink .liquid-glass {
+      background: rgba(255, 245, 250, 0.72);
+      border-color: rgba(244, 114, 182, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 12px 34px rgba(157, 23, 77, 0.16);
+    }
+    html.dark.theme-pink .liquid-glass {
+      background: rgba(46, 15, 33, 0.68);
+      border-color: rgba(244, 114, 182, 0.34);
+      box-shadow:
+        inset 0 1px 0 rgba(251, 207, 232, 0.22),
+        0 14px 36px rgba(24, 4, 15, 0.46);
+    }
+    html.theme-pink .liquid-glass-header {
+      background: rgba(255, 242, 249, 0.82);
+      border-bottom-color: rgba(244, 114, 182, 0.65);
+    }
+    html.dark.theme-pink .liquid-glass-header {
+      background: rgba(36, 11, 26, 0.80);
+      border-bottom-color: rgba(244, 114, 182, 0.32);
+    }
+    html.theme-pink .glass-subcontrol {
+      background: rgba(255, 247, 251, 0.70);
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+    html.theme-pink .glass-subcontrol:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.90);
+      border-color: rgba(236, 72, 153, 0.80);
+    }
+    html.dark.theme-pink .glass-subcontrol {
+      background: rgba(244, 114, 182, 0.11);
+      border-color: rgba(244, 114, 182, 0.28);
+    }
+    html.dark.theme-pink .glass-subcontrol:hover:not(:disabled) {
+      background: rgba(244, 114, 182, 0.18);
+      border-color: rgba(249, 168, 212, 0.45);
+    }
+    html.theme-pink .sticky-cell-surface {
+      background-color: rgba(255, 241, 248, 0.96);
+      color: #500724;
+    }
+    html.dark.theme-pink .sticky-cell-surface {
+      background-color: rgba(38, 12, 28, 0.96);
+      color: #fce7f3;
+    }
+    html.theme-pink table th,
+    html.theme-pink table td {
+      border-color: rgba(244, 114, 182, 0.35);
+    }
+    html.dark.theme-pink table th,
+    html.dark.theme-pink table td {
+      border-color: rgba(244, 114, 182, 0.22);
+    }
+    html.theme-pink table tbody tr:hover td:not(.sticky-col) {
+      background-color: rgba(244, 114, 182, 0.12);
+    }
+    html.theme-pink .bbw-brand-title {
+      color: #831843;
+    }
+    html.dark.theme-pink .bbw-brand-title {
+      color: #fbcfe8;
+    }
+    html.theme-pink .text-slate-900 {
+      color: #831843;
+    }
+    html.dark.theme-pink .text-slate-900 {
+      color: #fdf2f8  ;
+    }
+    html.theme-pink .text-slate-800,
+    html.theme-pink .text-slate-700,
+    html.theme-pink .text-slate-600 {
+      color: #831843;
+    }
+    html.dark.theme-pink .text-slate-800,
+    html.dark.theme-pink .text-slate-700,
+    html.dark.theme-pink .text-slate-600 {
+      color: #fbcfe8;
+    }
+    html.dark.theme-pink .text-white,
+    html.dark.theme-pink .text-slate-100 {
+      color: #fdf2f8;
+    }
+    html.dark.theme-pink .text-slate-200,
+    html.dark.theme-pink .text-slate-300 {
+      color: #f9a8d4;
+    }
+    html.dark.theme-pink .text-slate-400 {
+      color: #f472b6;
+    }
+
+
+    /* Candy Pink readability: regular copy stays near-white with a very soft pink tint.
+       Bold labels and headings retain their existing stronger accent colours. */
+    html.theme-pink .text-slate-900:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.theme-pink .text-slate-800:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.theme-pink .text-slate-700:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.theme-pink .text-slate-600:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.theme-pink .text-slate-400:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black) {
+      color: #831843 !important;
+    }
+    html.theme-pink table tbody td:not(.font-bold):not(.font-semibold) {
+      color: #831843;
+    }
+
+    html.dark.theme-pink .text-slate-900:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.dark.theme-pink .text-slate-800:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.dark.theme-pink .text-slate-700:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.dark.theme-pink .text-slate-600:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.dark.theme-pink .text-slate-400:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black) {
+      color: #ffedf5 !important;
+    }
+    html.dark.theme-pink .text-slate-200:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black),
+    html.dark.theme-pink .text-slate-300:not(.font-bold):not(.font-semibold):not(.font-extrabold):not(.font-black) {
+      color: #ffedf5 !important;
     }
 
     /* Dedicated Vector Print / PDF Export Styles */
@@ -654,6 +765,56 @@
         border-radius: 3px;
       }
     }
+  
+    /* Accent Color Palettes (Default Ocean Glass vs. Candy Pink Glass) */
+    html.theme-pink #bg-stage {
+      background-color: #4a0e2e;
+      background-image:
+        url('./BBW_BG_PINK.jpg'),
+        radial-gradient(circle at 18% 18%, rgba(244, 114, 182, 0.38) 0%, transparent 45%),
+        radial-gradient(circle at 82% 25%, rgba(251, 113, 133, 0.25) 0%, transparent 45%),
+        linear-gradient(135deg, #5c133b 0%, #9d174d 52%, #2b071b 100%);
+    }
+    html.theme-pink #bg-scrim {
+      background: radial-gradient(
+        circle at 50% 15%,
+        rgba(255, 240, 248, 0.26) 0%,
+        rgba(252, 224, 238, 0.44) 100%
+      );
+    }
+    html.dark.theme-pink #bg-scrim {
+      background: radial-gradient(
+        circle at 50% 15%,
+        rgba(34, 8, 22, 0.45) 0%,
+        rgba(18, 4, 12, 0.70) 100%
+      );
+    }
+    html.theme-pink .liquid-glass {
+      border-color: rgba(251, 207, 232, 0.85);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 12px 34px rgba(131, 24, 67, 0.16);
+    }
+    html.dark.theme-pink .liquid-glass {
+      background: rgba(42, 14, 30, 0.66);
+      border-color: rgba(244, 114, 182, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(251, 207, 232, 0.22),
+        0 14px 36px rgba(24, 4, 15, 0.45);
+    }
+    html.theme-pink .liquid-glass-header {
+      border-bottom-color: rgba(251, 207, 232, 0.85);
+    }
+    html.dark.theme-pink .liquid-glass-header {
+      background: rgba(34, 10, 24, 0.78);
+      border-bottom-color: rgba(244, 114, 182, 0.25);
+    }
+
+    /* Top Announcement / Holiday Note Banner */
+    #topNoticeBanner {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
   </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen selection:bg-sky-200 selection:text-sky-950">
@@ -768,6 +929,25 @@
       </div>
     </header>
 
+    <!-- Top Holiday / Important News Note Banner -->
+    <div id="topNoticeBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-3 no-print">
+      <div class="liquid-glass rounded-2xl px-4 py-2.5 border border-amber-400/60 dark:border-pink-400/40 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2 py-0.5 rounded-lg bg-pink-500/20 dark:bg-pink-500/25 border border-pink-400/50 text-pink-950 dark:text-pink-200 text-[11px] font-bold uppercase shrink-0">
+            Store Note
+          </span>
+          <p id="topNoticeText" class="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 truncate sm:whitespace-normal"></p>
+        </div>
+        <button id="dismissNoticeBannerBtn" type="button" title="Hide banner for now" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
@@ -778,6 +958,9 @@
           <span id="editModeBannerHint">Tap any shift row or calendar cell to edit. Committing saves locally &amp; downloads schedule.xlsx.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          
+
+
           <button id="openSanitizeModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-sm transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 4v12m0 0-4-4m4 4 4-4" />
@@ -843,6 +1026,20 @@
               </svg>
             </button>
 
+            <button
+              id="quickRemoveWeekBtn"
+              type="button"
+              title="Remove active week from app"
+              aria-label="Remove active week"
+              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/50 transition flex items-center gap-2"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6M14 11v6" />
+              </svg>
+              <span>Remove Week</span>
+            </button>
           </div>
 
           <!-- View Mode Switcher: Cards View / Calendar View -->
@@ -939,12 +1136,13 @@
   </div>
 
   <!-- Liquid Glass Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300 no-print">
-    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
-      <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-      <span id="toastText">Ready</span>
-    </div>
+  <div id="toast" role="status" aria-live="polite"
+     class="fixed bottom-5 right-5 z-[9999] hidden transition-all duration-300 no-print">
+  <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl liquid-glass text-slate-900 dark:text-white text-sm font-semibold">
+    <span id="toastIcon" class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
+    <span id="toastText">Ready</span>
   </div>
+</div>
 
   <!-- Live Shift Editor Modal -->
   <div id="editShiftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print">
@@ -1227,34 +1425,15 @@
       </div>
 
       <div class="space-y-3 text-sm">
-        <!-- Theme Mode: two small options on the same row to the right of the text -->
-        <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl glass-subcontrol">
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-900 dark:text-white">Theme Mode</div>
-            <div class="text-[11px] text-slate-600 dark:text-slate-300">Light or Dark glass</div>
+        <!-- Theme customization entry point -->
+        <div class="px-3.5 py-3 rounded-2xl glass-subcontrol flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Appearance</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Accent colour, light/dark mode and wallpaper</div>
           </div>
-          <div class="seg-group compact shrink-0">
-            <button id="settingsThemeLightBtn" type="button" class="seg-btn" data-theme="light">
-              <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-              </svg>
-              <span>Light</span>
-            </button>
-            <button id="settingsThemeDarkBtn" type="button" class="seg-btn" data-theme="dark">
-              <svg class="w-3.5 h-3.5 text-violet-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-              <span>Dark</span>
-            </button>
-          </div>
+          <button id="openCustomizeThemeBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-500 hover:bg-pink-600 text-white shadow-sm transition shrink-0">
+            🎨 Customize
+          </button>
         </div>
 
         <!-- Calendar Axis: two small options on the same row to the right of the text -->
@@ -1353,6 +1532,83 @@
 
       <div class="pt-2 border-t border-white/35 dark:border-white/15 flex justify-end">
         <button id="doneSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Customize Theme Modal: Accent palette, display mode and local wallpaper -->
+  <div id="customizeThemeModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm no-print">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Customize Theme</h2>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">Preview theme colors and background images live.</p>
+        </div>
+        <button id="closeCustomizeThemeBtn" type="button" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Main Theme Color</label>
+          <div class="seg-group stretch">
+            <button id="customAccentOceanBtn" type="button" class="seg-btn">🌊 Ocean Blue</button>
+            <button id="customAccentPinkBtn" type="button" class="seg-btn">🍬 Candy Pink</button>
+          </div>
+        </div>
+
+          <!-- Theme Mode: two small options on the same row to the right of the text -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl glass-subcontrol">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Theme Mode</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">Light or Dark glass</div>
+          </div>
+          <div class="seg-group compact shrink-0">
+            <button id="settingsThemeLightBtn" type="button" class="seg-btn" data-theme="light">
+              <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              <span>Light</span>
+            </button>
+            <button id="settingsThemeDarkBtn" type="button" class="seg-btn" data-theme="dark">
+              <svg class="w-3.5 h-3.5 text-violet-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
+
+      <div class="space-y-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Background Image</label>
+          <label for="customBgFileInput" class="block border-2 border-dashed border-slate-400/60 dark:border-white/25 hover:border-pink-500 rounded-2xl p-3.5 text-center cursor-pointer transition glass-subcontrol">
+            <input id="customBgFileInput" type="file" accept="image/*" class="hidden" />
+            <div class="text-xs font-bold text-slate-900 dark:text-white">Upload custom background image</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">JPG, PNG, or WEBP (saved locally in browser)</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-white/35 dark:border-white/15 flex items-center justify-between gap-2">
+        <button id="resetCustomBgBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-400/40 transition">
+          Default Wallpaper
+        </button>
+        <button id="doneCustomizeThemeBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
           Done
         </button>
       </div>
@@ -1480,7 +1736,6 @@
         headerLogo.src = nextTheme === "dark" ? "./BBW_LOGO_WHITE.jpg" : "./BBW_LOGO_BLACK.jpg";
       }
 
-      // Highlight the active option in the Theme / Axis segmented controls
       const themeLightBtn = document.getElementById("settingsThemeLightBtn");
       const themeDarkBtn = document.getElementById("settingsThemeDarkBtn");
       if (themeLightBtn && themeDarkBtn) {
@@ -1496,14 +1751,8 @@
       }
     }
 
-    /**
-     * Keeps real operational day notes (Delivery, Umbau, Feinschliff, …) and
-     * only filters out office-day / late-night-shopping markers.
-     */
     function cleanDayTag(rawTag) {
       const txt = String(rawTag || "").trim();
-      // Delivery is a real operational note and stays visible (like Umbau /
-      // Feinschliff); only office-day & late-night-shopping markers are hidden.
       if (!txt || /^(officeday|office\s*day|late\s*night\s*shopping)$/i.test(txt)) {
         return "";
       }
@@ -1517,10 +1766,6 @@
       return `<span class="${cls}">${cleaned}</span>`;
     }
 
-    /**
-     * Renders ./BBW_LOGO.jpg into a smooth squircle canvas icon
-     * and applies it to #app-favicon, falling back to ./BBW_LOGO.jpg / SVG squircle.
-     */
     function applySquircleFavicon(imageUrl = "./BBW_LOGO.jpg") {
       const linkEl = document.getElementById("app-favicon");
       if (!linkEl) return;
@@ -1588,10 +1833,6 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    // German store + manager: always show 24-hour clock times, regardless of
-    // the device's locale (a German phone set to a 12h region would otherwise
-    // flip the display). The native time picker is also forced to h23 above,
-    // so the editor and the schedule view can never disagree.
     const SYSTEM_USES_12H = false;
 
     function formatDisplayTime(timeStr) {
@@ -1606,13 +1847,6 @@
       return `${h12}:${String(m).padStart(2, "0")} ${period}`;
     }
 
-     /**
-     * Break calculation rule:
-     * - > 12 hours (720 mins) span -> 75-minute (1:15) break
-     * - >= 9 hours (540 mins) span -> 60-minute (1:00) break
-     * - > 6 hours (360 mins) and < 9 hours (540 mins) span -> 30-minute break
-     * - <= 6 hours (360 mins) span -> 0-minute break
-     */
     function computeShiftHoursWithManagerBreakRule(startStr, endStr) {
       const s = timeToMinutes(startStr);
       const e = timeToMinutes(endStr);
@@ -1802,8 +2036,6 @@
 
     function normalizeExcelDate(rawVal, fallbackDateObj = null, yearHint = null) {
       if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
-        // SheetJS cellDates can produce UTC midnight or local dates slightly shifted by TZ;
-        // add 12h before reading local Y/M/D so CET/CEST never rolls back a day.
         const safe = new Date(rawVal.getTime() + 12 * 3600 * 1000);
         return formatDateDDMMYY(new Date(safe.getFullYear(), safe.getMonth(), safe.getDate()));
       }
@@ -1833,13 +2065,6 @@
       return fallbackDateObj ? formatDateDDMMYY(fallbackDateObj) : (str || formatDateDDMMYY(new Date()));
     }
 
-    /**
-     * Resolves a full 7-day Monday..Sunday sequence from raw Excel date cells.
-     * Fixes:
-     * 1) Partial dates (e.g. "28.12." .. "03.01." without year, or blank trailing cells)
-     * 2) Year rollover across Dec 31 -> Jan 01 inside the same week
-     * 3) Any unparsed/glitched middle or end cells in the 7-day row
-     */
     function resolveSevenDayWeekDates(rawCells, yearHint = null) {
       const parsed = rawCells.map(cell => {
         const str = normalizeExcelDate(cell, null, yearHint);
@@ -1856,11 +2081,9 @@
         const expected = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
         const candidate = parsed[idx];
         if (!candidate) return expected;
-        // If candidate month/day matches expected (even if yearHint put Jan in the old year), trust expected's year
         if (candidate.getMonth() === expected.getMonth() && candidate.getDate() === expected.getDate()) {
           return expected;
         }
-        // If candidate is within +/- 2 days of expected, accept it; otherwise snap to expected so one bad cell never breaks the week
         const diffDays = Math.abs((candidate - expected) / 86400000);
         return diffDays <= 2 ? candidate : expected;
       });
@@ -1885,17 +2108,8 @@
       return fallbackDays[index % 7];
     }
 
-    /* Any column whose header is a day-note marker (e.g. "Day Note", "Note",
-       "Hinweis", "Info", "Tag") is parsed as the per-day tag — NOT as an
-       employee column. This is what removes the stray "Day Note" column from
-       the on-screen calendar and folds its value into the day badge. */
     const NOTE_COL_RE = /^(tag|tags|note|notes|info|information|event|events|hinweis|hinweise|day\s*note|day\s*notes|day\s*tag|day\s*tags|tagung)$/i;
 
-    /**
-     * Parses a SheetJS WorkBook into structured schedule weeks.
-     * Tolerates title rows above headers, separate Day & Date columns, combined "Mon 01.12" cells,
-     * and German/English day or employee column headers.
-     */
     function parseWorkbookToScheduleData(workbook, sourceTitle = "schedule.xlsx") {
       if (!workbook || !Array.isArray(workbook.SheetNames) || workbook.SheetNames.length === 0) {
         throw new Error("Workbook contains no sheets.");
@@ -2021,7 +2235,7 @@
     }
 
     const VORLAGE_CONFIG_SHEETS = /^(mitarbeiter|einstellungen|feiertage|settings|holidays|employees)$/i;
-    const VORLAGE_DAY_COLS = [3, 7, 11, 15, 19, 23, 27]; // D, H, L, P, T, X, AB (Mon -> Sun)
+    const VORLAGE_DAY_COLS = [3, 7, 11, 15, 19, 23, 27];
     let pendingSanitizedSchedule = null;
 
     function sanitizeVorlageShiftToken(raw) {
@@ -2083,7 +2297,6 @@
         const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, raw: true, defval: "" });
         let runningYearHint = extractYearHint(sheetName) || fallbackYearHint;
 
-        // Scan top header rows of the sheet for any explicit year (e.g. "Januar 2027" or "2026/2027")
         for (let hr = 0; hr < Math.min(rows.length, 6); hr++) {
           const rowText = (rows[hr] || []).map(c => String(c || "")).join(" ");
           const foundY = extractYearHint(rowText);
@@ -2099,7 +2312,6 @@
           const firstCell = String((rows[r] || [])[0] || "").trim();
           if (!/^kw\s*\d+/i.test(firstCell)) continue;
 
-          // If previous week in this sheet was December and this block starts in January without explicit year, bump year
           const firstRawCell = rows[r][VORLAGE_DAY_COLS[0]];
           const firstProbe = parseGermanShortDate(normalizeExcelDate(firstRawCell, null, runningYearHint));
           if (prevWeekMonday && firstProbe && prevWeekMonday.getMonth() === 11 && firstProbe.getMonth() === 0 && firstProbe.getFullYear() === prevWeekMonday.getFullYear()) {
@@ -2237,10 +2449,6 @@
       return parseWorkbookToScheduleData(workbook, "schedule.xlsx");
     }
 
-    /**
-     * Generates and downloads a clean .xlsx workbook from the current schedule data
-     * so the manager can replace schedule.xlsx in the GitHub repository.
-     */
     function exportScheduleToXlsxFile(scheduleData, filename = "schedule.xlsx") {
       if (typeof XLSX === "undefined") {
         showToast("SheetJS unavailable — could not generate .xlsx", "⚠️");
@@ -2333,12 +2541,6 @@
       return null;
     }
 
-    /**
-     * One-time data cleanup: older versions of the parser treated the xlsx's
-     * "Day Note" tag column as an employee column. This removes that phantom
-     * roster entry from cached / previously persisted data so the calendar no
-     * longer renders a stray note column.
-     */
     function canonicalizeEmployeeName(rawName) {
       const cleaned = String(rawName || "").trim().replace(/\s+/g, " ");
       if (!cleaned) return "";
@@ -2597,11 +2799,6 @@
       return groups;
     }
 
-    /**
-     * Selects the current ISO calendar week matching today's date first;
-     * if not present in the workbook, falls back to the latest/closest week
-     * rather than always defaulting to the earliest week.
-     */
     function findCurrentOrClosestWeekIndex(weeks) {
       if (!Array.isArray(weeks) || weeks.length === 0) return 0;
 
@@ -2611,7 +2808,6 @@
       const currentISOWeek = getISOWeekNumber(currentMonday);
       const currentISOYr = currentMonday.getFullYear();
 
-      // 1. Exact Monday match for the current ISO calendar week
       const exactMondayIdx = weeks.findIndex(w => {
         const firstDayDate = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
         if (!firstDayDate) return false;
@@ -2620,7 +2816,6 @@
       });
       if (exactMondayIdx !== -1) return exactMondayIdx;
 
-      // 2. Match by ISO calendar week number & year
       const isoMatchIdx = weeks.findIndex(w => {
         const firstDayDate = w.days && w.days[0] ? parseGermanShortDate(w.days[0].date) : null;
         if (!firstDayDate) return false;
@@ -2629,7 +2824,6 @@
       });
       if (isoMatchIdx !== -1) return isoMatchIdx;
 
-      // 3. Today falls inside week's Mon-Sun range
       const containingIdx = weeks.findIndex(w => {
         if (!w.days || w.days.length === 0) return false;
         const startDt = parseGermanShortDate(w.days[0].date);
@@ -2641,7 +2835,6 @@
       });
       if (containingIdx !== -1) return containingIdx;
 
-      // 4. Fallback to closest week in time (preferring latest on tie)
       let bestIdx = weeks.length - 1;
       let smallestDiff = Infinity;
       weeks.forEach((w, idx) => {
@@ -2665,8 +2858,6 @@
     const savedView = localStorage.getItem("shift_preview_viewMode");
     const savedCardsSort = localStorage.getItem("shift_preview_cardsSort");
     const savedCalendarSort = localStorage.getItem("shift_preview_calendarSort");
-    // Remembered per-user view preferences so a refresh keeps "me", "friend",
-    // "only me", and the chosen layout — instead of snapping back to Asmaa.
     const savedMyName = localStorage.getItem("shift_preview_myName");
     const savedFriendName = localStorage.getItem("shift_preview_friendName");
     const savedOnlySelected = localStorage.getItem("shift_preview_onlySelected");
@@ -2715,11 +2906,6 @@
       }
     }
 
-    /**
-     * Persists the manager's "me / friend / only-me" selection so it survives
-     * a page refresh. "All Team Members" is stored as an empty string, so it
-     * is remembered too (rather than snapping back to Asmaa on reload).
-     */
     function persistEmployeePrefs() {
       localStorage.setItem("shift_preview_myName", state.myName || "");
       localStorage.setItem("shift_preview_friendName", state.friendName || "");
@@ -2758,7 +2944,6 @@
     }
 
     function syncSettingsModalLabels() {
-      // Calendar Axis segmented options (Days / People as rows)
       const axisDaysBtn = document.getElementById("settingsAxisDaysBtn");
       const axisPeopleBtn = document.getElementById("settingsAxisPeopleBtn");
       if (axisDaysBtn && axisPeopleBtn) {
@@ -2766,7 +2951,6 @@
         axisPeopleBtn.classList.toggle("is-active", state.transposeCalendar);
       }
 
-      // Sort controls — uniform iOS liquid-glass segmented style
       const cardsStartBtn = document.getElementById("cardsSortStartTimeBtn");
       const cardsXlsxBtn = document.getElementById("cardsSortXlsxBtn");
       if (cardsStartBtn && cardsXlsxBtn) {
@@ -2821,12 +3005,10 @@
     }
 
     /*************************************************************************
-     * 4b. MANAGER PASSCODE KEYPAD (liquid-glass, on-screen, auto-unlock)
-     *     Works with taps, a physical keyboard, and auto-submits on the 4th
-     *     digit — so no on-screen number pad is ever pulled up on a phone.
+     * 4b. MANAGER PASSCODE KEYPAD
      *************************************************************************/
     let passcodeBuffer = "";
-    let passcodeLocked = false; // true while a full (correct) code is verifying
+    let passcodeLocked = false;
 
     function paintPasscodeDots() {
       const dots = document.querySelectorAll("#passcodeDotsRow .passcode-dot");
@@ -3121,7 +3303,7 @@
     }
 
     /*************************************************************************
-     * 6b. LIVE DAY NOTE EDITOR MODAL LOGIC (Delivery, Umbau, Feinschliff, …)
+     * 6b. LIVE DAY NOTE EDITOR MODAL LOGIC
      *************************************************************************/
     function openDayNoteModal(dayIndex = 0) {
       const week = state.scheduleData.weeks[state.selectedWeekIndex];
@@ -3191,7 +3373,7 @@
     }
 
     /*************************************************************************
-     * 7. PDF EXPORT ENGINE (NO SEPARATE DAY NOTE COLUMN; BADGE UNDER DAY)
+     * 7. PDF EXPORT ENGINE
      *************************************************************************/
     function openPdfExportModal() {
       const { weeks } = state.scheduleData;
@@ -3434,6 +3616,7 @@
         }
 
         resetBtn.classList.remove("hidden");
+        const quickRemoveBtn = document.getElementById("quickRemoveWeekBtn"); if (quickRemoveBtn) quickRemoveBtn.classList.remove("hidden");
         editBanner.classList.remove("hidden");
 
         sourceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-amber text-amber-950 dark:text-amber-100";
@@ -3445,6 +3628,7 @@
         editingOnBadge.classList.add("hidden");
         commitChangesBtn.classList.add("hidden");
         resetBtn.classList.add("hidden");
+        const quickRemoveBtn = document.getElementById("quickRemoveWeekBtn"); if (quickRemoveBtn) quickRemoveBtn.classList.add("hidden");
         editBanner.classList.add("hidden");
 
         sourceBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold subtint-emerald text-emerald-950 dark:text-emerald-200";
@@ -3491,7 +3675,8 @@
 
       friendSelect.innerHTML =
         `<option value="">— None —</option>` +
-        dropdownEmployees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`).join("");
+        dropdownEmployees.map(e => `<option value="${e}" ${state.friendName === e ? "selected" : ""}>${e}</option>`)
+        .join("");
 
       if (state.compareOpen || state.friendName) {
         addFriendBtn.classList.add("hidden");
@@ -4089,11 +4274,130 @@
       } else {
         renderCalendarView(week);
       }
+      renderTopNoticeBanner();
     }
 
     /*************************************************************************
-     * 9. EVENT LISTENERS & STARTUP
+     * 9. THEME CUSTOMIZATION (CANDY PINK / OCEAN + CUSTOM BG) & IN-APP TOP BANNER
      *************************************************************************/
+    const STORAGE_KEY_ACCENT = "shift_preview_accent_v1";
+    const STORAGE_KEY_CUSTOM_BG = "shift_preview_custom_bg_v1";
+    // Repository note: the banner is visible only when ./news.txt exists and contains text.
+    let repoNewsMessage = "";
+
+    async function loadNewsTextFromRepo(showFeedback = false) {
+      const banner = document.getElementById("topNoticeBanner");
+      const textEl = document.getElementById("topNoticeText");
+      const render = () => {
+        if (!banner || !textEl) return;
+        textEl.textContent = repoNewsMessage;
+        banner.classList.toggle("hidden", !repoNewsMessage);
+      };
+
+      // Clear any previous message first, so stale content is never shown.
+      repoNewsMessage = "";
+      render();
+
+      if (window.location.protocol === "file:") {
+        if (showFeedback) showToast("Host the app over HTTP/HTTPS to load news.txt", "ℹ️");
+        return;
+      }
+
+      try {
+        const response = await fetch(`./news.txt?v=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`news.txt returned HTTP ${response.status}`);
+        repoNewsMessage = (await response.text()).trim();
+        render();
+        if (showFeedback) {
+          showToast(repoNewsMessage ? "News note loaded" : "news.txt is empty", repoNewsMessage ? "📄" : "ℹ️");
+        }
+      } catch (error) {
+        // Missing, unreadable or unavailable news.txt means no banner.
+        repoNewsMessage = "";
+        render();
+        if (showFeedback) showToast("No news.txt found — no note displayed", "ℹ️");
+      }
+    }
+
+    function applyAccentTheme(accent) {
+      const nextAccent = accent === "pink" ? "pink" : "ocean";
+      localStorage.setItem(STORAGE_KEY_ACCENT, nextAccent);
+      const root = document.documentElement;
+      if (nextAccent === "pink") {
+        root.classList.add("theme-pink");
+      } else {
+        root.classList.remove("theme-pink");
+      }
+      const stage = document.getElementById("bg-stage");
+      const customBg = localStorage.getItem(STORAGE_KEY_CUSTOM_BG);
+      if (stage && !customBg) {
+        stage.style.backgroundImage = "";
+      }
+      document.querySelectorAll("#customAccentOceanBtn").forEach(btn => {
+        btn.classList.toggle("is-active", nextAccent === "ocean");
+      });
+      document.querySelectorAll("#customAccentPinkBtn").forEach(btn => {
+        btn.classList.toggle("is-active", nextAccent === "pink");
+      });
+    }
+
+    function applyCustomBackground(bgValue) {
+      const stage = document.getElementById("bg-stage");
+      if (!stage) return;
+      if (bgValue && String(bgValue).trim()) {
+        const cleaned = String(bgValue).trim();
+        try {
+          localStorage.setItem(STORAGE_KEY_CUSTOM_BG, cleaned);
+        } catch (e) {
+          showToast("Image too large for browser storage — active for this session", "⚠️");
+        }
+        stage.style.backgroundImage = `url("${cleaned.replace(/"/g, '%22')}")`;
+      } else {
+        localStorage.removeItem(STORAGE_KEY_CUSTOM_BG);
+        stage.style.backgroundImage = "";
+      }
+    }
+
+    function renderTopNoticeBanner() {
+      const banner = document.getElementById("topNoticeBanner");
+      const textEl = document.getElementById("topNoticeText");
+      if (!banner || !textEl) return;
+      const msg = String(notifPrefs.bannerMessage || "").trim();
+      if (msg) {
+        textEl.textContent = msg;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function removeActiveWeekFromApp() {
+      if (!state.editMode) {
+        showToast("Unlock Edit Mode first to remove a week", "🔒");
+        return;
+      }
+      const weeks = state.scheduleData.weeks || [];
+      if (weeks.length <= 1) {
+        showToast("At least one week must stay in the schedule", "⚠️");
+        return;
+      }
+      const targetWeek = weeks[state.selectedWeekIndex];
+      const label = targetWeek ? (targetWeek.label || targetWeek.tabName) : "selected week";
+      const ok = window.confirm(`Remove "${label}" from the app?
+
+You can still undo via Reset before committing.`);
+      if (!ok) return;
+
+      weeks.splice(state.selectedWeekIndex, 1);
+      if (state.selectedWeekIndex >= weeks.length) {
+        state.selectedWeekIndex = Math.max(0, weeks.length - 1);
+      }
+      state.editCount++;
+      syncDefaultEmployeeSelection();
+      renderAll();
+      showToast(`Removed ${label}`, "🗑️");
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       applySquircleFavicon("./BBW_LOGO.jpg");
       applyTheme(state.theme);
@@ -4132,7 +4436,6 @@
       document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
       document.getElementById("doneSettingsBtn").addEventListener("click", closeSettingsModal);
 
-      // Theme segmented options (Light / Dark)
       document.getElementById("settingsThemeLightBtn").addEventListener("click", () => {
         if (state.theme === "light") return;
         applyTheme("light");
@@ -4142,7 +4445,6 @@
         applyTheme("dark");
       });
 
-      // Calendar Axis segmented options (Days as Rows / People as Rows)
       const setCalendarAxis = (transpose) => {
         if (state.transposeCalendar === transpose) return;
         state.transposeCalendar = transpose;
@@ -4193,7 +4495,6 @@
 
       document.getElementById("verifyPasscodeBtn").addEventListener("click", attemptUnlockEditMode);
 
-      // ---- Manager passcode keypad wiring ----
       document.getElementById("passcodeCloseBtn").addEventListener("click", closePasscodeKeypad);
       document.getElementById("passcodeKeypadCard").addEventListener("click", evt => {
         const key = evt.target.closest(".passcode-key");
@@ -4330,10 +4631,6 @@
             const parsed = parseManagerVorlageWorkbook(wb, file.name);
             pendingSanitizedSchedule = parsed;
 
-            const existingKeys = new Set(
-              (state.scheduleData.weeks || []).map(w => getWeekMondayKey(w))
-            );
-
             document.getElementById("sanitizeStatusHeader").textContent = `✓ Ready: ${file.name}`;
             document.getElementById("sanitizeRosterSummary").textContent =
               `Team (${parsed.masterEmployees.length}): ${parsed.masterEmployees.join(", ")}`;
@@ -4404,8 +4701,6 @@
           return { mode: "replace", label: "Replace week" };
         }
 
-        // Cross-month boundary week (e.g. Dec 28 – Jan 03):
-        // Inspect which days actually have data in incoming vs existing.
         const incDays = incomingWeek.days || [];
         const exDays = existingWeek.days || [];
         const incPopulatedIndices = [];
@@ -4468,12 +4763,6 @@
           weekByStartKey.set(getWeekMondayKey(w), w);
         });
 
-        // Smart week + day-level merge:
-        // - Brand new week -> add cleanly.
-        // - Existing single-month week -> replace full week so removed/swapped shifts don't ghost.
-        // - Existing cross-month boundary week (e.g. Dec 28 - Jan 03):
-        //   * Days with incoming shifts/tokens/notes replace that day cleanly (preserving swaps/deletions in the new month).
-        //   * Blank days in the incoming sheet that belong to the other month preserve existing shifts (so Dec 28-31 aren't wiped out when importing January!).
         (incoming.weeks || []).forEach(incWeek => {
           const key = getWeekMondayKey(incWeek);
           const existingWeek = weekByStartKey.get(key);
@@ -4503,8 +4792,7 @@
         const mergedWeeks = Array.from(weekByStartKey.values()).sort((a, b) => {
           const da = parseGermanShortDate(a.days && a.days[0] && a.days[0].date);
           const db = parseGermanShortDate(b.days && b.days[0] && b.days[0].date);
-          if (da && db) return snapToMonday(da) - snapToMonday(db);
-          return 0;
+          return (da && db) ? da - db : 0;
         });
 
         mergedWeeks.forEach(w => {
@@ -4512,36 +4800,107 @@
         });
 
         return {
-          selectedSheet: incoming.selectedSheet || base.selectedSheet || "schedule.xlsx",
+          selectedSheet: mergedWeeks[0] ? mergedWeeks[0].tabName : "schedule.xlsx",
           masterEmployees: mergedRoster,
           weeks: mergedWeeks
         };
       }
 
       document.getElementById("downloadSanitizedOnlyBtn").addEventListener("click", () => {
-        const selectedPayload = getSelectedSanitizedSchedule();
-        if (!selectedPayload || selectedPayload.weeks.length === 0) return;
-        const mergedPreview = mergeScheduleData(state.scheduleData, selectedPayload);
-        exportScheduleToXlsxFile(mergedPreview, "schedule.xlsx");
-        showToast(`Exported ${selectedPayload.weeks.length} week${selectedPayload.weeks.length === 1 ? "" : "s"} into schedule.xlsx`, "✓");
+        const selectedSchedule = getSelectedSanitizedSchedule();
+        if (!selectedSchedule || selectedSchedule.weeks.length === 0) {
+          showToast("Select at least one week to download", "⚠️");
+          return;
+        }
+        const mergedForDownload = mergeScheduleData(state.scheduleData, selectedSchedule);
+        exportScheduleToXlsxFile(mergedForDownload, "schedule.xlsx");
+        showToast("Downloaded schedule.xlsx", "📥");
       });
 
       document.getElementById("applySanitizedScheduleBtn").addEventListener("click", () => {
-        const selectedPayload = getSelectedSanitizedSchedule();
-        if (!selectedPayload || selectedPayload.weeks.length === 0) return;
-        state.scheduleData = mergeScheduleData(state.scheduleData, selectedPayload);
-        const firstImportedWeek = selectedPayload.weeks[0];
-        const targetKey = getWeekMondayKey(firstImportedWeek);
-        const foundIdx = state.scheduleData.weeks.findIndex(w => getWeekMondayKey(w) === targetKey);
-        if (foundIdx !== -1) state.selectedWeekIndex = foundIdx;
+        const selectedSchedule = getSelectedSanitizedSchedule();
+        if (!selectedSchedule || selectedSchedule.weeks.length === 0) {
+          showToast("Select at least one week to import", "⚠️");
+          return;
+        }
+        const mergedSchedule = mergeScheduleData(state.scheduleData, selectedSchedule);
+        state.scheduleData = mergedSchedule;
+        const firstImportedKey = getWeekMondayKey(selectedSchedule.weeks[0]);
+        const importedIdx = mergedSchedule.weeks.findIndex(w => getWeekMondayKey(w) === firstImportedKey);
+        state.selectedWeekIndex = importedIdx !== -1
+          ? importedIdx
+          : findCurrentOrClosestWeekIndex(mergedSchedule.weeks);
+        state.editCount += selectedSchedule.weeks.length;
+        state.sourceStatus = "vorlage_imported";
+        state.sourceMessage = `Live. imported ${selectedSchedule.weeks.length} week(s)`;
 
-        state.editMode = true;
-        state.touchEditEnabled = true;
-        state.editCount++;
         syncDefaultEmployeeSelection();
         closeSanitizeModal();
         renderAll();
-        showToast(`Imported ${selectedPayload.weeks.length} week${selectedPayload.weeks.length === 1 ? "" : "s"} & returned to Edit Mode`, "✏️");
+        showToast(`Imported ${selectedSchedule.weeks.length} week(s) — click Commit Changes to save`, "✓");
+      });
+
+      document.getElementById("manualExcelInput").addEventListener("change", async evt => {
+        const file = evt.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = await parseUploadedFile(file);
+          state.committedSnapshot = cloneData(parsed);
+          state.scheduleData = cloneData(parsed);
+          persistBaselineSchedule(parsed);
+          state.selectedWeekIndex = findCurrentOrClosestWeekIndex(parsed.weeks);
+          state.editCount = 0;
+          state.sourceStatus = "uploaded_xlsx";
+          state.sourceMessage = `Live. uploaded ${file.name}`;
+          syncDefaultEmployeeSelection();
+          renderAll();
+          showToast(`Loaded ${file.name}`);
+        } catch (err) {
+          console.error("Manual .xlsx upload error:", err);
+          showToast("Could not parse .xlsx file", "⚠️");
+        } finally {
+          evt.target.value = "";
+        }
+      });
+
+      document.getElementById("myNameSelect").addEventListener("change", e => {
+        state.myName = e.target.value;
+        if (!state.myName && !state.friendName) {
+          state.onlySelected = false;
+        }
+        persistEmployeePrefs();
+        renderAll();
+      });
+
+      document.getElementById("addFriendBtn").addEventListener("click", () => {
+        state.compareOpen = true;
+        renderAll();
+        document.getElementById("friendNameSelect").focus();
+      });
+
+      document.getElementById("removeFriendBtn").addEventListener("click", () => {
+        state.friendName = "";
+        state.compareOpen = false;
+        if (!state.myName) {
+          state.onlySelected = false;
+        }
+        persistEmployeePrefs();
+        renderAll();
+      });
+
+      document.getElementById("friendNameSelect").addEventListener("change", e => {
+        state.friendName = e.target.value;
+        if (!state.myName && !state.friendName) {
+          state.onlySelected = false;
+        }
+        persistEmployeePrefs();
+        renderAll();
+      });
+
+      document.getElementById("onlySelectedToggle").addEventListener("change", e => {
+        state.onlySelected = e.target.checked;
+        persistEmployeePrefs();
+        renderAll();
       });
 
       document.getElementById("btnCardsView").addEventListener("click", () => {
@@ -4556,52 +4915,6 @@
         renderAll();
       });
 
-      document.getElementById("myNameSelect").addEventListener("change", e => {
-        state.myName = e.target.value;
-        if (!state.myName && !state.friendName) state.onlySelected = false;
-        persistEmployeePrefs();
-        renderAll();
-      });
-
-      document.getElementById("addFriendBtn").addEventListener("click", () => {
-        state.compareOpen = true;
-        persistEmployeePrefs();
-        populateControls();
-        document.getElementById("friendNameSelect").focus();
-      });
-
-      document.getElementById("removeFriendBtn").addEventListener("click", () => {
-        state.friendName = "";
-        state.compareOpen = false;
-        if (!state.myName) state.onlySelected = false;
-        persistEmployeePrefs();
-        renderAll();
-      });
-
-      document.getElementById("friendNameSelect").addEventListener("change", e => {
-        state.friendName = e.target.value;
-        if (!state.friendName) state.compareOpen = false;
-        if (!state.myName && !state.friendName) state.onlySelected = false;
-        persistEmployeePrefs();
-        renderAll();
-      });
-
-      document.getElementById("onlySelectedToggle").addEventListener("change", e => {
-        state.onlySelected = e.target.checked;
-        persistEmployeePrefs();
-        renderAll();
-      });
-
-      // Failsafe: warn before leaving / refreshing the page while Edit Mode
-      // has uncommitted changes, so shifts or day notes are never lost.
-      window.addEventListener("beforeunload", (evt) => {
-        const hasUncommitted = state.editMode && state.editCount > 0;
-        if (!hasUncommitted) return;
-        evt.preventDefault();
-        evt.returnValue = "You have uncommitted edits in Edit Mode. Refreshing will discard them — commit first (Commit Changes) to save & download schedule.xlsx.";
-        return evt.returnValue;
-      });
-
       document.getElementById("closeEditModalBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("cancelEditBtn").addEventListener("click", closeEditShiftModal);
       document.getElementById("editDaySelect").addEventListener("change", populateEditFieldsFromCurrentSelection);
@@ -4613,9 +4926,15 @@
 
       document.getElementById("closeDayNoteModalBtn").addEventListener("click", closeDayNoteModal);
       document.getElementById("cancelDayNoteBtn").addEventListener("click", closeDayNoteModal);
+      document.getElementById("dayNoteDaySelect").addEventListener("change", syncDayNoteModalFromSelection);
       document.getElementById("saveDayNoteBtn").addEventListener("click", saveDayNote);
       document.getElementById("clearDayNoteBtn").addEventListener("click", clearDayNote);
-      document.getElementById("dayNoteDaySelect").addEventListener("change", syncDayNoteModalFromSelection);
+      document.getElementById("dayNoteInput").addEventListener("keydown", evt => {
+        if (evt.key === "Enter") {
+          evt.preventDefault();
+          saveDayNote();
+        }
+      });
 
       document.getElementById("openPdfModalBtn").addEventListener("click", openPdfExportModal);
       document.getElementById("closePdfModalBtn").addEventListener("click", closePdfExportModal);
@@ -4626,52 +4945,74 @@
       document.getElementById("exportLayoutCalendarBtn").addEventListener("click", () => setExportLayout("calendar"));
       document.getElementById("confirmPdfExportBtn").addEventListener("click", executePdfExport);
 
-      document.getElementById("manualExcelInput").addEventListener("change", async evt => {
-        const file = evt.target.files[0];
-        if (!file) return;
-        try {
-          const parsed = await parseUploadedFile(file);
-          const hadSavedEdits = Boolean(loadSavedScheduleFromStorage());
-          state.committedSnapshot = cloneData(parsed);
-          persistBaselineSchedule(parsed);
+      applyAccentTheme(localStorage.getItem(STORAGE_KEY_ACCENT) || "ocean");
+      const savedCustomBg = localStorage.getItem(STORAGE_KEY_CUSTOM_BG);
+      if (savedCustomBg) {
+        applyCustomBackground(savedCustomBg);
+      }
 
-          if (!hadSavedEdits) {
-            state.scheduleData = cloneData(parsed);
-            state.selectedWeekIndex = findCurrentOrClosestWeekIndex(parsed.weeks);
-            state.sourceStatus = "uploaded_xlsx";
-            state.sourceMessage = "Live. last updated today";
-            syncDefaultEmployeeSelection();
+
+      const removeWeekHandler = () => removeActiveWeekFromApp();
+      const rmQuickBtn = document.getElementById("quickRemoveWeekBtn");
+      if (rmQuickBtn) rmQuickBtn.addEventListener("click", removeWeekHandler);
+
+      const openCustomTheme = () => {
+        const curAccent = localStorage.getItem(STORAGE_KEY_ACCENT) || "ocean";
+        applyAccentTheme(curAccent);
+        const m = document.getElementById("customizeThemeModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      };
+      const closeCustomTheme = () => {
+        const m = document.getElementById("customizeThemeModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      };
+      document.getElementById("openCustomizeThemeBtn").addEventListener("click", openCustomTheme);
+      document.getElementById("closeCustomizeThemeBtn").addEventListener("click", closeCustomTheme);
+      document.getElementById("doneCustomizeThemeBtn").addEventListener("click", closeCustomTheme);
+      document.getElementById("customAccentOceanBtn").addEventListener("click", () => applyAccentTheme("ocean"));
+      document.getElementById("customAccentPinkBtn").addEventListener("click", () => applyAccentTheme("pink"));
+
+      document.getElementById("customBgFileInput").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          if (ev.target && typeof ev.target.result === "string") {
+            applyCustomBackground(ev.target.result);
+            showToast("Custom background updated", "🖼️");
           }
-          renderAll();
-          showToast(`Loaded ${file.name} (${parsed.weeks.length} week${parsed.weeks.length === 1 ? "" : "s"})`);
-        } catch (err) {
-          console.error("Manual .xlsx upload failed:", err);
-          showToast("Could not parse uploaded .xlsx file", "⚠️");
-        } finally {
-          evt.target.value = "";
-        }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("resetCustomBgBtn").addEventListener("click", () => {
+        applyCustomBackground("");
+        showToast("Restored default wallpaper", "🔄");
       });
 
       syncDefaultEmployeeSelection();
       renderAll();
+      renderTopNoticeBanner();
+      loadNewsTextFromRepo(false);
 
       (async () => {
         try {
           const remoteData = await fetchAndParseRemoteScheduleXlsx();
-          const hadSavedEdits = Boolean(loadSavedScheduleFromStorage());
           state.committedSnapshot = cloneData(remoteData);
           persistBaselineSchedule(remoteData);
 
-          if (!hadSavedEdits) {
+          if (!initialSavedSchedule) {
             state.scheduleData = cloneData(remoteData);
             state.selectedWeekIndex = findCurrentOrClosestWeekIndex(remoteData.weeks);
             state.sourceStatus = "synced_xlsx";
             state.sourceMessage = "Live. last updated today";
             syncDefaultEmployeeSelection();
+            renderAll();
           }
-          renderAll();
         } catch (err) {
-          console.warn("Could not fetch ./schedule.xlsx directly:", err.message);
+          console.info("Initial ./schedule.xlsx fetch skipped or unavailable:", err.message || err);
         }
       })();
     });
