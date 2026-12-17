@@ -813,6 +813,43 @@
     /* Top Announcement / Holiday Note Banner */
     #topNoticeBanner {
       transition: background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    @keyframes storeNoteMarquee {
+      0% {
+        transform: translate3d(0%, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .store-note-marquee-viewport {
+      overflow: hidden;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .store-note-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      width: max-content;
+      will-change: transform;
+      animation: storeNoteMarquee 22s linear infinite;
+    }
+
+    #topNoticeBanner:hover .store-note-track,
+    #topNoticeBanner:focus-visible .store-note-track {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .store-note-track {
+        animation: none !important;
+        transform: translate3d(0, 0, 0) !important;
+      }
     }
 
   </style>
@@ -930,14 +967,26 @@
     </header>
 
     <!-- Top Holiday / Important News Note Banner -->
-    <div id="topNoticeBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-3 no-print">
-      <div class="liquid-glass rounded-2xl px-4 py-2.5 border border-amber-400/60 dark:border-pink-400/40 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="px-2 py-0.5 rounded-lg bg-pink-500/20 dark:bg-pink-500/25 border border-pink-400/50 text-pink-950 dark:text-pink-200 text-[11px] font-bold uppercase shrink-0">
-            Store Note
-          </span>
-          <p id="topNoticeText" class="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 truncate sm:whitespace-normal"></p>
+    <div
+      id="topNoticeBanner"
+      role="button"
+      tabindex="0"
+      aria-label="Store Note — tap to read full note"
+      class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-3 no-print focus:outline-none"
+    >
+      <div class="liquid-glass rounded-2xl px-4 py-2.5 border border-amber-400/60 dark:border-pink-400/40 flex items-center gap-2.5 overflow-hidden">
+        <span class="px-2 py-0.5 rounded-lg bg-pink-500/20 dark:bg-pink-500/25 border border-pink-400/50 text-pink-950 dark:text-pink-200 text-[11px] font-bold uppercase shrink-0 whitespace-nowrap">
+          Store Note
+        </span>
+        <div class="store-note-marquee-viewport">
+          <div class="store-note-track text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100">
+            <span id="topNoticeText" class="pr-10"></span>
+            <span id="topNoticeTextRepeat" class="pr-10" aria-hidden="true"></span>
+          </div>
         </div>
+        <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 shrink-0 whitespace-nowrap">
+          Read full note
+        </span>
       </div>
     </div>
 
@@ -1687,6 +1736,36 @@
 
   <!-- Dedicated Vector Print Container -->
   <div id="printOutputRoot"></div>
+
+  <!-- Full Store Note Popup Modal -->
+  <div id="newsPopupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print" role="dialog" aria-modal="true" aria-labelledby="newsPopupTitle">
+    <div class="liquid-glass rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-lg bg-pink-500/20 dark:bg-pink-500/25 border border-pink-400/50 text-pink-950 dark:text-pink-200 text-[10px] font-bold uppercase mb-1">
+            Store Note
+          </span>
+          <h2 id="newsPopupTitle" class="text-lg font-bold text-slate-900 dark:text-white">Store Announcement</h2>
+        </div>
+        <button id="closeNewsPopupBtn" type="button" aria-label="Close store note modal" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="glass-subcontrol rounded-2xl p-4 max-h-[60vh] overflow-y-auto">
+        <p id="newsPopupBody" class="text-xs sm:text-sm leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line break-words"></p>
+      </div>
+
+      <div class="pt-2 border-t border-white/35 dark:border-white/15 flex justify-end">
+        <button id="dismissNewsPopupBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     /*************************************************************************
@@ -4283,13 +4362,48 @@
     // Repository note: the banner is visible only when ./news.txt exists and contains text.
     let repoNewsMessage = "";
 
+    function openNewsPopupModal() {
+      if (!repoNewsMessage) return;
+      const modal = document.getElementById("newsPopupModal");
+      const bodyEl = document.getElementById("newsPopupBody");
+      if (!modal || !bodyEl) return;
+      bodyEl.textContent = repoNewsMessage;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeNewsPopupModal() {
+      const modal = document.getElementById("newsPopupModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function formatMarqueePreview(rawText) {
+      const lines = String(rawText || "")
+        .replace(/\r\n?/g, "\n")
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean);
+      return lines.length > 0 ? `${lines.join(" • ")} •` : "";
+    }
+
     async function loadNewsTextFromRepo(showFeedback = false) {
       const banner = document.getElementById("topNoticeBanner");
       const textEl = document.getElementById("topNoticeText");
+      const repeatEl = document.getElementById("topNoticeTextRepeat");
       const render = () => {
         if (!banner || !textEl) return;
-        textEl.textContent = repoNewsMessage;
+        const preview = formatMarqueePreview(repoNewsMessage);
+        textEl.textContent = preview;
+        if (repeatEl) repeatEl.textContent = preview;
         banner.classList.toggle("hidden", !repoNewsMessage);
+        if (!repoNewsMessage) {
+          closeNewsPopupModal();
+        } else {
+          const popupBody = document.getElementById("newsPopupBody");
+          if (popupBody) popupBody.textContent = repoNewsMessage;
+        }
       };
 
       // Clear any previous message first, so stale content is never shown.
@@ -4304,7 +4418,8 @@
       try {
         const response = await fetch(`./news.txt?v=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error(`news.txt returned HTTP ${response.status}`);
-        repoNewsMessage = (await response.text()).trim();
+        const raw = (await response.text()).replace(/\r\n?/g, "\n");
+        repoNewsMessage = raw.trim();
         render();
         if (showFeedback) {
           showToast(repoNewsMessage ? "News note loaded" : "news.txt is empty", repoNewsMessage ? "📄" : "ℹ️");
@@ -5066,6 +5181,32 @@ You can still undo via Reset before committing.`);
       document.getElementById("resetCustomBgBtn").addEventListener("click", () => {
         applyCustomBackground("");
         showToast("Restored default wallpaper", "🔄");
+      });
+
+      const noticeBannerEl = document.getElementById("topNoticeBanner");
+      const newsPopupModalEl = document.getElementById("newsPopupModal");
+      if (noticeBannerEl) {
+        noticeBannerEl.addEventListener("click", openNewsPopupModal);
+        noticeBannerEl.addEventListener("keydown", evt => {
+          if (evt.key === "Enter" || evt.key === " ") {
+            evt.preventDefault();
+            openNewsPopupModal();
+          }
+        });
+      }
+      const closeNewsBtn = document.getElementById("closeNewsPopupBtn");
+      const dismissNewsBtn = document.getElementById("dismissNewsPopupBtn");
+      if (closeNewsBtn) closeNewsBtn.addEventListener("click", closeNewsPopupModal);
+      if (dismissNewsBtn) dismissNewsBtn.addEventListener("click", closeNewsPopupModal);
+      if (newsPopupModalEl) {
+        newsPopupModalEl.addEventListener("click", evt => {
+          if (evt.target === newsPopupModalEl) closeNewsPopupModal();
+        });
+      }
+      document.addEventListener("keydown", evt => {
+        if (evt.key === "Escape" && newsPopupModalEl && !newsPopupModalEl.classList.contains("hidden")) {
+          closeNewsPopupModal();
+        }
       });
 
       syncDefaultEmployeeSelection();
