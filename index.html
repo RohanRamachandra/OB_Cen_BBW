@@ -54,6 +54,11 @@
       font-feature-settings: "tnum" 1, "zero" 0;
     }
 
+    /* Official BBW brand wordmark — a light, wide face. The font file is a
+       repo resource: add ./BBW_FONT_WIDE_LIGHT.woff2 (and optionally
+       ./BBW_FONT_WIDE_LIGHT.ttf) to the root folder next to index.html.
+       Until the file exists, the page falls back gracefully to Acumin Pro
+       / a clean wide system stack. */
     @font-face {
       font-family: "BBW Wordmark";
       src: url("./BBW_FONT_WIDE_LIGHT.woff2") format("woff2"),
@@ -70,6 +75,8 @@
       line-height: 1.1;
     }
 
+    /* GPU-Promoted Fixed Wallpaper Stage using ./BBW_BG_BLUE.jpg (repo resource),
+       with the CSS gradients kept underneath as a fallback if the image 404s */
     #bg-stage {
       position: fixed;
       top: 0;
@@ -92,6 +99,7 @@
       pointer-events: none;
     }
 
+    /* Adaptive Contrast Scrim over Wallpaper */
     #bg-scrim {
       position: fixed;
       top: 0;
@@ -658,7 +666,6 @@
       #dayNoteModal,
       #passcodeKeypadModal,
       #commitConfirmModal,
-      #newsPopupModal,
       #bg-stage,
       #bg-scrim {
         display: none !important;
@@ -758,7 +765,7 @@
         border-radius: 3px;
       }
     }
-
+  
     /* Accent Color Palettes (Default Ocean Glass vs. Candy Pink Glass) */
     html.theme-pink #bg-stage {
       background-color: #4a0e2e;
@@ -803,47 +810,11 @@
       border-bottom-color: rgba(244, 114, 182, 0.25);
     }
 
-    /* Top Announcement / Holiday Note Banner Marquee */
+    /* Top Announcement / Holiday Note Banner */
     #topNoticeBanner {
       transition: background-color 0.2s ease, border-color 0.2s ease;
-      cursor: pointer;
     }
 
-    @keyframes storeNoteMarquee {
-      0% {
-        transform: translate3d(0%, 0, 0);
-      }
-      100% {
-        transform: translate3d(-50%, 0, 0);
-      }
-    }
-
-    .store-note-marquee-viewport {
-      overflow: hidden;
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .store-note-track {
-      display: inline-flex;
-      align-items: center;
-      white-space: nowrap;
-      width: max-content;
-      will-change: transform;
-      animation: storeNoteMarquee 22s linear infinite;
-    }
-
-    #topNoticeBanner:hover .store-note-track,
-    #topNoticeBanner:focus-visible .store-note-track {
-      animation-play-state: paused;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .store-note-track {
-        animation: none !important;
-        transform: translate3d(0, 0, 0) !important;
-      }
-    }
   </style>
 </head>
 <body class="text-slate-900 dark:text-slate-100 min-h-screen selection:bg-sky-200 selection:text-sky-950">
@@ -900,13 +871,13 @@
             type="button"
             aria-pressed="true"
             title="Toggle tap/click shift editing ON or OFF to prevent accidental touches"
-            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-600/25 text-white border border-amber-300 shadow-md transition select-none"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white border border-amber-300 shadow-md transition select-none"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
-            <span id="touchEditToggleLabel">Editing</span>
+            <span id="touchEditToggleLabel">Editing ON</span>
           </button>
 
           <!-- Dynamic Action Button: "Exit" when editCount === 0, "Commit Changes" when editCount > 0 -->
@@ -945,7 +916,7 @@
           </button>
 
           <!-- Export PDF Button -->
-          <button id="openPdfModalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-subcontrol bg-[#009969] hover:bg-[#009945] text-white border border-white/35 shadow-md transition">
+          <button id="openPdfModalBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/35 shadow-md transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
@@ -959,28 +930,17 @@
     </header>
 
     <!-- Top Holiday / Important News Note Banner -->
-    <div
-      id="topNoticeBanner"
-      role="button"
-      tabindex="0"
-      aria-label="Store Note — tap to read full note"
-      class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-3 no-print focus:outline-none"
-    >
-      <div class="liquid-glass rounded-2xl px-4 py-2.5 border border-amber-400/60 dark:border-pink-400/40 flex items-center gap-2.5 overflow-hidden">
-        <span class="px-2 py-0.5 rounded-lg bg-pink-500/20 dark:bg-pink-500/25 border border-pink-400/50 text-pink-950 dark:text-pink-200 text-[11px] font-bold uppercase shrink-0 whitespace-nowrap">
-          Store Note
-        </span>
-        <div class="store-note-marquee-viewport">
-          <div class="store-note-track text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100">
-            <span id="topNoticeText" class="pr-10"></span>
-            <span id="topNoticeTextRepeat" class="pr-10" aria-hidden="true"></span>
-          </div>
+    <div id="topNoticeBanner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-3 no-print">
+      <div class="liquid-glass rounded-2xl px-4 py-2.5 border border-amber-400/60 dark:border-pink-400/40 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2 py-0.5 rounded-lg bg-pink-500/20 dark:bg-pink-500/25 border border-pink-400/50 text-pink-950 dark:text-pink-200 text-[11px] font-bold uppercase shrink-0">
+            Store Note
+          </span>
+          <p id="topNoticeText" class="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 truncate sm:whitespace-normal"></p>
         </div>
-        <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 shrink-0 whitespace-nowrap">
-          Read full note
-        </span>
       </div>
     </div>
+
 
     <!-- Main Workspace -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
@@ -992,6 +952,9 @@
           <span id="editModeBannerHint">Tap any shift row or calendar cell to edit. Committing saves locally &amp; downloads schedule.xlsx.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          
+
+
           <button id="openSanitizeModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#005699] hover:bg-[#00447a] text-white border border-white/30 shadow-sm transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 4v12m0 0-4-4m4 4 4-4" />
@@ -1066,8 +1029,8 @@
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                 <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                <path d="M10 11v6M14 11v6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6M14 11v6" />
               </svg>
               <span>Remove Week</span>
             </button>
@@ -1568,6 +1531,7 @@
     </div>
   </div>
 
+  
   <!-- Customize Theme Modal: Accent palette, display mode and local wallpaper -->
   <div id="customizeThemeModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm no-print">
     <div class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -1593,7 +1557,7 @@
           </div>
         </div>
 
-        <!-- Theme Mode: two small options on the same row to the right of the text -->
+          <!-- Theme Mode: two small options on the same row to the right of the text -->
         <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl glass-subcontrol">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-900 dark:text-white">Theme Mode</div>
@@ -1623,7 +1587,7 @@
           </div>
         </div>
 
-        <div class="space-y-2">
+      <div class="space-y-2">
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Background Image</label>
           <label for="customBgFileInput" class="block border-2 border-dashed border-slate-400/60 dark:border-white/25 hover:border-pink-500 rounded-2xl p-3.5 text-center cursor-pointer transition glass-subcontrol">
             <input id="customBgFileInput" type="file" accept="image/*" class="hidden" />
@@ -1716,36 +1680,6 @@
         </button>
         <button id="confirmPdfExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
           Print / Save PDF
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Full Store Note Popup Modal -->
-  <div id="newsPopupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm no-print" role="dialog" aria-modal="true" aria-labelledby="newsPopupTitle">
-    <div class="liquid-glass rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-start justify-between gap-4 border-b border-white/35 dark:border-white/15 pb-3">
-        <div>
-          <span class="inline-block px-2 py-0.5 rounded-lg bg-pink-500/20 dark:bg-pink-500/25 border border-pink-400/50 text-pink-950 dark:text-pink-200 text-[10px] font-bold uppercase mb-1">
-            Store Note
-          </span>
-          <h2 id="newsPopupTitle" class="text-lg font-bold text-slate-900 dark:text-white">Store Announcement</h2>
-        </div>
-        <button id="closeNewsPopupBtn" type="button" aria-label="Close store note modal" class="p-1.5 rounded-xl glass-subcontrol text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="glass-subcontrol rounded-2xl p-4 max-h-[60vh] overflow-y-auto">
-        <p id="newsPopupBody" class="text-xs sm:text-sm leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line break-words"></p>
-      </div>
-
-      <div class="pt-2 border-t border-white/35 dark:border-white/15 flex justify-end">
-        <button id="dismissNewsPopupBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#009969] hover:bg-[#009945] text-white border border-white/30 shadow-md transition">
-          Close
         </button>
       </div>
     </div>
@@ -2505,6 +2439,8 @@
         throw new Error("SheetJS library is not loaded.");
       }
       const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", cellDates: true });
+      // Use the same parser as the manager-template upload. The repository
+      // schedule.xlsx is the original BBW Vorlage, not the simplified export format.
       const parsed = parseManagerVorlageWorkbook(workbook, "schedule.xlsx");
       if (!parsed || !Array.isArray(parsed.weeks) || parsed.weeks.length === 0) {
         throw new Error("schedule.xlsx was downloaded, but no schedule weeks could be parsed.");
@@ -4347,48 +4283,13 @@
     // Repository note: the banner is visible only when ./news.txt exists and contains text.
     let repoNewsMessage = "";
 
-    function openNewsPopupModal() {
-      if (!repoNewsMessage) return;
-      const modal = document.getElementById("newsPopupModal");
-      const bodyEl = document.getElementById("newsPopupBody");
-      if (!modal || !bodyEl) return;
-      bodyEl.textContent = repoNewsMessage;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeNewsPopupModal() {
-      const modal = document.getElementById("newsPopupModal");
-      if (!modal) return;
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function formatMarqueePreview(rawText) {
-      const lines = String(rawText || "")
-        .replace(/\r\n?/g, "\n")
-        .split("\n")
-        .map(line => line.trim())
-        .filter(Boolean);
-      return lines.length > 0 ? `${lines.join(" • ")} •` : "";
-    }
-
     async function loadNewsTextFromRepo(showFeedback = false) {
       const banner = document.getElementById("topNoticeBanner");
       const textEl = document.getElementById("topNoticeText");
-      const repeatEl = document.getElementById("topNoticeTextRepeat");
       const render = () => {
         if (!banner || !textEl) return;
-        const preview = formatMarqueePreview(repoNewsMessage);
-        textEl.textContent = preview;
-        if (repeatEl) repeatEl.textContent = preview;
+        textEl.textContent = repoNewsMessage;
         banner.classList.toggle("hidden", !repoNewsMessage);
-        if (!repoNewsMessage) {
-          closeNewsPopupModal();
-        } else {
-          const popupBody = document.getElementById("newsPopupBody");
-          if (popupBody) popupBody.textContent = repoNewsMessage;
-        }
       };
 
       // Clear any previous message first, so stale content is never shown.
@@ -4403,8 +4304,7 @@
       try {
         const response = await fetch(`./news.txt?v=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error(`news.txt returned HTTP ${response.status}`);
-        const raw = (await response.text()).replace(/\r\n?/g, "\n");
-        repoNewsMessage = raw.trim();
+        repoNewsMessage = (await response.text()).trim();
         render();
         if (showFeedback) {
           showToast(repoNewsMessage ? "News note loaded" : "news.txt is empty", repoNewsMessage ? "📄" : "ℹ️");
@@ -4468,7 +4368,9 @@
       }
       const targetWeek = weeks[state.selectedWeekIndex];
       const label = targetWeek ? (targetWeek.label || targetWeek.tabName) : "selected week";
-      const ok = window.confirm(`Remove "${label}" from the app?\n\nYou can still undo via Reset before committing.`);
+      const ok = window.confirm(`Remove "${label}" from the app?
+
+You can still undo via Reset before committing.`);
       if (!ok) return;
 
       weeks.splice(state.selectedWeekIndex, 1);
@@ -4599,6 +4501,7 @@
         try {
           const freshRemote = await fetchAndParseRemoteScheduleXlsx();
           state.committedSnapshot = cloneData(freshRemote);
+          state.scheduleData = cloneData(freshRemote);
           persistBaselineSchedule(freshRemote);
           state.selectedWeekIndex = findCurrentOrClosestWeekIndex(freshRemote.weeks);
           state.sourceStatus = "synced_xlsx";
@@ -4666,180 +4569,371 @@
         const checkboxes = Array.from(document.querySelectorAll(".sanitize-week-checkbox"));
         const checkedCount = checkboxes.filter(cb => cb.checked).length;
         const hasSelection = Boolean(pendingSanitizedSchedule) && checkedCount > 0;
+
         document.getElementById("downloadSanitizedOnlyBtn").disabled = !hasSelection;
         document.getElementById("applySanitizedScheduleBtn").disabled = !hasSelection;
 
         const toggleAllBtn = document.getElementById("toggleAllSanitizeWeeksBtn");
         if (toggleAllBtn) {
-          toggleAllBtn.textContent = checkedCount === checkboxes.length && checkboxes.length > 0
-            ? "Deselect All"
-            : "Select All";
+          const allChecked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+          toggleAllBtn.textContent = allChecked ? "Deselect All" : "Select All";
         }
       }
 
-      function buildSelectedSanitizedSchedule() {
+      function getSelectedSanitizedSchedule() {
         if (!pendingSanitizedSchedule) return null;
-        const checkedIndices = Array.from(document.querySelectorAll(".sanitize-week-checkbox"))
-          .filter(cb => cb.checked)
-          .map(cb => Number(cb.dataset.weekIndex));
-
-        const chosenWeeks = checkedIndices
-          .map(idx => pendingSanitizedSchedule.weeks[idx])
-          .filter(Boolean);
-
-        return sanitizeNotePseudoEmployee({
-          selectedSheet: pendingSanitizedSchedule.selectedSheet,
-          masterEmployees: [...(pendingSanitizedSchedule.masterEmployees || [])],
-          weeks: cloneData(chosenWeeks)
-        });
+        const selectedIndices = new Set(
+          Array.from(document.querySelectorAll(".sanitize-week-checkbox:checked"))
+            .map(cb => Number(cb.value))
+        );
+        return {
+          ...pendingSanitizedSchedule,
+          weeks: (pendingSanitizedSchedule.weeks || []).filter((_, idx) => selectedIndices.has(idx))
+        };
       }
 
       document.getElementById("toggleAllSanitizeWeeksBtn").addEventListener("click", () => {
         const checkboxes = Array.from(document.querySelectorAll(".sanitize-week-checkbox"));
-        const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
-        checkboxes.forEach(cb => { cb.checked = !allChecked; });
+        if (checkboxes.length === 0) return;
+        const shouldCheck = !checkboxes.every(cb => cb.checked);
+        checkboxes.forEach(cb => { cb.checked = shouldCheck; });
         updateSanitizeActionButtons();
       });
 
-      document.getElementById("masterVorlageFileInput").addEventListener("change", async evt => {
-        const file = evt.target.files && evt.target.files[0];
-        const errEl = document.getElementById("sanitizeErrorMsg");
-        const previewBox = document.getElementById("sanitizePreviewBox");
-        errEl.classList.add("hidden");
+      function isWeekEmptyForImport(week) {
+        if (!week || !Array.isArray(week.days) || week.days.length === 0) return true;
+        return !week.days.some(dayHasAnyScheduleData);
+      }
+
+      function normalizeShiftComparable(sh) {
+        if (!sh) return null;
+        return {
+          start: String(sh.start || "").trim(),
+          end: String(sh.end || "").trim(),
+          hours: String(sh.hours || "").trim(),
+          note: String(sh.note || "").trim()
+        };
+      }
+
+      function isDayScheduleEqual(dayA, dayB) {
+        if (!dayA && !dayB) return true;
+        if (!dayA || !dayB) return false;
+        if (cleanDayTag(dayA.tag) !== cleanDayTag(dayB.tag)) return false;
+
+        const shiftsA = dayA.shifts || {};
+        const shiftsB = dayB.shifts || {};
+        const keysA = Object.keys(shiftsA).filter(k => Boolean(shiftsA[k]));
+        const keysB = Object.keys(shiftsB).filter(k => Boolean(shiftsB[k]));
+        if (keysA.length !== keysB.length) return false;
+
+        for (const emp of keysA) {
+          const normA = normalizeShiftComparable(shiftsA[emp]);
+          const normB = normalizeShiftComparable(shiftsB[emp]);
+          if (JSON.stringify(normA) !== JSON.stringify(normB)) return false;
+        }
+        return true;
+      }
+
+      function isWeekAlreadyInApp(existingWeek, incomingWeek) {
+        if (!existingWeek || !incomingWeek) return false;
+        const exDays = existingWeek.days || [];
+        const incDays = incomingWeek.days || [];
+        if (exDays.length !== incDays.length || incDays.length === 0) return false;
+        return incDays.every((incDay, idx) => isDayScheduleEqual(exDays[idx], incDay));
+      }
+
+      function analyzeIncomingWeekStatus(existingWeek, incomingWeek) {
+        if (isWeekEmptyForImport(incomingWeek)) {
+          return {
+            code: "empty",
+            badgeText: "Empty",
+            badgeClass: "bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-400/50",
+            defaultChecked: false,
+            detailLabel: "No shifts or notes found in this week"
+          };
+        }
+
+        if (!existingWeek) {
+          return {
+            code: "new",
+            badgeText: "New week",
+            badgeClass: "bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border-emerald-400/50",
+            defaultChecked: true,
+            detailLabel: ""
+          };
+        }
+
+        if (isWeekAlreadyInApp(existingWeek, incomingWeek)) {
+          return {
+            code: "already_in_app",
+            badgeText: "Already in app",
+            badgeClass: "bg-violet-500/20 text-violet-900 dark:text-violet-200 border-violet-400/50",
+            defaultChecked: false,
+            detailLabel: "Matches current schedule"
+          };
+        }
+
+        const splitStrategy = getWeekMergeStrategy(existingWeek, incomingWeek);
+        if (splitStrategy.mode === "smart_split") {
+          return {
+            code: "smart_merge",
+            badgeText: "Smart merge",
+            badgeClass: "bg-sky-500/20 text-sky-900 dark:text-sky-200 border-sky-400/50",
+            defaultChecked: true,
+            detailLabel: splitStrategy.label
+          };
+        }
+
+        return {
+          code: "replace",
+          badgeText: "Replace week",
+          badgeClass: "bg-amber-500/20 text-amber-800 dark:text-amber-200 border-amber-400/50",
+          defaultChecked: true,
+          detailLabel: "Updates existing week"
+        };
+      }
+
+      document.getElementById("masterVorlageFileInput").addEventListener("change", evt => {
+        const file = evt.target.files[0];
         if (!file) return;
 
-        try {
-          const buf = await file.arrayBuffer();
-          const wb = XLSX.read(new Uint8Array(buf), { type: "array", cellDates: true });
-          const cleaned = sanitizeNotePseudoEmployee(parseManagerVorlageWorkbook(wb, file.name));
-          pendingSanitizedSchedule = cleaned;
+        const errEl = document.getElementById("sanitizeErrorMsg");
+        const previewBox = document.getElementById("sanitizePreviewBox");
+        const checklistEl = document.getElementById("sanitizeWeeksChecklist");
+        errEl.classList.add("hidden");
 
-          const existingKeys = new Set(
-            (state.scheduleData.weeks || []).map(getWeekMondayKey).filter(Boolean)
-          );
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array", cellDates: true });
+            const parsed = parseManagerVorlageWorkbook(wb, file.name);
+            pendingSanitizedSchedule = parsed;
 
-          const checklistEl = document.getElementById("sanitizeWeeksChecklist");
-          checklistEl.innerHTML = cleaned.weeks.map((w, idx) => {
-            const key = getWeekMondayKey(w);
-            const isAlreadyInApp = existingKeys.has(key);
-            const activeShiftsCount = (w.days || []).reduce((acc, d) => acc + Object.keys(d.shifts || {}).length, 0);
-            const hasAnyData = (w.days || []).some(d => d._hasSourceData) || activeShiftsCount > 0;
-            const defaultChecked = !isAlreadyInApp && hasAnyData;
+            document.getElementById("sanitizeStatusHeader").textContent = `✓ Ready: ${file.name}`;
+            document.getElementById("sanitizeRosterSummary").textContent =
+              `Team (${parsed.masterEmployees.length}): ${parsed.masterEmployees.join(", ")}`;
 
-            return `
-              <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl glass-subcontrol cursor-pointer hover:bg-white/80 dark:hover:bg-white/15 transition">
-                <div class="flex items-center gap-2 min-w-0">
-                  <input type="checkbox" class="sanitize-week-checkbox w-4 h-4 rounded text-[#009969] focus:ring-emerald-500 border-slate-400 shrink-0" data-week-index="${idx}" ${defaultChecked ? "checked" : ""} />
-                  <span class="font-semibold text-slate-900 dark:text-white truncate">${w.label}</span>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${
-                  isAlreadyInApp
-                    ? "bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-400/50"
-                    : hasAnyData
-                    ? "bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border border-emerald-400/50"
-                    : "bg-slate-500/15 text-slate-600 dark:text-slate-300"
-                }">
-                  ${isAlreadyInApp ? "Already in app" : hasAnyData ? `${activeShiftsCount} shifts` : "Empty"}
-                </span>
-              </label>
-            `;
-          }).join("");
+            const existingByKey = new Map(
+              (state.scheduleData.weeks || []).map(w => [getWeekMondayKey(w), w])
+            );
 
-          checklistEl.querySelectorAll(".sanitize-week-checkbox").forEach(cb => {
-            cb.addEventListener("change", updateSanitizeActionButtons);
-          });
+            checklistEl.innerHTML = parsed.weeks.map((w, idx) => {
+              const key = getWeekMondayKey(w);
+              const existingWeek = existingByKey.get(key) || null;
+              const status = analyzeIncomingWeekStatus(existingWeek, w);
+              const badgeHtml = `<span title="${status.detailLabel || status.badgeText}" class="px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${status.badgeClass}">${status.badgeText}</span>`;
+              const checkedAttr = status.defaultChecked ? "checked" : "";
+              const mutedClass = status.defaultChecked ? "" : "opacity-80";
 
-          const newCount = cleaned.weeks.filter((w, idx) => {
-            const key = getWeekMondayKey(w);
-            const hasAnyData = (w.days || []).some(d => d._hasSourceData) || (w.days || []).reduce((a, d) => a + Object.keys(d.shifts || {}).length, 0) > 0;
-            return !existingKeys.has(key) && hasAnyData;
-          }).length;
+              return `
+                <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 border border-white/40 dark:border-white/10 cursor-pointer select-none transition ${mutedClass}">
+                  <span class="flex flex-col min-w-0">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <input type="checkbox" class="sanitize-week-checkbox w-4 h-4 rounded text-[#005699] focus:ring-sky-400 border-white/60 shrink-0" value="${idx}" ${checkedAttr} />
+                      <span class="font-semibold text-slate-900 dark:text-white truncate">${w.label || w.tabName}</span>
+                    </span>
+                    ${status.detailLabel ? `<span class="pl-6 text-[10px] text-slate-600 dark:text-slate-300 truncate">${status.detailLabel}</span>` : ""}
+                  </span>
+                  ${badgeHtml}
+                </label>
+              `;
+            }).join("");
 
-          document.getElementById("sanitizeStatusHeader").textContent =
-            `Parsed ${cleaned.weeks.length} week${cleaned.weeks.length === 1 ? "" : "s"} (${newCount} new with shifts)`;
-          document.getElementById("sanitizeRosterSummary").textContent =
-            `Team (${cleaned.masterEmployees.length}): ${cleaned.masterEmployees.join(", ") || "None"}`;
-          previewBox.classList.remove("hidden");
-          updateSanitizeActionButtons();
-        } catch (err) {
-          console.error(err);
-          pendingSanitizedSchedule = null;
-          previewBox.classList.add("hidden");
-          errEl.textContent = err.message || "Could not parse master .xlsx file.";
-          errEl.classList.remove("hidden");
-          updateSanitizeActionButtons();
-        }
+            checklistEl.querySelectorAll(".sanitize-week-checkbox").forEach(cb => {
+              cb.addEventListener("change", updateSanitizeActionButtons);
+            });
+
+            previewBox.classList.remove("hidden");
+            updateSanitizeActionButtons();
+          } catch (err) {
+            pendingSanitizedSchedule = null;
+            previewBox.classList.add("hidden");
+            checklistEl.innerHTML = "";
+            errEl.textContent = err.message || "Could not read this spreadsheet.";
+            errEl.classList.remove("hidden");
+          }
+        };
+        reader.readAsArrayBuffer(file);
       });
 
+      function doesWeekSpanTwoMonths(week) {
+        if (!week || !Array.isArray(week.days) || week.days.length < 2) return false;
+        const first = parseGermanShortDate(week.days[0].date);
+        const last = parseGermanShortDate(week.days[week.days.length - 1].date);
+        if (!first || !last) return false;
+        return first.getMonth() !== last.getMonth() || first.getFullYear() !== last.getFullYear();
+      }
+
+      function dayHasAnyScheduleData(day) {
+        if (!day) return false;
+        if (day._hasSourceData === true) return true;
+        if (cleanDayTag(day.tag)) return true;
+        return Boolean(day.shifts && Object.keys(day.shifts).length > 0);
+      }
+
+      function getWeekMergeStrategy(existingWeek, incomingWeek) {
+        if (!existingWeek) return { mode: "new", label: "New week" };
+        if (!doesWeekSpanTwoMonths(incomingWeek)) {
+          return { mode: "replace", label: "Replace week" };
+        }
+
+        const incDays = incomingWeek.days || [];
+        const exDays = existingWeek.days || [];
+        const incPopulatedIndices = [];
+        const exPreservedIndices = [];
+
+        incDays.forEach((incDay, idx) => {
+          const exDay = exDays[idx];
+          const incHas = dayHasAnyScheduleData(incDay);
+          const exHas = dayHasAnyScheduleData(exDay);
+          if (incHas) {
+            incPopulatedIndices.push(idx);
+          } else if (exHas) {
+            exPreservedIndices.push(idx);
+          }
+        });
+
+        if (exPreservedIndices.length > 0 && incPopulatedIndices.length > 0) {
+          const keptLabels = exPreservedIndices.map(i => `${exDays[i].shortDay} ${exDays[i].date.slice(0, 5)}`);
+          const updatedLabels = incPopulatedIndices.map(i => `${incDays[i].shortDay} ${incDays[i].date.slice(0, 5)}`);
+          return {
+            mode: "smart_split",
+            label: `Smart merge (keep ${keptLabels[0]}–${keptLabels[keptLabels.length - 1]}, update ${updatedLabels[0]}–${updatedLabels[updatedLabels.length - 1]})`,
+            keptDays: keptLabels,
+            updatedDays: updatedLabels
+          };
+        }
+
+        return { mode: "replace", label: "Replace week" };
+      }
+
+      function sanitizeDayObject(day) {
+        const cleanShifts = {};
+        Object.entries((day && day.shifts) || {}).forEach(([emp, shiftObj]) => {
+          const canonEmp = canonicalizeEmployeeName(emp);
+          if (canonEmp && shiftObj) {
+            cleanShifts[canonEmp] = cloneData(shiftObj);
+          }
+        });
+        return {
+          date: day.date,
+          dayName: day.dayName,
+          shortDay: day.shortDay,
+          tag: cleanDayTag(day.tag),
+          shifts: cleanShifts
+        };
+      }
+
+      function mergeScheduleData(existingData, incomingData) {
+        const base = canonicalizeScheduleData(existingData || createEmptyScheduleData(["Asmaa"]));
+        const incoming = canonicalizeScheduleData(incomingData || {});
+
+        const rosterSet = new Set(base.masterEmployees || []);
+        (base.weeks || []).forEach(w => (w.employees || []).forEach(e => rosterSet.add(e)));
+        (incoming.masterEmployees || []).forEach(e => rosterSet.add(e));
+        (incoming.weeks || []).forEach(w => (w.employees || []).forEach(e => rosterSet.add(e)));
+        const mergedRoster = Array.from(rosterSet);
+
+        const weekByStartKey = new Map();
+        (base.weeks || []).forEach(w => {
+          weekByStartKey.set(getWeekMondayKey(w), w);
+        });
+
+        (incoming.weeks || []).forEach(incWeek => {
+          const key = getWeekMondayKey(incWeek);
+          const existingWeek = weekByStartKey.get(key);
+          const strategy = getWeekMergeStrategy(existingWeek, incWeek);
+          const mergedWeek = cloneData(incWeek);
+
+          if (existingWeek && existingWeek.id) {
+            mergedWeek.id = existingWeek.id;
+          }
+          mergedWeek.employees = Array.from(new Set([...(mergedWeek.employees || []), ...mergedRoster]));
+
+          mergedWeek.days = (mergedWeek.days || []).map((incDay, idx) => {
+            const exDay = existingWeek && existingWeek.days ? existingWeek.days[idx] : null;
+            if (strategy.mode === "smart_split" && !dayHasAnyScheduleData(incDay) && dayHasAnyScheduleData(exDay)) {
+              const preserved = sanitizeDayObject(exDay);
+              preserved.date = incDay.date || preserved.date;
+              preserved.dayName = incDay.dayName || preserved.dayName;
+              preserved.shortDay = incDay.shortDay || preserved.shortDay;
+              return preserved;
+            }
+            return sanitizeDayObject(incDay);
+          });
+
+          weekByStartKey.set(key, mergedWeek);
+        });
+
+        const mergedWeeks = Array.from(weekByStartKey.values()).sort((a, b) => {
+          const da = parseGermanShortDate(a.days && a.days[0] && a.days[0].date);
+          const db = parseGermanShortDate(b.days && b.days[0] && b.days[0].date);
+          return (da && db) ? da - db : 0;
+        });
+
+        mergedWeeks.forEach(w => {
+          w.employees = Array.from(new Set([...(w.employees || []), ...mergedRoster]));
+        });
+
+        return {
+          selectedSheet: mergedWeeks[0] ? mergedWeeks[0].tabName : "schedule.xlsx",
+          masterEmployees: mergedRoster,
+          weeks: mergedWeeks
+        };
+      }
+
       document.getElementById("downloadSanitizedOnlyBtn").addEventListener("click", () => {
-        const selected = buildSelectedSanitizedSchedule();
-        if (!selected || selected.weeks.length === 0) return;
-        exportScheduleToXlsxFile(selected, "schedule.xlsx");
+        const selectedSchedule = getSelectedSanitizedSchedule();
+        if (!selectedSchedule || selectedSchedule.weeks.length === 0) {
+          showToast("Select at least one week to download", "⚠️");
+          return;
+        }
+        const mergedForDownload = mergeScheduleData(state.scheduleData, selectedSchedule);
+        exportScheduleToXlsxFile(mergedForDownload, "schedule.xlsx");
         showToast("Downloaded schedule.xlsx", "📥");
       });
 
       document.getElementById("applySanitizedScheduleBtn").addEventListener("click", () => {
-        const selected = buildSelectedSanitizedSchedule();
-        if (!selected || selected.weeks.length === 0) return;
-
-        const mergedByWeek = new Map();
-        (state.scheduleData.weeks || []).forEach(w => {
-          mergedByWeek.set(getWeekMondayKey(w), cloneData(w));
-        });
-        selected.weeks.forEach(w => {
-          mergedByWeek.set(getWeekMondayKey(w), cloneData(w));
-        });
-
-        const mergedWeeks = Array.from(mergedByWeek.values()).sort((a, b) => {
-          const da = parseGermanShortDate(a.days[0]?.date);
-          const db = parseGermanShortDate(b.days[0]?.date);
-          return (da && db) ? da - db : 0;
-        });
-
-        const mergedRoster = Array.from(new Set([
-          ...(state.scheduleData.masterEmployees || []),
-          ...(selected.masterEmployees || [])
-        ]));
-
-        const mergedData = sanitizeNotePseudoEmployee({
-          selectedSheet: selected.weeks[0].tabName,
-          masterEmployees: mergedRoster,
-          weeks: mergedWeeks
-        });
-
-        state.scheduleData = cloneData(mergedData);
-        state.selectedWeekIndex = findCurrentOrClosestWeekIndex(state.scheduleData.weeks);
-        state.editCount += selected.weeks.length;
-        state.sourceStatus = "imported_vorlage";
-        state.sourceMessage = `Imported ${selected.weeks.length} week${selected.weeks.length === 1 ? "" : "s"}`;
+        const selectedSchedule = getSelectedSanitizedSchedule();
+        if (!selectedSchedule || selectedSchedule.weeks.length === 0) {
+          showToast("Select at least one week to import", "⚠️");
+          return;
+        }
+        const mergedSchedule = mergeScheduleData(state.scheduleData, selectedSchedule);
+        state.scheduleData = mergedSchedule;
+        const firstImportedKey = getWeekMondayKey(selectedSchedule.weeks[0]);
+        const importedIdx = mergedSchedule.weeks.findIndex(w => getWeekMondayKey(w) === firstImportedKey);
+        state.selectedWeekIndex = importedIdx !== -1
+          ? importedIdx
+          : findCurrentOrClosestWeekIndex(mergedSchedule.weeks);
+        state.editCount += selectedSchedule.weeks.length;
+        state.sourceStatus = "vorlage_imported";
+        state.sourceMessage = `Live. imported ${selectedSchedule.weeks.length} week(s)`;
 
         syncDefaultEmployeeSelection();
         closeSanitizeModal();
         renderAll();
-        showToast(`Imported ${selected.weeks.length} week${selected.weeks.length === 1 ? "" : "s"} — click Commit Changes to save`, "✓");
+        showToast(`Imported ${selectedSchedule.weeks.length} week(s) — click Commit Changes to save`, "✓");
       });
 
-      document.getElementById("quickRemoveWeekBtn").addEventListener("click", removeActiveWeekFromApp);
-
       document.getElementById("manualExcelInput").addEventListener("change", async evt => {
-        const file = evt.target.files && evt.target.files[0];
+        const file = evt.target.files[0];
         if (!file) return;
         try {
-          const parsed = sanitizeNotePseudoEmployee(await parseUploadedFile(file));
+          const parsed = await parseUploadedFile(file);
           state.committedSnapshot = cloneData(parsed);
           state.scheduleData = cloneData(parsed);
+          persistBaselineSchedule(parsed);
           state.selectedWeekIndex = findCurrentOrClosestWeekIndex(parsed.weeks);
           state.editCount = 0;
           state.sourceStatus = "uploaded_xlsx";
-          state.sourceMessage = `Uploaded: ${file.name}`;
-          persistCommittedSchedule(parsed);
-          persistBaselineSchedule(parsed);
+          state.sourceMessage = `Live. uploaded ${file.name}`;
           syncDefaultEmployeeSelection();
           renderAll();
-          showToast(`Loaded ${file.name}`, "📊");
+          showToast(`Loaded ${file.name}`);
         } catch (err) {
-          console.error(err);
-          showToast("Could not read spreadsheet file", "⚠️");
+          console.error("Manual .xlsx upload error:", err);
+          showToast("Could not parse .xlsx file", "⚠️");
         } finally {
           evt.target.value = "";
         }
@@ -4857,8 +4951,7 @@
       document.getElementById("addFriendBtn").addEventListener("click", () => {
         state.compareOpen = true;
         renderAll();
-        const friendSel = document.getElementById("friendNameSelect");
-        if (friendSel) friendSel.focus();
+        document.getElementById("friendNameSelect").focus();
       });
 
       document.getElementById("removeFriendBtn").addEventListener("click", () => {
@@ -4873,7 +4966,6 @@
 
       document.getElementById("friendNameSelect").addEventListener("change", e => {
         state.friendName = e.target.value;
-        if (state.friendName) state.compareOpen = true;
         if (!state.myName && !state.friendName) {
           state.onlySelected = false;
         }
@@ -4931,93 +5023,76 @@
 
       applyAccentTheme(localStorage.getItem(STORAGE_KEY_ACCENT) || "ocean");
       const savedCustomBg = localStorage.getItem(STORAGE_KEY_CUSTOM_BG);
-      if (savedCustomBg) applyCustomBackground(savedCustomBg);
+      if (savedCustomBg) {
+        applyCustomBackground(savedCustomBg);
+      }
 
-      document.getElementById("openCustomizeThemeBtn").addEventListener("click", () => {
-        applyAccentTheme(localStorage.getItem(STORAGE_KEY_ACCENT) || "ocean");
+
+      const removeWeekHandler = () => removeActiveWeekFromApp();
+      const rmQuickBtn = document.getElementById("quickRemoveWeekBtn");
+      if (rmQuickBtn) rmQuickBtn.addEventListener("click", removeWeekHandler);
+
+      const openCustomTheme = () => {
+        const curAccent = localStorage.getItem(STORAGE_KEY_ACCENT) || "ocean";
+        applyAccentTheme(curAccent);
         const m = document.getElementById("customizeThemeModal");
         m.classList.remove("hidden");
         m.classList.add("flex");
-      });
+      };
       const closeCustomTheme = () => {
         const m = document.getElementById("customizeThemeModal");
         m.classList.add("hidden");
         m.classList.remove("flex");
       };
+      document.getElementById("openCustomizeThemeBtn").addEventListener("click", openCustomTheme);
       document.getElementById("closeCustomizeThemeBtn").addEventListener("click", closeCustomTheme);
       document.getElementById("doneCustomizeThemeBtn").addEventListener("click", closeCustomTheme);
       document.getElementById("customAccentOceanBtn").addEventListener("click", () => applyAccentTheme("ocean"));
       document.getElementById("customAccentPinkBtn").addEventListener("click", () => applyAccentTheme("pink"));
-      document.getElementById("customBgFileInput").addEventListener("change", evt => {
-        const file = evt.target.files && evt.target.files[0];
+
+      document.getElementById("customBgFileInput").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === "string") {
-            applyCustomBackground(reader.result);
-            showToast("Custom background applied", "🖼️");
+        reader.onload = ev => {
+          if (ev.target && typeof ev.target.result === "string") {
+            applyCustomBackground(ev.target.result);
+            showToast("Custom background updated", "🖼️");
           }
         };
         reader.readAsDataURL(file);
-        evt.target.value = "";
       });
+
       document.getElementById("resetCustomBgBtn").addEventListener("click", () => {
         applyCustomBackground("");
         showToast("Restored default wallpaper", "🔄");
-      });
-
-      const noticeBannerEl = document.getElementById("topNoticeBanner");
-      const newsPopupModalEl = document.getElementById("newsPopupModal");
-      if (noticeBannerEl) {
-        noticeBannerEl.addEventListener("click", openNewsPopupModal);
-        noticeBannerEl.addEventListener("keydown", evt => {
-          if (evt.key === "Enter" || evt.key === " ") {
-            evt.preventDefault();
-            openNewsPopupModal();
-          }
-        });
-      }
-      const closeNewsBtn = document.getElementById("closeNewsPopupBtn");
-      const dismissNewsBtn = document.getElementById("dismissNewsPopupBtn");
-      if (closeNewsBtn) closeNewsBtn.addEventListener("click", closeNewsPopupModal);
-      if (dismissNewsBtn) dismissNewsBtn.addEventListener("click", closeNewsPopupModal);
-      if (newsPopupModalEl) {
-        newsPopupModalEl.addEventListener("click", evt => {
-          if (evt.target === newsPopupModalEl) closeNewsPopupModal();
-        });
-      }
-      document.addEventListener("keydown", evt => {
-        if (evt.key === "Escape" && newsPopupModalEl && !newsPopupModalEl.classList.contains("hidden")) {
-          closeNewsPopupModal();
-        }
       });
 
       syncDefaultEmployeeSelection();
       renderAll();
       loadNewsTextFromRepo(false);
 
-      if (window.location.protocol !== "file:") {
-        fetchAndParseRemoteScheduleXlsx()
-          .then(remoteData => {
-            const sanitizedRemote = sanitizeNotePseudoEmployee(remoteData);
-            state.committedSnapshot = cloneData(sanitizedRemote);
-            persistBaselineSchedule(sanitizedRemote);
+      (async () => {
+        try {
+          const remoteData = await fetchAndParseRemoteScheduleXlsx();
+          state.committedSnapshot = cloneData(remoteData);
+          persistBaselineSchedule(remoteData);
+
+          if (!initialSavedSchedule) {
+            state.scheduleData = cloneData(remoteData);
+            state.selectedWeekIndex = findCurrentOrClosestWeekIndex(remoteData.weeks);
             state.sourceStatus = "synced_xlsx";
             state.sourceMessage = "Live. last updated today";
-
-            if (!initialSavedSchedule && state.editCount === 0) {
-              state.scheduleData = cloneData(sanitizedRemote);
-              state.selectedWeekIndex = findCurrentOrClosestWeekIndex(sanitizedRemote.weeks);
-              syncDefaultEmployeeSelection();
-              renderAll();
-            } else {
-              populateControls();
-            }
-          })
-          .catch(() => {
-            // Keep initial/saved state cleanly
-          });
-      }
+            syncDefaultEmployeeSelection();
+            renderAll();
+          }
+        } catch (err) {
+          console.error("Initial ./schedule.xlsx load failed:", err);
+          state.sourceStatus = "empty_fallback";
+          state.sourceMessage = "Schedule could not be loaded";
+          showToast(`Could not load schedule.xlsx: ${err.message || err}`, "⚠️");
+        }
+      })();
     });
   </script>
 </body>
